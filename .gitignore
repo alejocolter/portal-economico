@@ -1,0 +1,7 @@
+data/*.duckdb
+data/*.duckdb.wal
+__pycache__/
+*.pyc
+.venv/
+.streamlit/secrets.toml
+estado.md

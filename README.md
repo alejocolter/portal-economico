@@ -8,6 +8,7 @@ las actualiza solo y permite explorarlas, compararlas y entender qué mide cada 
 
 ```
 catalog/series.yaml        Catálogo: qué series hay, de dónde salen y qué significan
+catalog/secciones.yaml     Menú del portal: secciones, subtemas, orden y textos de introducción
 etl/
   common.py                Rutas, lectura del catálogo, cliente HTTP con reintentos
   sources/bcra.py          API Estadísticas Monetarias v4.0 del BCRA
@@ -18,8 +19,12 @@ etl/
   estado.py                Reporte de salud de los datos (usado para alertas)
   buscar.py                Buscador de series para sumar al catálogo
 app/
-  streamlit_app.py         Explorador, glosario y panel de estado
+  streamlit_app.py         Entrada: encabezado, buscador, menú lateral y navegación
+  paginas.py               Inicio, secciones con subtemas, explorador, glosario, estado, internacional
+  data.py                  Acceso a la base y al catálogo
+  ui.py                    Estilos (diseño institucional) y componentes visuales
   transform.py             Transformaciones (variaciones, base 100), funciones puras
+.streamlit/config.toml     Colores del tema
 .github/workflows/actualizar-datos.yml   Actualización automática
 ```
 
@@ -81,7 +86,9 @@ python -m etl.buscar "salario real"
 ```
 
 Copiá el `fuente_id` que te interese, sumá una entrada en `catalog/series.yaml` con su
-descripción, y en la próxima corrida se carga con toda su historia.
+descripción, su `categoria` (sección) y su `subtema`, y en la próxima corrida se carga con
+toda su historia y aparece sola en el menú. Para crear una sección o un subtema nuevo,
+agregalo en `catalog/secciones.yaml`.
 
 ## Próximas etapas
 

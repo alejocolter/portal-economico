@@ -3,7 +3,8 @@
 # Cada entrada define una serie. Campos:
 #   id            identificador interno (slug, único)
 #   nombre        nombre visible
-#   categoria     agrupación en el explorador
+#   categoria     sección del portal (ver secciones.yaml)
+#   subtema       subtema dentro de la sección (slug de secciones.yaml)
 #   fuente        bcra | datos_gob | argentinadatos
 #   fuente_id     id en la fuente (idVariable del BCRA, id de serie de datos.gob.ar,
 #                 o ruta del endpoint de argentinadatos)
@@ -24,6 +25,7 @@ series:
   - id: inflacion_mensual
     nombre: Inflación mensual (IPC)
     categoria: Precios e inflación
+    subtema: inflacion
     fuente: bcra
     fuente_id: 27
     control: inflación mensual
@@ -37,6 +39,7 @@ series:
   - id: inflacion_interanual
     nombre: Inflación interanual (IPC)
     categoria: Precios e inflación
+    subtema: inflacion
     fuente: bcra
     fuente_id: 28
     control: inflación interanual
@@ -49,6 +52,7 @@ series:
   - id: ipc_nivel
     nombre: IPC nivel general (índice)
     categoria: Precios e inflación
+    subtema: inflacion
     fuente: datos_gob
     fuente_id: 148.3_INIVELNAL_DICI_M_26
     frecuencia: M
@@ -62,6 +66,7 @@ series:
   - id: rem_inflacion_12m
     nombre: Expectativa de inflación 12 meses (REM)
     categoria: Precios e inflación
+    subtema: expectativas
     fuente: bcra
     fuente_id: 29
     control: próximos 12 meses
@@ -76,6 +81,7 @@ series:
   - id: cer
     nombre: CER
     categoria: Índices de ajuste
+    subtema: inflacion
     fuente: bcra
     fuente_id: 30
     control: estabilización
@@ -89,6 +95,7 @@ series:
   - id: uva
     nombre: UVA
     categoria: Índices de ajuste
+    subtema: inflacion
     fuente: bcra
     fuente_id: 31
     control: valor adquisitivo
@@ -103,6 +110,7 @@ series:
   - id: uvi
     nombre: UVI
     categoria: Índices de ajuste
+    subtema: construccion
     fuente: bcra
     fuente_id: 32
     control: vivienda
@@ -116,6 +124,7 @@ series:
   - id: icl
     nombre: ICL (alquileres)
     categoria: Índices de ajuste
+    subtema: alquileres
     fuente: bcra
     fuente_id: 40
     control: locación
@@ -130,6 +139,7 @@ series:
   - id: tc_mayorista
     nombre: Dólar mayorista (A3500)
     categoria: Tipo de cambio
+    subtema: oficial
     fuente: bcra
     fuente_id: 5
     control: mayorista
@@ -143,6 +153,7 @@ series:
   - id: tc_minorista
     nombre: Dólar oficial minorista
     categoria: Tipo de cambio
+    subtema: oficial
     fuente: bcra
     fuente_id: 4
     control: minorista
@@ -155,6 +166,7 @@ series:
   - id: dolar_mep
     nombre: Dólar MEP
     categoria: Tipo de cambio
+    subtema: financieros
     fuente: argentinadatos
     fuente_id: cotizaciones/dolares/bolsa
     frecuencia: D
@@ -167,6 +179,7 @@ series:
   - id: dolar_ccl
     nombre: Dólar contado con liquidación (CCL)
     categoria: Tipo de cambio
+    subtema: financieros
     fuente: argentinadatos
     fuente_id: cotizaciones/dolares/contadoconliqui
     frecuencia: D
@@ -179,6 +192,7 @@ series:
   - id: dolar_blue
     nombre: Dólar blue
     categoria: Tipo de cambio
+    subtema: informal
     fuente: argentinadatos
     fuente_id: cotizaciones/dolares/blue
     frecuencia: D
@@ -191,6 +205,7 @@ series:
   - id: tamar
     nombre: TAMAR bancos privados
     categoria: Tasas de interés
+    subtema: referencia
     fuente: bcra
     fuente_id: 44
     control: tamar
@@ -204,6 +219,7 @@ series:
   - id: badlar
     nombre: BADLAR bancos privados
     categoria: Tasas de interés
+    subtema: referencia
     fuente: bcra
     fuente_id: 7
     control: badlar
@@ -217,6 +233,7 @@ series:
   - id: tm20
     nombre: TM20 bancos privados
     categoria: Tasas de interés
+    subtema: referencia
     fuente: bcra
     fuente_id: 8
     control: tm20
@@ -229,6 +246,7 @@ series:
   - id: tasa_plazo_fijo_30d
     nombre: Tasa plazo fijo 30 días
     categoria: Tasas de interés
+    subtema: depositos
     fuente: bcra
     fuente_id: 12
     control: 30 días
@@ -241,6 +259,7 @@ series:
   - id: tasa_adelantos
     nombre: Tasa de adelantos en cuenta corriente
     categoria: Tasas de interés
+    subtema: prestamos
     fuente: bcra
     fuente_id: 13
     control: adelantos
@@ -253,6 +272,7 @@ series:
   - id: tasa_personales
     nombre: Tasa de préstamos personales
     categoria: Tasas de interés
+    subtema: prestamos
     fuente: bcra
     fuente_id: 14
     control: personales
@@ -266,6 +286,7 @@ series:
   - id: base_monetaria
     nombre: Base monetaria
     categoria: Dinero y crédito
+    subtema: agregados
     fuente: bcra
     fuente_id: 15
     control: base monetaria
@@ -279,6 +300,7 @@ series:
   - id: circulacion_monetaria
     nombre: Circulación monetaria
     categoria: Dinero y crédito
+    subtema: agregados
     fuente: bcra
     fuente_id: 16
     control: circulación
@@ -291,6 +313,7 @@ series:
   - id: m2_privado_ia
     nombre: M2 privado (var. interanual)
     categoria: Dinero y crédito
+    subtema: agregados
     fuente: bcra
     fuente_id: 25
     control: m2 privado
@@ -304,6 +327,7 @@ series:
   - id: depositos_totales
     nombre: Depósitos en entidades financieras
     categoria: Dinero y crédito
+    subtema: depositos
     fuente: bcra
     fuente_id: 21
     control: depósitos en efectivo
@@ -316,6 +340,7 @@ series:
   - id: depositos_plazo
     nombre: Depósitos a plazo fijo
     categoria: Dinero y crédito
+    subtema: depositos
     fuente: bcra
     fuente_id: 24
     control: plazo
@@ -328,6 +353,7 @@ series:
   - id: prestamos_privados
     nombre: Préstamos al sector privado
     categoria: Dinero y crédito
+    subtema: credito
     fuente: bcra
     fuente_id: 26
     control: préstamos
@@ -342,6 +368,7 @@ series:
   - id: reservas
     nombre: Reservas internacionales brutas
     categoria: Sector externo
+    subtema: reservas
     fuente: bcra
     fuente_id: 1
     control: reservas
@@ -356,6 +383,7 @@ series:
   - id: exportaciones
     nombre: Exportaciones de bienes
     categoria: Sector externo
+    subtema: comercio
     fuente: datos_gob
     fuente_id: 74.3_IET_0_M_16
     frecuencia: M
@@ -368,6 +396,7 @@ series:
   - id: importaciones
     nombre: Importaciones de bienes
     categoria: Sector externo
+    subtema: comercio
     fuente: datos_gob
     fuente_id: 74.3_IIT_0_M_25
     frecuencia: M
@@ -380,6 +409,7 @@ series:
   - id: riesgo_pais
     nombre: Riesgo país (EMBI)
     categoria: Sector externo
+    subtema: riesgo-pais
     fuente: argentinadatos
     fuente_id: finanzas/indices/riesgo-pais
     frecuencia: D
@@ -393,6 +423,7 @@ series:
   - id: emae
     nombre: EMAE (original)
     categoria: Actividad y empleo
+    subtema: actividad
     fuente: datos_gob
     fuente_id: 143.3_NO_PR_2004_A_21
     frecuencia: M
@@ -406,6 +437,7 @@ series:
   - id: emae_desest
     nombre: EMAE desestacionalizado
     categoria: Actividad y empleo
+    subtema: actividad
     fuente: datos_gob
     fuente_id: 143.3_NO_PR_2004_A_31
     frecuencia: M
@@ -418,6 +450,7 @@ series:
   - id: pbi_real
     nombre: PBI a precios constantes
     categoria: Actividad y empleo
+    subtema: actividad
     fuente: datos_gob
     fuente_id: 4.2_OGP_2004_T_17
     frecuencia: T
@@ -431,6 +464,7 @@ series:
   - id: desempleo
     nombre: Tasa de desocupación
     categoria: Actividad y empleo
+    subtema: empleo
     fuente: datos_gob
     fuente_id: 45.2_ECTDT_0_T_33
     frecuencia: T
@@ -439,11 +473,12 @@ series:
     descripcion: >
       Porcentaje de la población económicamente activa que busca trabajo y no lo consigue,
       según la Encuesta Permanente de Hogares (EPH) del INDEC en 31 aglomerados urbanos.
-      Se publica trimestralmente (0,07 = 7%).
+      Se publica trimestralmente.
 
   - id: salarios
     nombre: Índice de salarios
     categoria: Actividad y empleo
+    subtema: empleo
     fuente: datos_gob
     fuente_id: 149.1_TL_INDIIOS_OCTU_0_21
     frecuencia: M
@@ -458,6 +493,7 @@ series:
   - id: resultado_primario
     nombre: Resultado primario SPN
     categoria: Fiscal
+    subtema: resultado
     fuente: datos_gob
     fuente_id: 452.3_RESULTADO_RIO_0_M_18_54
     frecuencia: M
@@ -471,6 +507,7 @@ series:
   - id: recaudacion
     nombre: Recaudación tributaria total
     categoria: Fiscal
+    subtema: ingresos
     fuente: datos_gob
     fuente_id: 172.3_TL_RECAION_M_0_0_17
     frecuencia: M

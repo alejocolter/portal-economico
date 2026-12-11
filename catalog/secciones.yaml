@@ -1,0 +1,77 @@
+# Estructura de navegación del portal (sección Argentina).
+# El orden de esta lista es el orden del menú lateral.
+# Cada serie de series.yaml se ubica con su `categoria` (= nombre de la sección)
+# y su `subtema` (= slug de un subtema de esa sección).
+
+secciones:
+  - slug: precios
+    nombre: Precios e inflación
+    intro: Cuánto suben los precios de la economía y qué inflación espera el mercado.
+    subtemas:
+      - {slug: inflacion, nombre: Inflación}
+      - {slug: expectativas, nombre: Expectativas}
+
+  - slug: tipo-de-cambio
+    nombre: Tipo de cambio
+    intro: >
+      Cuántos pesos hay que pagar por un dólar en cada mercado: el oficial que regula
+      el BCRA, los financieros que surgen de operar bonos y el informal.
+    subtemas:
+      - {slug: oficial, nombre: Oficial}
+      - {slug: financieros, nombre: Financieros (MEP y CCL)}
+      - {slug: informal, nombre: Informal}
+      - {slug: brechas, nombre: Brechas}
+
+  - slug: tasas
+    nombre: Tasas de interés
+    intro: >
+      El costo del dinero: lo que pagan los bancos por los depósitos y lo que cobran
+      por prestar.
+    subtemas:
+      - {slug: referencia, nombre: Tasas de referencia}
+      - {slug: depositos, nombre: Depósitos}
+      - {slug: prestamos, nombre: Préstamos}
+
+  - slug: indices-de-ajuste
+    nombre: Índices de ajuste
+    intro: >
+      Unidades e índices que actualizan contratos, créditos y bonos por inflación,
+      costo de la construcción o salarios.
+    subtemas:
+      - {slug: inflacion, nombre: Por inflación (CER y UVA)}
+      - {slug: construccion, nombre: Por construcción (UVI)}
+      - {slug: alquileres, nombre: Alquileres (ICL)}
+
+  - slug: dinero-y-credito
+    nombre: Dinero y crédito
+    intro: Cuánto dinero hay en la economía, dónde está y cuánto crédito se otorga.
+    subtemas:
+      - {slug: agregados, nombre: Agregados monetarios}
+      - {slug: depositos, nombre: Depósitos}
+      - {slug: credito, nombre: Crédito}
+
+  - slug: sector-externo
+    nombre: Sector externo
+    intro: >
+      La relación de la economía con el resto del mundo: los dólares del BCRA, el
+      comercio de bienes y el costo del financiamiento externo.
+    subtemas:
+      - {slug: reservas, nombre: Reservas}
+      - {slug: comercio, nombre: Comercio exterior}
+      - {slug: riesgo-pais, nombre: Riesgo país}
+
+  - slug: actividad-y-empleo
+    nombre: Actividad y empleo
+    intro: Cuánto produce la economía, cuánto empleo genera y cómo evolucionan los salarios.
+    subtemas:
+      - {slug: actividad, nombre: Actividad}
+      - {slug: empleo, nombre: Empleo y salarios}
+
+  - slug: fiscal
+    nombre: Fiscal
+    intro: >
+      Las cuentas del Estado nacional: cuánto recauda y si gasta más o menos de lo que
+      ingresa.
+    subtemas:
+      - {slug: resultado, nombre: Resultado fiscal}
+      - {slug: ingresos, nombre: Ingresos}

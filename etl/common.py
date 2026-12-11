@@ -30,6 +30,7 @@ class Serie:
     frecuencia: str
     unidad: str
     descripcion: str
+    subtema: str | None = None
     control: str | None = None
     max_dias: int | None = None
     extra: dict = field(default_factory=dict)
