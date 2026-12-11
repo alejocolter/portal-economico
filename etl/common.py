@@ -37,6 +37,12 @@ class Serie:
     extra: dict = field(default_factory=dict)
 
     @property
+    def clave_fuente(self) -> str:
+        """Identifica de dónde sale la serie; si cambia, el ETL recarga toda su historia."""
+        r = self.extra.get("recarga")
+        return f"{self.fuente}:{self.fuente_id}" + (f"#r{r}" if r else "")
+
+    @property
     def tolerancia_dias(self) -> int:
         return self.max_dias or MAX_DIAS_DEFAULT.get(self.frecuencia, 30)
 

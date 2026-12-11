@@ -12,6 +12,7 @@ guarda como series auxiliares (`<id>__ambito`, `<id>__cronista`).
 from __future__ import annotations
 
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
@@ -51,13 +52,17 @@ class Medios:
         """Pide un tramo; si falla, lo parte en dos hasta aislar los días que dan error
         (Ámbito devuelve HTTP 500 para algunos rangos con datos dañados)."""
         url = f"{AMBITO}{ruta}/historico-general/{d1:%d-%m-%Y}/{d2:%d-%m-%Y}"
-        for _ in range(2):
+        for intento in range(4):
             try:
                 r = self.http.s.get(url, timeout=self.http.timeout)
                 if r.status_code == 200:
+                    time.sleep(0.4)
                     return r.json()[1:]
+                if r.status_code == 500 and intento >= 1:
+                    break  # error propio del rango (datos dañados): conviene partirlo
             except Exception:  # noqa: BLE001
                 pass
+            time.sleep(2 * (intento + 1))  # pausa ante cortes o límites de pedidos
         if (d2 - d1).days <= 3:
             self.dias_perdidos += (d2 - d1).days + 1
             return []

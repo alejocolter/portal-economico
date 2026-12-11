@@ -48,10 +48,11 @@ def main(argv=None) -> int:
 
     con = db.conectar()
     # Si una serie cambió de fuente, se borra su historia para recargarla entera
+    # (también si se sube el número `recarga` de una serie en el catálogo)
     previas = dict(con.execute("SELECT id, fuente || ':' || fuente_id FROM series_meta").fetchall())
     for s in series:
         antes = previas.get(s.id)
-        if antes and antes != f"{s.fuente}:{s.fuente_id}":
+        if antes and antes != s.clave_fuente:
             log.info("%s cambió de fuente (%s -> %s:%s): se recarga toda la historia", s.id, antes, s.fuente, s.fuente_id)
             con.execute("DELETE FROM observaciones WHERE serie_id = ? OR serie_id LIKE ?", [s.id, f"{s.id}__%"])
     db.sincronizar_meta(con, series)

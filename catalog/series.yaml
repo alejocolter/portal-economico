@@ -9,6 +9,7 @@
 #   fuente_id     id en la fuente (idVariable del BCRA, id de serie de datos.gob.ar,
 #                 o ruta del endpoint de argentinadatos)
 #   fuente_nombre fuente que se muestra debajo de la serie (organismo o medio de origen)
+#   recarga       (opcional) subir este número fuerza a recargar toda la historia de la serie
 #   control       (solo BCRA) palabra que debe aparecer en la descripción oficial;
 #                 si el BCRA renumera una variable, el ETL lo detecta y avisa
 #   frecuencia    D (diaria) | M (mensual) | T (trimestral)
@@ -180,6 +181,7 @@ series:
     subtema: financieros
     fuente: medios
     fuente_id: mep
+    recarga: 2
     fuente_nombre: Promedio de El Cronista y Ámbito Financiero
     frecuencia: D
     unidad: ARS por USD (venta)
@@ -195,6 +197,7 @@ series:
     subtema: financieros
     fuente: medios
     fuente_id: ccl
+    recarga: 2
     fuente_nombre: Promedio de El Cronista y Ámbito Financiero
     frecuencia: D
     unidad: ARS por USD (venta)

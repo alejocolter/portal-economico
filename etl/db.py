@@ -60,7 +60,7 @@ def conectar(path: Path = DB_PATH, read_only: bool = False) -> duckdb.DuckDBPyCo
 def sincronizar_meta(con, series: list[Serie]) -> None:
     df = pd.DataFrame([{
         "id": s.id, "nombre": s.nombre, "categoria": s.categoria, "fuente": s.fuente,
-        "fuente_id": s.fuente_id, "frecuencia": s.frecuencia, "unidad": s.unidad,
+        "fuente_id": s.fuente_id + (f"#r{s.extra['recarga']}" if s.extra.get("recarga") else ""), "frecuencia": s.frecuencia, "unidad": s.unidad,
         "descripcion": s.descripcion, "tolerancia_dias": s.tolerancia_dias,
     } for s in series])
     con.execute("DELETE FROM series_meta")
