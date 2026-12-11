@@ -57,12 +57,20 @@ def conectar(path: Path = DB_PATH, read_only: bool = False) -> duckdb.DuckDBPyCo
     return con
 
 
-def sincronizar_meta(con, series: list[Serie]) -> None:
+def sincronizar_meta(con, series: list[Serie], solo: set | None = None) -> None:
+    """Actualiza los metadatos. Con `solo`, las demás series conservan su registro previo
+    (así un cambio de fuente pendiente se detecta en la próxima corrida completa)."""
+    if solo is not None:
+        previas = {r[0]: r for r in con.execute("SELECT * FROM series_meta").fetchall()}
     df = pd.DataFrame([{
         "id": s.id, "nombre": s.nombre, "categoria": s.categoria, "fuente": s.fuente,
         "fuente_id": s.fuente_id + (f"#r{s.extra['recarga']}" if s.extra.get("recarga") else ""), "frecuencia": s.frecuencia, "unidad": s.unidad,
         "descripcion": s.descripcion, "tolerancia_dias": s.tolerancia_dias,
     } for s in series])
+    if solo is not None:
+        for i, sid in enumerate(df["id"]):
+            if sid not in solo and sid in previas:
+                df.iloc[i] = list(previas[sid])
     con.execute("DELETE FROM series_meta")
     con.execute("INSERT INTO series_meta SELECT * FROM df")
 
