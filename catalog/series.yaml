@@ -1,0 +1,481 @@
+# Catálogo de series del Portal Económico
+# ---------------------------------------------------------------
+# Cada entrada define una serie. Campos:
+#   id            identificador interno (slug, único)
+#   nombre        nombre visible
+#   categoria     agrupación en el explorador
+#   fuente        bcra | datos_gob | argentinadatos
+#   fuente_id     id en la fuente (idVariable del BCRA, id de serie de datos.gob.ar,
+#                 o ruta del endpoint de argentinadatos)
+#   control       (solo BCRA) palabra que debe aparecer en la descripción oficial;
+#                 si el BCRA renumera una variable, el ETL lo detecta y avisa
+#   frecuencia    D (diaria) | M (mensual) | T (trimestral)
+#   unidad        unidad de medida
+#   max_dias      días máximos sin dato nuevo antes de marcarla como atrasada
+#                 (opcional; si falta se usa el default por frecuencia)
+#   descripcion   explicación breve que ve el usuario al consultar la serie
+#
+# Para agregar una serie: buscá su id con `python -m etl.buscar "texto"`
+# y sumá una entrada acá. El próximo ETL la carga con toda su historia.
+
+series:
+
+  # ============ PRECIOS E INFLACIÓN ============
+  - id: inflacion_mensual
+    nombre: Inflación mensual (IPC)
+    categoria: Precios e inflación
+    fuente: bcra
+    fuente_id: 27
+    control: inflación mensual
+    frecuencia: M
+    unidad: "%"
+    descripcion: >
+      Variación porcentual del Índice de Precios al Consumidor (IPC) nacional del INDEC
+      respecto del mes anterior. Es la medida oficial de inflación: indica cuánto
+      subió en promedio el costo de una canasta representativa de bienes y servicios.
+
+  - id: inflacion_interanual
+    nombre: Inflación interanual (IPC)
+    categoria: Precios e inflación
+    fuente: bcra
+    fuente_id: 28
+    control: inflación interanual
+    frecuencia: M
+    unidad: "%"
+    descripcion: >
+      Variación porcentual del IPC nacional respecto del mismo mes del año anterior.
+      Suaviza la estacionalidad y muestra la tendencia de la inflación en los últimos 12 meses.
+
+  - id: ipc_nivel
+    nombre: IPC nivel general (índice)
+    categoria: Precios e inflación
+    fuente: datos_gob
+    fuente_id: 148.3_INIVELNAL_DICI_M_26
+    frecuencia: M
+    unidad: Índice dic-2016=100
+    max_dias: 90
+    descripcion: >
+      Nivel del Índice de Precios al Consumidor nacional del INDEC, base diciembre 2016=100.
+      Sirve para deflactar series nominales (pasar pesos corrientes a pesos constantes)
+      y calcular inflación acumulada entre dos fechas cualesquiera.
+
+  - id: rem_inflacion_12m
+    nombre: Expectativa de inflación 12 meses (REM)
+    categoria: Precios e inflación
+    fuente: bcra
+    fuente_id: 29
+    control: próximos 12 meses
+    frecuencia: M
+    unidad: "%"
+    descripcion: >
+      Mediana de la inflación esperada para los próximos 12 meses según el Relevamiento de
+      Expectativas de Mercado (REM), encuesta mensual del BCRA a consultoras, bancos y
+      centros de investigación. Mide qué inflación anticipa el mercado.
+
+  # ============ ÍNDICES DE AJUSTE ============
+  - id: cer
+    nombre: CER
+    categoria: Índices de ajuste
+    fuente: bcra
+    fuente_id: 30
+    control: estabilización
+    frecuencia: D
+    unidad: Índice 2-feb-2002=1
+    descripcion: >
+      Coeficiente de Estabilización de Referencia. Índice diario que traslada la inflación
+      del IPC, con rezago, distribuyendo día a día la variación mensual. Es el ajuste de
+      los bonos del Tesoro en pesos indexados (Boncer/Lecer) y la base del valor de la UVA.
+
+  - id: uva
+    nombre: UVA
+    categoria: Índices de ajuste
+    fuente: bcra
+    fuente_id: 31
+    control: valor adquisitivo
+    frecuencia: D
+    unidad: ARS
+    descripcion: >
+      Unidad de Valor Adquisitivo. Unidad de cuenta creada en 2016 cuyo valor en pesos se
+      actualiza diariamente por CER, es decir, sigue a la inflación. Se usa en créditos
+      hipotecarios y prendarios UVA y en plazos fijos UVA: el capital se expresa en UVAs
+      y se convierte a pesos al valor del día.
+
+  - id: uvi
+    nombre: UVI
+    categoria: Índices de ajuste
+    fuente: bcra
+    fuente_id: 32
+    control: vivienda
+    frecuencia: D
+    unidad: ARS
+    descripcion: >
+      Unidad de Vivienda. Similar a la UVA, pero su valor se ajusta por el Índice del Costo
+      de la Construcción (ICC) del INDEC en lugar de por inflación general. Se utiliza en
+      instrumentos de ahorro y financiamiento vinculados a la construcción de viviendas.
+
+  - id: icl
+    nombre: ICL (alquileres)
+    categoria: Índices de ajuste
+    fuente: bcra
+    fuente_id: 40
+    control: locación
+    frecuencia: D
+    unidad: Índice 30-jun-2020=1
+    descripcion: >
+      Índice para Contratos de Locación creado por la Ley 27.551. Combina en partes iguales
+      la inflación (CER) y la evolución salarial (RIPTE). Ajusta los alquileres de contratos
+      firmados bajo esa ley; los contratos posteriores al DNU 70/2023 pueden pactar otro índice.
+
+  # ============ TIPO DE CAMBIO ============
+  - id: tc_mayorista
+    nombre: Dólar mayorista (A3500)
+    categoria: Tipo de cambio
+    fuente: bcra
+    fuente_id: 5
+    control: mayorista
+    frecuencia: D
+    unidad: ARS por USD
+    descripcion: >
+      Tipo de cambio de referencia del mercado mayorista (Comunicación A 3500), donde operan
+      bancos, exportadores e importadores. Es el precio oficial relevante para el comercio
+      exterior, contratos y bonos dollar linked, y la referencia del régimen cambiario.
+
+  - id: tc_minorista
+    nombre: Dólar oficial minorista
+    categoria: Tipo de cambio
+    fuente: bcra
+    fuente_id: 4
+    control: minorista
+    frecuencia: D
+    unidad: ARS por USD
+    descripcion: >
+      Promedio del precio vendedor del dólar que cobran los bancos a personas humanas.
+      Es el valor al que una persona compra dólares en ventanilla o home banking.
+
+  - id: dolar_mep
+    nombre: Dólar MEP
+    categoria: Tipo de cambio
+    fuente: argentinadatos
+    fuente_id: cotizaciones/dolares/bolsa
+    frecuencia: D
+    unidad: ARS por USD (venta)
+    descripcion: >
+      Tipo de cambio implícito que surge de comprar un bono o acción en pesos y venderlo en
+      dólares dentro del mercado local (Mercado Electrónico de Pagos). Es una vía legal de
+      dolarización a precio de mercado. Fuente: argentinadatos.com (cotización de venta).
+
+  - id: dolar_ccl
+    nombre: Dólar contado con liquidación (CCL)
+    categoria: Tipo de cambio
+    fuente: argentinadatos
+    fuente_id: cotizaciones/dolares/contadoconliqui
+    frecuencia: D
+    unidad: ARS por USD (venta)
+    descripcion: >
+      Similar al MEP, pero los dólares se acreditan en una cuenta en el exterior: se compra
+      un activo con pesos y se vende en una plaza extranjera. Es el tipo de cambio que usan
+      empresas para girar fondos afuera. Fuente: argentinadatos.com (venta).
+
+  - id: dolar_blue
+    nombre: Dólar blue
+    categoria: Tipo de cambio
+    fuente: argentinadatos
+    fuente_id: cotizaciones/dolares/blue
+    frecuencia: D
+    unidad: ARS por USD (venta)
+    descripcion: >
+      Cotización del dólar en el mercado informal (cuevas y arbolitos). No es un precio
+      oficial; se releva de fuentes periodísticas. Fuente: argentinadatos.com (venta).
+
+  # ============ TASAS DE INTERÉS ============
+  - id: tamar
+    nombre: TAMAR bancos privados
+    categoria: Tasas de interés
+    fuente: bcra
+    fuente_id: 44
+    control: tamar
+    frecuencia: D
+    unidad: "% TNA"
+    descripcion: >
+      Tasa promedio que pagan los bancos privados por plazos fijos mayoristas (más de
+      $1.000 millones) a 30-35 días. Creada en 2024 como nueva tasa de referencia para
+      obligaciones negociables y préstamos a tasa variable.
+
+  - id: badlar
+    nombre: BADLAR bancos privados
+    categoria: Tasas de interés
+    fuente: bcra
+    fuente_id: 7
+    control: badlar
+    frecuencia: D
+    unidad: "% TNA"
+    descripcion: >
+      Tasa promedio que pagan los bancos privados por plazos fijos de más de $1 millón a
+      30-35 días. Históricamente la principal referencia para ONs, bonos provinciales y
+      préstamos a tasa variable.
+
+  - id: tm20
+    nombre: TM20 bancos privados
+    categoria: Tasas de interés
+    fuente: bcra
+    fuente_id: 8
+    control: tm20
+    frecuencia: D
+    unidad: "% TNA"
+    descripcion: >
+      Tasa promedio pagada por bancos privados por plazos fijos de más de $20 millones a
+      30-35 días. Refleja el costo del fondeo mayorista de los bancos.
+
+  - id: tasa_plazo_fijo_30d
+    nombre: Tasa plazo fijo 30 días
+    categoria: Tasas de interés
+    fuente: bcra
+    fuente_id: 12
+    control: 30 días
+    frecuencia: D
+    unidad: "% TNA"
+    descripcion: >
+      Tasa promedio pagada por los depósitos a plazo fijo a 30 días en el sistema financiero.
+      Es la referencia de rendimiento para el ahorrista minorista en pesos.
+
+  - id: tasa_adelantos
+    nombre: Tasa de adelantos en cuenta corriente
+    categoria: Tasas de interés
+    fuente: bcra
+    fuente_id: 13
+    control: adelantos
+    frecuencia: D
+    unidad: "% TNA"
+    descripcion: >
+      Tasa que cobran los bancos a empresas por girar en descubierto en su cuenta corriente.
+      Indica el costo del financiamiento de muy corto plazo para capital de trabajo.
+
+  - id: tasa_personales
+    nombre: Tasa de préstamos personales
+    categoria: Tasas de interés
+    fuente: bcra
+    fuente_id: 14
+    control: personales
+    frecuencia: D
+    unidad: "% TNA"
+    descripcion: >
+      Tasa promedio de los préstamos personales otorgados por bancos a familias. Muestra el
+      costo del crédito al consumo.
+
+  # ============ DINERO Y CRÉDITO ============
+  - id: base_monetaria
+    nombre: Base monetaria
+    categoria: Dinero y crédito
+    fuente: bcra
+    fuente_id: 15
+    control: base monetaria
+    frecuencia: D
+    unidad: Millones de ARS
+    descripcion: >
+      Dinero emitido por el BCRA: circulación monetaria (billetes y monedas) más los
+      depósitos de los bancos en sus cuentas corrientes en el BCRA. Es el dinero de alta
+      potencia sobre el que el sistema bancario crea el resto de los agregados.
+
+  - id: circulacion_monetaria
+    nombre: Circulación monetaria
+    categoria: Dinero y crédito
+    fuente: bcra
+    fuente_id: 16
+    control: circulación
+    frecuencia: D
+    unidad: Millones de ARS
+    descripcion: >
+      Total de billetes y monedas emitidos fuera del BCRA, ya sea en poder del público o
+      en las cajas de los bancos.
+
+  - id: m2_privado_ia
+    nombre: M2 privado (var. interanual)
+    categoria: Dinero y crédito
+    fuente: bcra
+    fuente_id: 25
+    control: m2 privado
+    frecuencia: D
+    unidad: "% interanual"
+    descripcion: >
+      Variación interanual del promedio móvil de 30 días del M2 privado: efectivo en poder
+      del público más depósitos a la vista (cuentas corrientes y cajas de ahorro) del sector
+      privado en pesos. Aproxima la demanda de dinero para transacciones.
+
+  - id: depositos_totales
+    nombre: Depósitos en entidades financieras
+    categoria: Dinero y crédito
+    fuente: bcra
+    fuente_id: 21
+    control: depósitos en efectivo
+    frecuencia: D
+    unidad: Millones de ARS
+    descripcion: >
+      Stock total de depósitos en el sistema financiero (cuentas corrientes, cajas de ahorro,
+      plazos fijos y otros), expresado en millones de pesos.
+
+  - id: depositos_plazo
+    nombre: Depósitos a plazo fijo
+    categoria: Dinero y crédito
+    fuente: bcra
+    fuente_id: 24
+    control: plazo
+    frecuencia: D
+    unidad: Millones de ARS
+    descripcion: >
+      Stock de depósitos a plazo fijo en el sistema financiero. Su evolución muestra la
+      disposición de los ahorristas a mantener pesos a cambio de una tasa de interés.
+
+  - id: prestamos_privados
+    nombre: Préstamos al sector privado
+    categoria: Dinero y crédito
+    fuente: bcra
+    fuente_id: 26
+    control: préstamos
+    frecuencia: D
+    unidad: Millones de ARS
+    descripcion: >
+      Stock de préstamos otorgados por los bancos a familias y empresas (personales,
+      tarjetas, hipotecarios, prendarios, documentos, adelantos). Mide la profundidad del
+      crédito en la economía.
+
+  # ============ SECTOR EXTERNO ============
+  - id: reservas
+    nombre: Reservas internacionales brutas
+    categoria: Sector externo
+    fuente: bcra
+    fuente_id: 1
+    control: reservas
+    frecuencia: D
+    unidad: Millones de USD
+    max_dias: 12
+    descripcion: >
+      Activos externos del BCRA (divisas, oro, colocaciones, DEG y posición en el FMI).
+      Son brutas: incluyen fondos que no son de libre disponibilidad, como el swap con China
+      o los encajes de depósitos en dólares. Las reservas netas descuentan esos pasivos.
+
+  - id: exportaciones
+    nombre: Exportaciones de bienes
+    categoria: Sector externo
+    fuente: datos_gob
+    fuente_id: 74.3_IET_0_M_16
+    frecuencia: M
+    unidad: Millones de USD
+    max_dias: 120
+    descripcion: >
+      Valor mensual de las exportaciones de bienes según el Intercambio Comercial Argentino
+      (ICA) del INDEC. Fuente principal de ingreso de divisas comerciales.
+
+  - id: importaciones
+    nombre: Importaciones de bienes
+    categoria: Sector externo
+    fuente: datos_gob
+    fuente_id: 74.3_IIT_0_M_25
+    frecuencia: M
+    unidad: Millones de USD
+    max_dias: 120
+    descripcion: >
+      Valor mensual de las importaciones de bienes según el ICA del INDEC. Su dinámica
+      acompaña el nivel de actividad y la demanda de divisas.
+
+  - id: riesgo_pais
+    nombre: Riesgo país (EMBI)
+    categoria: Sector externo
+    fuente: argentinadatos
+    fuente_id: finanzas/indices/riesgo-pais
+    frecuencia: D
+    unidad: Puntos básicos
+    descripcion: >
+      Diferencial de rendimiento de los bonos soberanos argentinos en dólares respecto de los
+      bonos del Tesoro de EE.UU., medido por el índice EMBI de JP Morgan. 100 puntos básicos
+      = 1 punto porcentual de tasa adicional exigida. Fuente: argentinadatos.com.
+
+  # ============ ACTIVIDAD Y EMPLEO ============
+  - id: emae
+    nombre: EMAE (original)
+    categoria: Actividad y empleo
+    fuente: datos_gob
+    fuente_id: 143.3_NO_PR_2004_A_21
+    frecuencia: M
+    unidad: Índice 2004=100
+    max_dias: 150
+    descripcion: >
+      Estimador Mensual de Actividad Económica del INDEC. Anticipa mes a mes la evolución
+      del PBI. La serie original tiene estacionalidad: se compara contra el mismo mes del
+      año anterior.
+
+  - id: emae_desest
+    nombre: EMAE desestacionalizado
+    categoria: Actividad y empleo
+    fuente: datos_gob
+    fuente_id: 143.3_NO_PR_2004_A_31
+    frecuencia: M
+    unidad: Índice 2004=100
+    max_dias: 150
+    descripcion: >
+      EMAE sin efectos estacionales (cosecha, vacaciones, días hábiles). Permite comparar un
+      mes con el anterior para detectar aceleraciones o caídas de la actividad.
+
+  - id: pbi_real
+    nombre: PBI a precios constantes
+    categoria: Actividad y empleo
+    fuente: datos_gob
+    fuente_id: 4.2_OGP_2004_T_17
+    frecuencia: T
+    unidad: Millones de ARS de 2004
+    max_dias: 300
+    descripcion: >
+      Producto Interno Bruto trimestral a precios de 2004, según Cuentas Nacionales del INDEC.
+      Al estar en precios constantes elimina el efecto de la inflación y mide el crecimiento
+      real de la producción.
+
+  - id: desempleo
+    nombre: Tasa de desocupación
+    categoria: Actividad y empleo
+    fuente: datos_gob
+    fuente_id: 45.2_ECTDT_0_T_33
+    frecuencia: T
+    unidad: Proporción de la PEA
+    max_dias: 300
+    descripcion: >
+      Porcentaje de la población económicamente activa que busca trabajo y no lo consigue,
+      según la Encuesta Permanente de Hogares (EPH) del INDEC en 31 aglomerados urbanos.
+      Se publica trimestralmente (0,07 = 7%).
+
+  - id: salarios
+    nombre: Índice de salarios
+    categoria: Actividad y empleo
+    fuente: datos_gob
+    fuente_id: 149.1_TL_INDIIOS_OCTU_0_21
+    frecuencia: M
+    unidad: Índice oct-2016=100
+    max_dias: 150
+    descripcion: >
+      Índice de Salarios del INDEC: evolución de los salarios del sector privado registrado,
+      el sector público y el sector no registrado. Comparado con el IPC permite medir la
+      evolución del salario real.
+
+  # ============ FISCAL ============
+  - id: resultado_primario
+    nombre: Resultado primario SPN
+    categoria: Fiscal
+    fuente: datos_gob
+    fuente_id: 452.3_RESULTADO_RIO_0_M_18_54
+    frecuencia: M
+    unidad: Millones de ARS
+    max_dias: 150
+    descripcion: >
+      Ingresos menos gastos primarios (sin intereses de la deuda) del Sector Público Nacional
+      no financiero, base caja, según el informe mensual de ingresos y gastos (IMIG) del
+      Ministerio de Economía. Un valor positivo indica superávit primario.
+
+  - id: recaudacion
+    nombre: Recaudación tributaria total
+    categoria: Fiscal
+    fuente: datos_gob
+    fuente_id: 172.3_TL_RECAION_M_0_0_17
+    frecuencia: M
+    unidad: Millones de ARS
+    max_dias: 120
+    descripcion: >
+      Recaudación mensual de impuestos nacionales y de la seguridad social (ARCA, ex AFIP).
+      Indicador adelantado de la actividad y de la situación fiscal.
