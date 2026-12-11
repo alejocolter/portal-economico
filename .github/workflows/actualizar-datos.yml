@@ -1,0 +1,86 @@
+name: Actualizar datos
+
+on:
+  schedule:
+    # Horarios en UTC (Argentina = UTC-3)
+    - cron: "17 10 * * 1-5"   # 07:17 ART, días hábiles
+    - cron: "47 20 * * 1-5"   # 17:47 ART, días hábiles (después de que el BCRA publica)
+    - cron: "23 13 * * 6"     # 10:23 ART, sábados (recupera lo que haya quedado)
+  workflow_dispatch:
+    inputs:
+      completo:
+        description: "Recargar toda la historia"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: etl
+  cancel-in-progress: false
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-etl.txt
+
+      - name: Bajar la base publicada (para actualizar en forma incremental)
+        run: |
+          mkdir -p data
+          gh release download data-latest -p portal.duckdb -D data \
+            || echo "No hay base previa: se carga toda la historia."
+
+      - name: Correr ETL
+        run: python -m etl.run ${{ inputs.completo && '--completo' || '' }}
+
+      - name: Publicar la base actualizada
+        run: |
+          gh release view data-latest >/dev/null 2>&1 || \
+            gh release create data-latest --title "Datos (última versión)" \
+              --notes "Base DuckDB actualizada automáticamente por el ETL." --latest=false
+          gh release upload data-latest data/portal.duckdb --clobber
+
+      - name: Chequear salud de los datos
+        id: estado
+        run: python -m etl.estado --md estado.md
+
+      - name: Guardar reporte semanal en el repo (mantiene activo el workflow)
+        # En repos públicos GitHub pausa los workflows programados tras 60 días sin commits
+        if: always() && (github.event.schedule == '23 13 * * 6' || github.event_name == 'workflow_dispatch')
+        run: |
+          [ -f estado.md ] || exit 0
+          cp estado.md ESTADO.md
+          echo -e "\n_Actualizado: $(TZ=America/Argentina/Buenos_Aires date '+%d/%m/%Y %H:%M')_" >> ESTADO.md
+          git config user.name "portal-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ESTADO.md
+          git commit -m "Reporte de estado de los datos" && git push || echo "Sin cambios"
+
+      - name: Abrir o actualizar alerta
+        if: failure() && steps.estado.outcome == 'failure'
+        run: |
+          gh label create alerta-datos --color D93F0B --force >/dev/null
+          n=$(gh issue list --label alerta-datos --state open --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" -F estado.md
+          else gh issue create --title "Problemas en la actualización de datos" --label alerta-datos -F estado.md
+          fi
+
+      - name: Cerrar alerta si todo volvió a estar bien
+        if: success()
+        run: |
+          n=$(gh issue list --label alerta-datos --state open --json number -q '.[0].number' 2>/dev/null || true)
+          if [ -n "$n" ]; then gh issue close "$n" -c "Datos al día nuevamente."; fi
