@@ -20,6 +20,7 @@ from .common import Http, cargar_catalogo
 from .sources.argentinadatos import ArgentinaDatos
 from .sources.bcra import BCRA
 from .sources.datos_gob import DatosGob
+from .sources.medios import Medios
 
 # Cuántos días hacia atrás se vuelve a pedir en cada corrida incremental,
 # para capturar datos revisados o cargados con demora por la fuente.
@@ -42,9 +43,17 @@ def main(argv=None) -> int:
         series_run = series
 
     http = Http()
-    conectores = {"bcra": BCRA(http), "datos_gob": DatosGob(http), "argentinadatos": ArgentinaDatos(http)}
+    conectores = {"bcra": BCRA(http), "datos_gob": DatosGob(http), "argentinadatos": ArgentinaDatos(http),
+                  "medios": Medios(Http())}
 
     con = db.conectar()
+    # Si una serie cambió de fuente, se borra su historia para recargarla entera
+    previas = dict(con.execute("SELECT id, fuente || ':' || fuente_id FROM series_meta").fetchall())
+    for s in series:
+        antes = previas.get(s.id)
+        if antes and antes != f"{s.fuente}:{s.fuente_id}":
+            log.info("%s cambió de fuente (%s -> %s:%s): se recarga toda la historia", s.id, antes, s.fuente, s.fuente_id)
+            con.execute("DELETE FROM observaciones WHERE serie_id = ? OR serie_id LIKE ?", [s.id, f"{s.id}__%"])
     db.sincronizar_meta(con, series)
     run_ts = datetime.now(timezone.utc).replace(tzinfo=None)
     errores = 0
@@ -60,10 +69,15 @@ def main(argv=None) -> int:
             df = fuente.datos(s, desde)
             if df.empty and previa is None:
                 raise RuntimeError("la fuente no devolvió datos")
-            nuevas = db.upsert(con, s.id, df)
+            # Columnas extra (p. ej. cada medio en los dólares paralelos) -> series auxiliares
+            for col in [c for c in df.columns if c not in ("fecha", "valor")]:
+                db.upsert(con, f"{s.id}__{col}", df[["fecha", col]].rename(columns={col: "valor"}).dropna())
+            nuevas = db.upsert(con, s.id, df[["fecha", "valor"]].dropna())
             ultima = db.ultima_fecha(con, s.id)
-            db.registrar(con, run_ts, s.id, "ok", len(df), nuevas, ultima)
-            log.info("%-24s ok   recibidas=%5d nuevas=%5d última=%s", s.id, len(df), nuevas, ultima)
+            aviso = df.attrs.get("advertencia", "")
+            db.registrar(con, run_ts, s.id, "parcial" if aviso else "ok", len(df), nuevas, ultima, aviso)
+            log.info("%-24s %s recibidas=%5d nuevas=%5d última=%s %s", s.id, "PARCIAL" if aviso else "ok  ",
+                     len(df), nuevas, ultima, aviso)
         except Exception as e:  # noqa: BLE001 - queremos seguir con las demás
             errores += 1
             db.registrar(con, run_ts, s.id, "error", mensaje=str(e))

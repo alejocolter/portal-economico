@@ -22,6 +22,7 @@ from etl.common import cargar_catalogo  # noqa: E402
 
 FRECUENCIAS = {"D": "Diaria", "M": "Mensual", "T": "Trimestral"}
 FUENTES = {"bcra": "BCRA", "datos_gob": "INDEC / Min. de Economía (datos.gob.ar)",
+           "medios": "Promedio de El Cronista y Ámbito Financiero",
            "argentinadatos": "argentinadatos.com"}
 
 
@@ -98,6 +99,7 @@ def catalogo() -> pd.DataFrame:
     for s in cargar_catalogo():
         filas.append({"id": s.id, "nombre": s.nombre, "categoria": s.categoria, "subtema": s.subtema,
                       "fuente": s.fuente, "frecuencia": s.frecuencia, "unidad": s.unidad,
+                      "fuente_nombre": s.fuente_nombre or FUENTES.get(s.fuente, s.fuente),
                       "descripcion": s.descripcion})
     return pd.DataFrame(filas).set_index("id")
 
@@ -155,3 +157,15 @@ BRECHAS = {
                     "Diferencia porcentual entre el dólar informal y el oficial minorista que pagan las "
                     "personas en los bancos."),
 }
+
+
+@st.cache_data(ttl=timedelta(hours=3))
+def componentes(serie_id: str) -> dict[str, pd.Series]:
+    """Cotizaciones de cada medio para las series promediadas (dólares paralelos)."""
+    out = {}
+    for col, nombre in (("cronista", "El Cronista"), ("ambito", "Ámbito Financiero")):
+        df = consulta("SELECT fecha, valor FROM observaciones WHERE serie_id = ? ORDER BY fecha", [f"{serie_id}__{col}"])
+        if not df.empty:
+            df["fecha"] = pd.to_datetime(df["fecha"])
+            out[nombre] = df.set_index("fecha")["valor"]
+    return out

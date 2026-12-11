@@ -5,9 +5,10 @@
 #   nombre        nombre visible
 #   categoria     sección del portal (ver secciones.yaml)
 #   subtema       subtema dentro de la sección (slug de secciones.yaml)
-#   fuente        bcra | datos_gob | argentinadatos
+#   fuente        bcra | datos_gob | argentinadatos | medios (promedio de El Cronista y Ámbito)
 #   fuente_id     id en la fuente (idVariable del BCRA, id de serie de datos.gob.ar,
 #                 o ruta del endpoint de argentinadatos)
+#   fuente_nombre fuente que se muestra debajo de la serie (organismo o medio de origen)
 #   control       (solo BCRA) palabra que debe aparecer en la descripción oficial;
 #                 si el BCRA renumera una variable, el ETL lo detecta y avisa
 #   frecuencia    D (diaria) | M (mensual) | T (trimestral)
@@ -28,6 +29,7 @@ series:
     subtema: inflacion
     fuente: bcra
     fuente_id: 27
+    fuente_nombre: INDEC (IPC), publicado por el BCRA
     control: inflación mensual
     frecuencia: M
     unidad: "%"
@@ -42,6 +44,7 @@ series:
     subtema: inflacion
     fuente: bcra
     fuente_id: 28
+    fuente_nombre: INDEC (IPC), publicado por el BCRA
     control: inflación interanual
     frecuencia: M
     unidad: "%"
@@ -55,6 +58,7 @@ series:
     subtema: inflacion
     fuente: datos_gob
     fuente_id: 148.3_INIVELNAL_DICI_M_26
+    fuente_nombre: INDEC (IPC), vía datos.gob.ar
     frecuencia: M
     unidad: Índice dic-2016=100
     max_dias: 90
@@ -69,6 +73,7 @@ series:
     subtema: expectativas
     fuente: bcra
     fuente_id: 29
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado
     control: próximos 12 meses
     frecuencia: M
     unidad: "%"
@@ -84,6 +89,7 @@ series:
     subtema: inflacion
     fuente: bcra
     fuente_id: 30
+    fuente_nombre: BCRA
     control: estabilización
     frecuencia: D
     unidad: Índice 2-feb-2002=1
@@ -98,6 +104,7 @@ series:
     subtema: inflacion
     fuente: bcra
     fuente_id: 31
+    fuente_nombre: BCRA
     control: valor adquisitivo
     frecuencia: D
     unidad: ARS
@@ -113,6 +120,7 @@ series:
     subtema: construccion
     fuente: bcra
     fuente_id: 32
+    fuente_nombre: BCRA
     control: vivienda
     frecuencia: D
     unidad: ARS
@@ -127,6 +135,7 @@ series:
     subtema: alquileres
     fuente: bcra
     fuente_id: 40
+    fuente_nombre: BCRA
     control: locación
     frecuencia: D
     unidad: Índice 30-jun-2020=1
@@ -142,6 +151,7 @@ series:
     subtema: oficial
     fuente: bcra
     fuente_id: 5
+    fuente_nombre: BCRA (Comunicación A 3500)
     control: mayorista
     frecuencia: D
     unidad: ARS por USD
@@ -156,6 +166,7 @@ series:
     subtema: oficial
     fuente: bcra
     fuente_id: 4
+    fuente_nombre: BCRA
     control: minorista
     frecuencia: D
     unidad: ARS por USD
@@ -167,39 +178,45 @@ series:
     nombre: Dólar MEP
     categoria: Tipo de cambio
     subtema: financieros
-    fuente: argentinadatos
-    fuente_id: cotizaciones/dolares/bolsa
+    fuente: medios
+    fuente_id: mep
+    fuente_nombre: Promedio de El Cronista y Ámbito Financiero
     frecuencia: D
     unidad: ARS por USD (venta)
     descripcion: >
       Tipo de cambio implícito que surge de comprar un bono o acción en pesos y venderlo en
       dólares dentro del mercado local (Mercado Electrónico de Pagos). Es una vía legal de
-      dolarización a precio de mercado. Fuente: argentinadatos.com (cotización de venta).
+      dolarización a precio de mercado. Se toma la cotización de venta como promedio
+      de El Cronista y Ámbito Financiero.
 
   - id: dolar_ccl
     nombre: Dólar contado con liquidación (CCL)
     categoria: Tipo de cambio
     subtema: financieros
-    fuente: argentinadatos
-    fuente_id: cotizaciones/dolares/contadoconliqui
+    fuente: medios
+    fuente_id: ccl
+    fuente_nombre: Promedio de El Cronista y Ámbito Financiero
     frecuencia: D
     unidad: ARS por USD (venta)
     descripcion: >
       Similar al MEP, pero los dólares se acreditan en una cuenta en el exterior: se compra
       un activo con pesos y se vende en una plaza extranjera. Es el tipo de cambio que usan
-      empresas para girar fondos afuera. Fuente: argentinadatos.com (venta).
+      empresas para girar fondos afuera. Se toma la cotización de venta como promedio
+      de El Cronista y Ámbito Financiero.
 
   - id: dolar_blue
     nombre: Dólar blue
     categoria: Tipo de cambio
     subtema: informal
-    fuente: argentinadatos
-    fuente_id: cotizaciones/dolares/blue
+    fuente: medios
+    fuente_id: blue
+    fuente_nombre: Promedio de El Cronista y Ámbito Financiero
     frecuencia: D
     unidad: ARS por USD (venta)
     descripcion: >
       Cotización del dólar en el mercado informal (cuevas y arbolitos). No es un precio
-      oficial; se releva de fuentes periodísticas. Fuente: argentinadatos.com (venta).
+      oficial; se releva de fuentes periodísticas. Se toma la cotización de venta como
+      promedio de El Cronista y Ámbito Financiero.
 
   # ============ TASAS DE INTERÉS ============
   - id: tamar
@@ -208,6 +225,7 @@ series:
     subtema: referencia
     fuente: bcra
     fuente_id: 44
+    fuente_nombre: BCRA
     control: tamar
     frecuencia: D
     unidad: "% TNA"
@@ -222,6 +240,7 @@ series:
     subtema: referencia
     fuente: bcra
     fuente_id: 7
+    fuente_nombre: BCRA
     control: badlar
     frecuencia: D
     unidad: "% TNA"
@@ -236,6 +255,7 @@ series:
     subtema: referencia
     fuente: bcra
     fuente_id: 8
+    fuente_nombre: BCRA
     control: tm20
     frecuencia: D
     unidad: "% TNA"
@@ -249,6 +269,7 @@ series:
     subtema: depositos
     fuente: bcra
     fuente_id: 12
+    fuente_nombre: BCRA
     control: 30 días
     frecuencia: D
     unidad: "% TNA"
@@ -262,6 +283,7 @@ series:
     subtema: prestamos
     fuente: bcra
     fuente_id: 13
+    fuente_nombre: BCRA
     control: adelantos
     frecuencia: D
     unidad: "% TNA"
@@ -275,6 +297,7 @@ series:
     subtema: prestamos
     fuente: bcra
     fuente_id: 14
+    fuente_nombre: BCRA
     control: personales
     frecuencia: D
     unidad: "% TNA"
@@ -289,6 +312,7 @@ series:
     subtema: agregados
     fuente: bcra
     fuente_id: 15
+    fuente_nombre: BCRA
     control: base monetaria
     frecuencia: D
     unidad: Millones de ARS
@@ -303,6 +327,7 @@ series:
     subtema: agregados
     fuente: bcra
     fuente_id: 16
+    fuente_nombre: BCRA
     control: circulación
     frecuencia: D
     unidad: Millones de ARS
@@ -316,6 +341,7 @@ series:
     subtema: agregados
     fuente: bcra
     fuente_id: 25
+    fuente_nombre: BCRA
     control: m2 privado
     frecuencia: D
     unidad: "% interanual"
@@ -330,6 +356,7 @@ series:
     subtema: depositos
     fuente: bcra
     fuente_id: 21
+    fuente_nombre: BCRA
     control: depósitos en efectivo
     frecuencia: D
     unidad: Millones de ARS
@@ -343,6 +370,7 @@ series:
     subtema: depositos
     fuente: bcra
     fuente_id: 24
+    fuente_nombre: BCRA
     control: plazo
     frecuencia: D
     unidad: Millones de ARS
@@ -356,6 +384,7 @@ series:
     subtema: credito
     fuente: bcra
     fuente_id: 26
+    fuente_nombre: BCRA
     control: préstamos
     frecuencia: D
     unidad: Millones de ARS
@@ -371,6 +400,7 @@ series:
     subtema: reservas
     fuente: bcra
     fuente_id: 1
+    fuente_nombre: BCRA
     control: reservas
     frecuencia: D
     unidad: Millones de USD
@@ -386,6 +416,7 @@ series:
     subtema: comercio
     fuente: datos_gob
     fuente_id: 74.3_IET_0_M_16
+    fuente_nombre: INDEC (Intercambio Comercial Argentino), vía datos.gob.ar
     frecuencia: M
     unidad: Millones de USD
     max_dias: 120
@@ -399,6 +430,7 @@ series:
     subtema: comercio
     fuente: datos_gob
     fuente_id: 74.3_IIT_0_M_25
+    fuente_nombre: INDEC (Intercambio Comercial Argentino), vía datos.gob.ar
     frecuencia: M
     unidad: Millones de USD
     max_dias: 120
@@ -412,12 +444,13 @@ series:
     subtema: riesgo-pais
     fuente: argentinadatos
     fuente_id: finanzas/indices/riesgo-pais
+    fuente_nombre: JP Morgan (EMBI), vía argentinadatos.com
     frecuencia: D
     unidad: Puntos básicos
     descripcion: >
       Diferencial de rendimiento de los bonos soberanos argentinos en dólares respecto de los
       bonos del Tesoro de EE.UU., medido por el índice EMBI de JP Morgan. 100 puntos básicos
-      = 1 punto porcentual de tasa adicional exigida. Fuente: argentinadatos.com.
+      = 1 punto porcentual de tasa adicional exigida.
 
   # ============ ACTIVIDAD Y EMPLEO ============
   - id: emae
@@ -426,6 +459,7 @@ series:
     subtema: actividad
     fuente: datos_gob
     fuente_id: 143.3_NO_PR_2004_A_21
+    fuente_nombre: INDEC, vía datos.gob.ar
     frecuencia: M
     unidad: Índice 2004=100
     max_dias: 150
@@ -440,6 +474,7 @@ series:
     subtema: actividad
     fuente: datos_gob
     fuente_id: 143.3_NO_PR_2004_A_31
+    fuente_nombre: INDEC, vía datos.gob.ar
     frecuencia: M
     unidad: Índice 2004=100
     max_dias: 150
@@ -453,6 +488,7 @@ series:
     subtema: actividad
     fuente: datos_gob
     fuente_id: 4.2_OGP_2004_T_17
+    fuente_nombre: INDEC (Cuentas Nacionales), vía datos.gob.ar
     frecuencia: T
     unidad: Millones de ARS de 2004
     max_dias: 300
@@ -467,6 +503,7 @@ series:
     subtema: empleo
     fuente: datos_gob
     fuente_id: 45.2_ECTDT_0_T_33
+    fuente_nombre: INDEC (Encuesta Permanente de Hogares), vía datos.gob.ar
     frecuencia: T
     unidad: Proporción de la PEA
     max_dias: 300
@@ -481,6 +518,7 @@ series:
     subtema: empleo
     fuente: datos_gob
     fuente_id: 149.1_TL_INDIIOS_OCTU_0_21
+    fuente_nombre: INDEC, vía datos.gob.ar
     frecuencia: M
     unidad: Índice oct-2016=100
     max_dias: 150
@@ -496,6 +534,7 @@ series:
     subtema: resultado
     fuente: datos_gob
     fuente_id: 452.3_RESULTADO_RIO_0_M_18_54
+    fuente_nombre: Ministerio de Economía (IMIG), vía datos.gob.ar
     frecuencia: M
     unidad: Millones de ARS
     max_dias: 150
@@ -510,6 +549,7 @@ series:
     subtema: ingresos
     fuente: datos_gob
     fuente_id: 172.3_TL_RECAION_M_0_0_17
+    fuente_nombre: ARCA (ex AFIP), vía datos.gob.ar
     frecuencia: M
     unidad: Millones de ARS
     max_dias: 120

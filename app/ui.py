@@ -116,6 +116,12 @@ table.pe-t th[title]{cursor:help}
 }
 @media (max-width: 380px){.pe-grid{grid-template-columns:1fr}}
 
+/* Fuente debajo de cada serie */
+.pe-fuente{font-size:12px;color:#5B6576;margin-top:6px;line-height:1.4;font-weight:400}
+.pe-fuente b{color:#2B3445;font-weight:600}
+.pe-fuente.grande{font-size:13px;margin:-4px 0 8px;padding-top:8px;border-top:1px solid #EEF0F3}
+.pe-card .pe-fuente{margin-top:2px;padding-top:8px;border-top:1px solid #EEF0F3}
+
 /* Controles */
 div[data-testid="stSegmentedControl"] button, div[data-testid="stPills"] button{font-family:'IBM Plex Sans',sans-serif}
 </style>
@@ -215,11 +221,20 @@ def sparkline(s: pd.Series, frecuencia: str, color: str = ACENTO, w: int = 120, 
             f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="1.6"></polyline></svg>')
 
 
-def tarjeta_kpi(href: str, label: str, fecha: str, valor: str, unidad: str, pie: str, spark: str, ayuda: str) -> str:
+def tarjeta_kpi(href: str, label: str, fecha: str, valor: str, unidad: str, pie: str, spark: str, ayuda: str,
+                fuente: str = "") -> str:
     return (f'<a class="pe-card" href="{href}" target="_self" title="{html.escape(ayuda)}">'
             f'<div class="lab"><span>{html.escape(label)}</span><span>{html.escape(fecha)}</span></div>'
             f'<div class="val num">{valor} <small>{html.escape(unidad)}</small></div>'
-            f'<div class="pie"><span class="num">{html.escape(pie)}</span>{spark}</div></a>')
+            f'<div class="pie"><span class="num">{html.escape(pie)}</span>{spark}</div>'
+            f'{linea_fuente(fuente)}</a>')
+
+
+def linea_fuente(fuente: str, grande: bool = False) -> str:
+    if not fuente:
+        return ""
+    clase = "pe-fuente grande" if grande else "pe-fuente"
+    return f'<div class="{clase}"><b>Fuente:</b> {html.escape(fuente)}</div>'
 
 
 def tabla(encabezados: list[tuple[str, str, bool]], filas: list[list[str]]) -> str:
@@ -235,10 +250,12 @@ def tabla(encabezados: list[tuple[str, str, bool]], filas: list[list[str]]) -> s
     return f'<div class="pe-tabla-wrap"><table class="pe-t"><thead><tr>{th}</tr></thead><tbody>{cuerpo}</tbody></table></div>'
 
 
-def ficha_que_es(nombre: str, descripcion: str, meta: str) -> str:
+def ficha_que_es(nombre: str, descripcion: str, meta: str, fuente: str = "", detalle: str = "") -> str:
+    extra = f'<div class="meta">{html.escape(detalle)}</div>' if detalle else ""
     return (f'<div class="pe-que"><div class="pe-h2" style="margin:0 0 4px">¿QUÉ ES?</div>'
             f'<h3>{html.escape(nombre)}</h3>'
-            f'<p>{html.escape(descripcion)}</p><div class="meta">{html.escape(meta)}</div></div>')
+            f'<p>{html.escape(descripcion)}</p><div class="meta">{html.escape(meta)}</div>'
+            f'{linea_fuente(fuente)}{extra}</div>')
 
 
 # ---------------------------------------------------------------- gráficos

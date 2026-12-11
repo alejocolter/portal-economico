@@ -22,14 +22,14 @@ def info(serie_id: str) -> dict:
     if serie_id in D.BRECHAS:
         nombre, a, b, desc = D.BRECHAS[serie_id]
         return {"id": serie_id, "nombre": nombre, "unidad": "%", "frecuencia": "D",
-                "fuente": "Cálculo propio sobre BCRA y argentinadatos.com", "descripcion": desc,
+                "fuente": "Cálculo propio: BCRA y promedio de El Cronista y Ámbito Financiero", "descripcion": desc,
                 "datos": D.brecha(a, b)}
     m = D.catalogo().loc[serie_id]
     datos, unidad = D.serie(serie_id), m["unidad"]
     if unidad.lower().startswith("proporción"):  # ej. desocupación: 0,079 -> 7,9 %
         datos, unidad = datos * 100, "% de la PEA"
     return {"id": serie_id, "nombre": m["nombre"], "unidad": unidad, "frecuencia": m["frecuencia"],
-            "fuente": D.FUENTES.get(m["fuente"], m["fuente"]), "descripcion": m["descripcion"],
+            "fuente": m["fuente_nombre"], "descripcion": m["descripcion"], "medios": m["fuente"] == "medios",
             "datos": datos}
 
 
@@ -50,7 +50,19 @@ def resumen(i: dict) -> dict:
 
 
 def meta_txt(i: dict) -> str:
-    return f"{i['unidad']} · {D.FRECUENCIAS[i['frecuencia']]} · Fuente: {i['fuente']}"
+    return f"{i['unidad']} · {D.FRECUENCIAS[i['frecuencia']]}"
+
+
+def detalle_medios(i: dict) -> str:
+    """Última cotización de cada medio, para las series promediadas."""
+    if not i.get("medios"):
+        return ""
+    partes = []
+    for nombre, s in D.componentes(i["id"]).items():
+        s = s.dropna()
+        if not s.empty:
+            partes.append(f"{nombre}: {ui.num(s.iloc[-1], 2)} ({s.index[-1]:%d/%m})")
+    return " · ".join(partes)
 
 
 # ---------------------------------------------------------------- piezas comunes
@@ -62,7 +74,8 @@ def tabla_series(ids: list[str]) -> str:
         v, u = ui.valor_fmt(r["valor"], i["unidad"])
         tasa = es_tasa(i["unidad"])
         nombre = (f'<th scope="row" title="{html.escape(i["descripcion"])}">{html.escape(i["nombre"])}'
-                  f'<div class="det">{html.escape(i["unidad"])} · {D.FRECUENCIAS[i["frecuencia"]]}</div></th>')
+                  f'<div class="det">{html.escape(i["unidad"])} · {D.FRECUENCIAS[i["frecuencia"]]}</div>'
+                  f'{ui.linea_fuente(i["fuente"])}</th>')
         filas.append([nombre, f"<b>{v}</b> <span class='det'>{html.escape(u)}</span>",
                       ui.var_fmt(r["var_ant"], i["unidad"]), ui.var_fmt(r["var_ia"], i["unidad"]),
                       f"<span class='det'>{ui.fecha_fmt(r['fecha'], i['frecuencia'])}</span>"])
@@ -107,13 +120,15 @@ def panel_grafico(ids: list[str], key: str, preseleccion: list[str] | None = Non
     if len(set(unidades.values())) > 2:
         st.warning("Hay más de dos unidades distintas. Probá *Base 100* para compararlas en un mismo gráfico.")
     st.plotly_chart(ui.grafico(series, unidades), width="stretch", config={"displayModeBar": False})
+    fuentes = list(dict.fromkeys(infos[s]["fuente"] for s in elegidas))
+    st.html(ui.linea_fuente(" · ".join(fuentes), grande=True))
     return elegidas
 
 
 def fichas(ids: list[str]):
     for sid in ids:
         i = info(sid)
-        st.html(ui.ficha_que_es(i["nombre"], i["descripcion"], meta_txt(i)))
+        st.html(ui.ficha_que_es(i["nombre"], i["descripcion"], meta_txt(i), i["fuente"], detalle_medios(i)))
 
 
 # ---------------------------------------------------------------- INICIO
@@ -153,7 +168,7 @@ def pagina_inicio():
         sec, sub = D.seccion_de(sid)
         fecha = ui.fecha_fmt(r["fecha"], i["frecuencia"])
         tarjetas.append(ui.tarjeta_kpi(f"/{sec.slug}?sub={sub.slug}", label, fecha, v, u, pie,
-                                       ui.sparkline(i["datos"], i["frecuencia"]), i["descripcion"]))
+                                       ui.sparkline(i["datos"], i["frecuencia"]), i["descripcion"], i["fuente"]))
     # st.markdown (y no st.html) para que se conserven los mini gráficos SVG
     st.markdown('<div class="pe-h2">LO CLAVE HOY</div><div class="pe-grid">' + "".join(tarjetas) + "</div>",
                 unsafe_allow_html=True)
@@ -292,7 +307,7 @@ def pagina_glosario():
                     rango = (f" · Datos desde {pd.Timestamp(e['primera_fecha']):%m/%Y} hasta "
                              f"{pd.Timestamp(e['ultima_fecha']):%d/%m/%Y}") if e is not None and pd.notna(e["ultima_fecha"]) else ""
                     st.caption(f"{m['unidad']} · {D.FRECUENCIAS[m['frecuencia']]} · "
-                               f"Fuente: {D.FUENTES.get(m['fuente'], m['fuente'])}{rango}")
+                               f"Fuente: {m['fuente_nombre']}{rango}")
 
 
 # ---------------------------------------------------------------- ESTADO
@@ -312,7 +327,7 @@ def pagina_estado():
     iconos = {"ok": "🟢 al día", "atrasada": "🟡 atrasada", "error": "🔴 error", "sin datos": "⚪ sin datos"}
     vista = est[["nombre", "categoria", "fuente", "ultima_fecha", "dias_sin_dato", "tolerancia_dias", "estado", "mensaje"]].copy()
     vista["estado"] = vista["estado"].map(iconos)
-    vista["fuente"] = vista["fuente"].map(lambda f: D.FUENTES.get(f, f))
+    vista["fuente"] = vista.index.map(lambda sid: cat.loc[sid, "fuente_nombre"] if sid in cat.index else "")
     st.dataframe(vista.rename(columns={
         "nombre": "Serie", "categoria": "Sección", "fuente": "Fuente", "ultima_fecha": "Último dato",
         "dias_sin_dato": "Días sin dato", "tolerancia_dias": "Tolerancia (días)", "estado": "Estado",

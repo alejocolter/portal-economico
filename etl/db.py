@@ -38,6 +38,7 @@ SELECT m.id, m.nombre, m.categoria, m.fuente, m.frecuencia,
        c.run_ts AS ultima_corrida, c.estado AS estado_corrida, c.mensaje,
        CASE
          WHEN c.estado = 'error' THEN 'error'
+         WHEN c.estado = 'parcial' THEN 'parcial'
          WHEN u.ultima_fecha IS NULL THEN 'sin datos'
          WHEN (current_date - u.ultima_fecha) > m.tolerancia_dias THEN 'atrasada'
          ELSE 'ok'
