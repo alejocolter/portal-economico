@@ -6,6 +6,7 @@
 #   categoria     sección del portal (ver secciones.yaml)
 #   subtema       subtema dentro de la sección (slug de secciones.yaml)
 #   fuente        bcra | datos_gob | argentinadatos | medios (promedio de El Cronista y Ámbito)
+#                 | byma (MEP/CCL implícitos en el AL30 con precios de BYMA)
 #   fuente_id     id en la fuente (idVariable del BCRA, id de serie de datos.gob.ar,
 #                 o ruta del endpoint de argentinadatos)
 #   fuente_nombre fuente que se muestra debajo de la serie (organismo o medio de origen)
@@ -179,33 +180,33 @@ series:
     nombre: Dólar MEP
     categoria: Tipo de cambio
     subtema: financieros
-    fuente: medios
+    fuente: byma
     fuente_id: mep
-    recarga: 2
-    fuente_nombre: Promedio de El Cronista y Ámbito Financiero
+    fuente_nombre: BYMA, implícito en el bono AL30 (antes de dic-2024, Ámbito Financiero)
     frecuencia: D
-    unidad: ARS por USD (venta)
+    unidad: ARS por USD
     descripcion: >
       Tipo de cambio implícito que surge de comprar un bono o acción en pesos y venderlo en
       dólares dentro del mercado local (Mercado Electrónico de Pagos). Es una vía legal de
-      dolarización a precio de mercado. Se toma la cotización de venta como promedio
-      de El Cronista y Ámbito Financiero.
+      dolarización a precio de mercado. Se calcula con precios de BYMA como el cociente
+      entre el AL30 en pesos y el AL30 en dólares (AL30D), con liquidación a 24 horas.
+      Antes de diciembre de 2024 la serie se completa con Ámbito Financiero.
 
   - id: dolar_ccl
     nombre: Dólar contado con liquidación (CCL)
     categoria: Tipo de cambio
     subtema: financieros
-    fuente: medios
+    fuente: byma
     fuente_id: ccl
-    recarga: 2
-    fuente_nombre: Promedio de El Cronista y Ámbito Financiero
+    fuente_nombre: BYMA, implícito en el bono AL30 (antes de dic-2024, Ámbito Financiero)
     frecuencia: D
-    unidad: ARS por USD (venta)
+    unidad: ARS por USD
     descripcion: >
       Similar al MEP, pero los dólares se acreditan en una cuenta en el exterior: se compra
       un activo con pesos y se vende en una plaza extranjera. Es el tipo de cambio que usan
-      empresas para girar fondos afuera. Se toma la cotización de venta como promedio
-      de El Cronista y Ámbito Financiero.
+      empresas para girar fondos afuera. Se calcula con precios de BYMA como el cociente
+      entre el AL30 en pesos y el AL30 en dólares cable (AL30C), con liquidación a 24 horas.
+      Antes de diciembre de 2024 la serie se completa con Ámbito Financiero.
 
   - id: dolar_blue
     nombre: Dólar blue

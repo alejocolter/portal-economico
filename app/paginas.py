@@ -29,7 +29,7 @@ def info(serie_id: str) -> dict:
     if unidad.lower().startswith("proporción"):  # ej. desocupación: 0,079 -> 7,9 %
         datos, unidad = datos * 100, "% de la PEA"
     return {"id": serie_id, "nombre": m["nombre"], "unidad": unidad, "frecuencia": m["frecuencia"],
-            "fuente": m["fuente_nombre"], "descripcion": m["descripcion"], "medios": m["fuente"] == "medios",
+            "fuente": m["fuente_nombre"], "descripcion": m["descripcion"], "medios": m["fuente"] in ("medios", "byma"), "tipo_fuente": m["fuente"],
             "datos": datos}
 
 
@@ -58,7 +58,15 @@ def detalle_medios(i: dict) -> str:
     if not i.get("medios"):
         return ""
     partes = []
-    for nombre, s in D.componentes(i["id"]).items():
+    comp = D.componentes(i["id"])
+    if i.get("tipo_fuente") == "byma":
+        b, a = comp.get("BYMA"), comp.get("Ámbito Financiero")
+        if b is not None and not b.empty:
+            partes.append(f"BYMA desde {b.index[0]:%m/%Y}")
+        if a is not None and not a.empty:
+            partes.append(f"Ámbito Financiero de {a.index[0]:%m/%Y} a {a.index[-1]:%m/%Y}")
+        return "Datos: " + " · ".join(partes) if partes else ""
+    for nombre, s in comp.items():
         s = s.dropna()
         if not s.empty:
             partes.append(f"{nombre}: {ui.num(s.iloc[-1], 2)} ({s.index[-1]:%d/%m})")

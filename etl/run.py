@@ -20,6 +20,7 @@ from .common import Http, cargar_catalogo
 from .sources.argentinadatos import ArgentinaDatos
 from .sources.bcra import BCRA
 from .sources.datos_gob import DatosGob
+from .sources.byma import Byma
 from .sources.medios import Medios
 
 # Cuántos días hacia atrás se vuelve a pedir en cada corrida incremental,
@@ -44,7 +45,7 @@ def main(argv=None) -> int:
 
     http = Http()
     conectores = {"bcra": BCRA(http), "datos_gob": DatosGob(http), "argentinadatos": ArgentinaDatos(http),
-                  "medios": Medios(Http())}
+                  "medios": Medios(Http()), "byma": Byma(Http())}
 
     con = db.conectar()
     # Si una serie cambió de fuente, se borra su historia para recargarla entera

@@ -23,6 +23,7 @@ from etl.common import cargar_catalogo  # noqa: E402
 FRECUENCIAS = {"D": "Diaria", "M": "Mensual", "T": "Trimestral"}
 FUENTES = {"bcra": "BCRA", "datos_gob": "INDEC / Min. de Economía (datos.gob.ar)",
            "medios": "Promedio de El Cronista y Ámbito Financiero",
+           "byma": "BYMA",
            "argentinadatos": "argentinadatos.com"}
 
 
@@ -163,7 +164,7 @@ BRECHAS = {
 def componentes(serie_id: str) -> dict[str, pd.Series]:
     """Cotizaciones de cada medio para las series promediadas (dólares paralelos)."""
     out = {}
-    for col, nombre in (("cronista", "El Cronista"), ("ambito", "Ámbito Financiero")):
+    for col, nombre in (("byma", "BYMA"), ("cronista", "El Cronista"), ("ambito", "Ámbito Financiero")):
         df = consulta("SELECT fecha, valor FROM observaciones WHERE serie_id = ? ORDER BY fecha", [f"{serie_id}__{col}"])
         if not df.empty:
             df["fecha"] = pd.to_datetime(df["fecha"])
