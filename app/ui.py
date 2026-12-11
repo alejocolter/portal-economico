@@ -98,6 +98,24 @@ table.pe-t th[title]{cursor:help}
 .pe-fila{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EEF0F3;font-size:14px}
 .pe-fila:last-child{border-bottom:0}
 
+/* Celular */
+@media (max-width: 640px){
+  #pe-header{padding:0 12px;gap:6px}
+  #pe-header .logo{font-size:17px;line-height:1.1}
+  #pe-header nav a{padding:0 8px;font-size:14px}
+  #pe-header .badge{display:none}
+  .st-key-buscador{position:static !important;width:100% !important;margin-bottom:4px}
+  .st-key-buscador [data-baseweb="select"] > div{background:#fff;border:1px solid #DDE2E8}
+  .st-key-buscador [data-baseweb="select"] *{color:#14213D !important}
+  .stMainBlockContainer, .block-container{padding-top:112px !important;padding-left:16px !important;padding-right:16px !important}
+  .pe-h1{font-size:27px}
+  .pe-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .pe-card{padding:12px}
+  .pe-card .val{font-size:21px}
+  .pe-card .pie svg{display:none}
+}
+@media (max-width: 380px){.pe-grid{grid-template-columns:1fr}}
+
 /* Controles */
 div[data-testid="stSegmentedControl"] button, div[data-testid="stPills"] button{font-family:'IBM Plex Sans',sans-serif}
 </style>
