@@ -21,7 +21,9 @@ import duckdb
 import pandas as pd
 import yaml
 
+from etl.bonos import rendimiento
 from etl.common import DB_PATH, ROOT, cargar_catalogo
+from etl.instantaneas import ultima as ultima_instantanea
 
 AR = timezone(timedelta(hours=-3))
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
@@ -112,6 +114,9 @@ def construir(db: Path, salida: Path) -> None:
         meta[sid] = {"nombre": s.nombre, "unidad": unidad, "frecuencia": s.frecuencia,
                      "fuente": s.fuente_nombre or s.fuente, "descripcion": s.descripcion,
                      "seccion": s.categoria, "subtema": s.subtema}
+        if s.categoria == "Mercados":
+            meta[sid].update({k: s.extra[k] for k in ("ticker", "ley", "vence", "tasa", "emisor", "amortizacion", "flujo", "frec_meses")
+                              if s.extra.get(k) is not None})
     for bid, (nombre, a, b, desc) in BRECHAS.items():
         sa, sb = datos[a], datos[b].reindex(datos[a].index, method="ffill", tolerance=pd.Timedelta(days=5))
         datos[bid] = ((sa / sb - 1) * 100).dropna()
@@ -130,6 +135,48 @@ def construir(db: Path, salida: Path) -> None:
                                                  "liquidación. Elimina el efecto de la devaluación y muestra cuánto "
                                                  "valen las acciones argentinas medidas en moneda dura.",
                                   "seccion": "Mercados", "subtema": "indices"}
+
+    # Acciones y CEDEARs en dólares (precio en pesos / CCL) y pares de moneda
+    ccl = datos.get("dolar_ccl")
+    for sid in [k for k, m in meta.items() if m["seccion"] == "Mercados" and m["subtema"] in ("acciones", "cedears")]:
+        if ccl is None or datos[sid].empty:
+            continue
+        px = datos[sid]
+        datos[f"{sid}_usd"] = (px / ccl.reindex(px.index, method="ffill", tolerance=pd.Timedelta(days=5))).dropna()
+        meta[f"{sid}_usd"] = {**meta[sid], "unidad": "USD", "moneda": "USD", "par": sid,
+                              "fuente": meta[sid]["fuente"] + "; convertido a dólares al CCL de cada día"}
+        meta[sid].update(moneda="ARS", par=f"{sid}_usd", alt=True)
+    for sid in [k for k, m in meta.items() if m["subtema"] == "soberanos"]:
+        if f"{sid}_ars" in meta:
+            meta[sid].update(moneda="USD", par=f"{sid}_ars")
+            meta[f"{sid}_ars"].update(moneda="ARS", par=sid, alt=True, subtema="soberanos",
+                                      descripcion=meta[sid]["descripcion"] + " Acá se muestra su precio en pesos (especie "
+                                      + meta[sid].get("ticker", "") + "); dividido por el precio en dólares da el tipo de cambio implícito.")
+
+    # Rendimiento de bonos soberanos y ONs: TIR del último precio y su historia
+    for sid in [k for k, m in meta.items() if m.get("flujo") and m.get("moneda", "USD") == "USD"]:
+        px = datos[sid].dropna()
+        if px.empty:
+            continue
+        m = meta[sid]
+        rf = rendimiento(m, float(px.iloc[-1]), px.index[-1].date())
+        if not rf:
+            continue
+        m["rf"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in rf.items() if k != "flujos"}
+        m["flujos"] = rf["flujos"]
+        hist = {f: rendimiento(m, float(v), f.date()) for f, v in px.items()}
+        tir = pd.Series({f: r["tir"] for f, r in hist.items() if r}, dtype=float)
+        tid = f"tir_{sid}"
+        datos[tid] = tir
+        meta[tid] = {"nombre": f"TIR {m['nombre']}", "unidad": "% anual", "frecuencia": "D", "seccion": "Mercados",
+                     "subtema": "tir", "bono": sid,
+                     "fuente": f"Cálculo propio sobre los precios de BYMA de la especie {m.get('ticker', '')}D",
+                     "descripcion": "Tasa interna de retorno efectiva anual que se obtiene comprando el bono al precio de "
+                                    "cada día y cobrando todos sus pagos futuros de interés y capital. Se calcula sobre el "
+                                    "precio en dólares más los intereses corridos a la fecha de liquidación (24 hs)."
+                                    + (" Para las obligaciones negociables es una estimación: supone cupones de igual "
+                                       "frecuencia contados desde el vencimiento." if m["subtema"] == "ons" else "")}
+        m["tir_id"] = tid
 
     # Último dato y variaciones
     for sid, s in datos.items():
@@ -221,9 +268,31 @@ def construir(db: Path, salida: Path) -> None:
     for slug, nombre, intro in (
             ("indices", "Índice", "La evolución de la bolsa argentina, en pesos y en dólares."),
             ("acciones", "Acciones del panel líder", "Las acciones argentinas más negociadas en BYMA."),
-            ("cedears", "CEDEARs", "Certificados en pesos de acciones y fondos del exterior.")):
-        ids = [sid for sid, m in meta.items() if m["seccion"] == "Mercados" and m["subtema"] == slug]
+            ("cedears", "CEDEARs", "Certificados que se negocian en BYMA y representan acciones y fondos del exterior."),
+            ("soberanos", "Bonos soberanos en dólares", "Globales (ley Nueva York), Bonares (ley argentina) y bonos del Tesoro en dólares."),
+            ("cer", "Bonos en pesos ajustados por CER", "Bonos del Tesoro que ajustan su capital por inflación."),
+            ("ons", "Obligaciones negociables", "Deuda en dólares de empresas argentinas: las más negociadas en BYMA.")):
+        ids = [sid for sid, m in meta.items() if m["seccion"] == "Mercados" and m["subtema"] == slug
+               and not m.get("alt") and sid in datos and not datos[sid].empty]
+        ids = [f"{i}_usd" if f"{i}_usd" in meta else i for i in ids] if slug in ("acciones", "cedears") else ids
+        if slug == "soberanos":
+            ids.sort(key=lambda i: (0 if meta[i]["ticker"].startswith("GD") else 1 if meta[i].get("flujo") == "canje2020" else 2,
+                                    str(meta[i].get("vence", "")) or meta[i]["ticker"][2:4]))
+        elif slug in ("cer", "ons"):
+            ids = [i for i in ids if str(meta[i].get("vence", "9999")) >= date.today().isoformat()]
+            ids.sort(key=lambda i: str(meta[i].get("vence", "")))
         grupos_merc.append({"slug": slug, "nombre": nombre, "intro": intro, "series": ids})
+
+    # Letras del Tesoro: última foto diaria
+    f_let, act_let, filas_let = ultima_instantanea(con, "letras")
+    def tipo_letra(t):
+        return ("LECAP" if t.startswith("S") else "BONTE" if t.startswith("TY") else "Dual" if t.startswith("TT")
+                else "BONCAP" if t.startswith("T") else "Otra")
+    letras = {"fecha": f_let.isoformat() if f_let else None, "actualizado": act_let,
+              "filas": sorted([{"t": l["ticker"], "tipo": tipo_letra(l["ticker"]), "vto": l["fechaVencimiento"][:10],
+                                "dias": l.get("diasAlVencimiento"), "precio": l.get("precioArs"), "var": l.get("variacionPorcentaje"),
+                                "tna": l.get("tnaPorcentaje"), "tea": l.get("teaPorcentaje"), "tem": l.get("temPorcentaje"),
+                                "vol": l.get("volumenEfectivoArs")} for l in filas_let], key=lambda x: x["vto"])}
 
     estado = con.execute("SELECT estado, count(*) FROM estado GROUP BY 1").fetchall()
     al_dia = sum(n for e, n in estado if e == "ok")
@@ -239,6 +308,7 @@ def construir(db: Path, salida: Path) -> None:
         "ticker": ["tc_mayorista", "dolar_mep", "dolar_ccl", "dolar_blue", "riesgo_pais", "tamar"],
         "secciones": secciones,
         "mercados": grupos_merc,
+        "letras": letras,
         "series": meta,
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))

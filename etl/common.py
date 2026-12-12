@@ -1,6 +1,8 @@
 """Utilidades compartidas: rutas, catálogo y cliente HTTP con reintentos."""
 from __future__ import annotations
 
+from datetime import date
+
 import logging
 import os
 import time
@@ -12,7 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "catalog" / "series.yaml"
-CATALOGOS_EXTRA = [ROOT / "catalog" / "mercados.yaml"]
+CATALOGOS_EXTRA = [ROOT / "catalog" / "mercados.yaml", ROOT / "catalog" / "renta_fija.yaml"]
 DB_PATH = Path(os.environ.get("PORTAL_DB", ROOT / "data" / "portal.duckdb"))
 
 # Días sin dato nuevo tolerados por defecto, según frecuencia
@@ -45,6 +47,9 @@ class Serie:
 
     @property
     def tolerancia_dias(self) -> int:
+        vence = self.extra.get("vence")
+        if vence and str(vence) < date.today().isoformat():
+            return 100000  # instrumento vencido: ya no cotiza y no debe alertar
         return self.max_dias or MAX_DIAS_DEFAULT.get(self.frecuencia, 30)
 
 

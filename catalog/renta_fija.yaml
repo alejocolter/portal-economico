@@ -1,0 +1,999 @@
+# Renta fija: bonos soberanos en dólares (en USD y en pesos), bonos CER y obligaciones negociables.
+# Las letras (LECAP y BONCAP) cambian todos los meses y se toman de una foto diaria (etl/instantaneas.py).
+series:
+- id: sob_GD29
+  nombre: Global 2029 (GD29)
+  subtema: soberanos
+  fuente_id: GD29D
+  fuente_nombre: BYMA, especie GD29D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD29
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley de Nueva York. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por
+    cada 100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_GD29_ars
+  nombre: Global 2029 (GD29)
+  subtema: soberanos_ars
+  fuente_id: GD29
+  fuente_nombre: BYMA, especie GD29 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD29
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_GD30
+  nombre: Global 2030 (GD30)
+  subtema: soberanos
+  fuente_id: GD30D
+  fuente_nombre: BYMA, especie GD30D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD30
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley de Nueva York. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por
+    cada 100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_GD30_ars
+  nombre: Global 2030 (GD30)
+  subtema: soberanos_ars
+  fuente_id: GD30
+  fuente_nombre: BYMA, especie GD30 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD30
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_GD35
+  nombre: Global 2035 (GD35)
+  subtema: soberanos
+  fuente_id: GD35D
+  fuente_nombre: BYMA, especie GD35D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD35
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley de Nueva York. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por
+    cada 100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_GD35_ars
+  nombre: Global 2035 (GD35)
+  subtema: soberanos_ars
+  fuente_id: GD35
+  fuente_nombre: BYMA, especie GD35 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD35
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_GD38
+  nombre: Global 2038 (GD38)
+  subtema: soberanos
+  fuente_id: GD38D
+  fuente_nombre: BYMA, especie GD38D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD38
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley de Nueva York. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por
+    cada 100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_GD38_ars
+  nombre: Global 2038 (GD38)
+  subtema: soberanos_ars
+  fuente_id: GD38
+  fuente_nombre: BYMA, especie GD38 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD38
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_GD41
+  nombre: Global 2041 (GD41)
+  subtema: soberanos
+  fuente_id: GD41D
+  fuente_nombre: BYMA, especie GD41D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD41
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley de Nueva York. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por
+    cada 100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_GD41_ars
+  nombre: Global 2041 (GD41)
+  subtema: soberanos_ars
+  fuente_id: GD41
+  fuente_nombre: BYMA, especie GD41 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD41
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_GD46
+  nombre: Global 2046 (GD46)
+  subtema: soberanos
+  fuente_id: GD46D
+  fuente_nombre: BYMA, especie GD46D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD46
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley de Nueva York. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por
+    cada 100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_GD46_ars
+  nombre: Global 2046 (GD46)
+  subtema: soberanos_ars
+  fuente_id: GD46
+  fuente_nombre: BYMA, especie GD46 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: GD46
+  ley: Nueva York
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_AL29
+  nombre: Bonar 2029 (AL29)
+  subtema: soberanos
+  fuente_id: AL29D
+  fuente_nombre: BYMA, especie AL29D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AL29
+  ley: Argentina
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley argentina. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por cada
+    100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_AL29_ars
+  nombre: Bonar 2029 (AL29)
+  subtema: soberanos_ars
+  fuente_id: AL29
+  fuente_nombre: BYMA, especie AL29 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AL29
+  ley: Argentina
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_AL30
+  nombre: Bonar 2030 (AL30)
+  subtema: soberanos
+  fuente_id: AL30D
+  fuente_nombre: BYMA, especie AL30D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AL30
+  ley: Argentina
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley argentina. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por cada
+    100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_AL30_ars
+  nombre: Bonar 2030 (AL30)
+  subtema: soberanos_ars
+  fuente_id: AL30
+  fuente_nombre: BYMA, especie AL30 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AL30
+  ley: Argentina
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_AL35
+  nombre: Bonar 2035 (AL35)
+  subtema: soberanos
+  fuente_id: AL35D
+  fuente_nombre: BYMA, especie AL35D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AL35
+  ley: Argentina
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley argentina. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por cada
+    100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_AL35_ars
+  nombre: Bonar 2035 (AL35)
+  subtema: soberanos_ars
+  fuente_id: AL35
+  fuente_nombre: BYMA, especie AL35 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AL35
+  ley: Argentina
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_AE38
+  nombre: Bonar 2038 (AE38)
+  subtema: soberanos
+  fuente_id: AE38D
+  fuente_nombre: BYMA, especie AE38D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AE38
+  ley: Argentina
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley argentina. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por cada
+    100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_AE38_ars
+  nombre: Bonar 2038 (AE38)
+  subtema: soberanos_ars
+  fuente_id: AE38
+  fuente_nombre: BYMA, especie AE38 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AE38
+  ley: Argentina
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_AL41
+  nombre: Bonar 2041 (AL41)
+  subtema: soberanos
+  fuente_id: AL41D
+  fuente_nombre: BYMA, especie AL41D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AL41
+  ley: Argentina
+  flujo: canje2020
+  descripcion: Bono soberano en dólares del canje de 2020, ley argentina. Paga cupones el 9 de enero y el 9 de julio, con tasa creciente (step-up), y amortiza en cuotas semestrales. El precio es por cada
+    100 dólares de valor nominal original.
+  max_dias: 6
+- id: sob_AL41_ars
+  nombre: Bonar 2041 (AL41)
+  subtema: soberanos_ars
+  fuente_id: AL41
+  fuente_nombre: BYMA, especie AL41 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AL41
+  ley: Argentina
+  flujo: canje2020
+  descripcion: El mismo bono cotizado en pesos. Dividido por su precio en dólares da el tipo de cambio implícito.
+  max_dias: 6
+- id: sob_AO27
+  nombre: Tesoro USD 6% 2027 (AO27)
+  subtema: soberanos
+  fuente_id: AO27D
+  fuente_nombre: BYMA, especie AO27D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AO27
+  ley: Argentina
+  vence: '2027-10-29'
+  tasa: 6.0
+  frec_meses: 1
+  descripcion: Bono del Tesoro en dólares, ley argentina, con tasa fija del 6% anual pagadera mensualmente y amortización íntegra al vencimiento (29/10/2027).
+  max_dias: 6
+- id: sob_AO27_ars
+  nombre: Tesoro USD 6% 2027 (AO27)
+  subtema: soberanos_ars
+  fuente_id: AO27
+  fuente_nombre: BYMA, especie AO27 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AO27
+  ley: Argentina
+  vence: '2027-10-29'
+  tasa: 6.0
+  frec_meses: 1
+  descripcion: El mismo bono cotizado en pesos.
+  max_dias: 6
+- id: sob_AO28
+  nombre: Tesoro USD 6% 2028 (AO28)
+  subtema: soberanos
+  fuente_id: AO28D
+  fuente_nombre: BYMA, especie AO28D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AO28
+  ley: Argentina
+  vence: '2028-10-31'
+  tasa: 6.0
+  frec_meses: 1
+  descripcion: Bono del Tesoro en dólares, ley argentina, con tasa fija del 6% anual pagadera mensualmente y amortización íntegra al vencimiento (31/10/2028).
+  max_dias: 6
+- id: sob_AO28_ars
+  nombre: Tesoro USD 6% 2028 (AO28)
+  subtema: soberanos_ars
+  fuente_id: AO28
+  fuente_nombre: BYMA, especie AO28 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AO28
+  ley: Argentina
+  vence: '2028-10-31'
+  tasa: 6.0
+  frec_meses: 1
+  descripcion: El mismo bono cotizado en pesos.
+  max_dias: 6
+- id: sob_AO29
+  nombre: Tesoro USD 6% 2029 (AO29)
+  subtema: soberanos
+  fuente_id: AO29D
+  fuente_nombre: BYMA, especie AO29D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AO29
+  ley: Argentina
+  vence: '2029-10-31'
+  tasa: 6.0
+  frec_meses: 1
+  descripcion: Bono del Tesoro en dólares, ley argentina, con tasa fija del 6% anual pagadera mensualmente y amortización íntegra al vencimiento (31/10/2029).
+  max_dias: 6
+- id: sob_AO29_ars
+  nombre: Tesoro USD 6% 2029 (AO29)
+  subtema: soberanos_ars
+  fuente_id: AO29
+  fuente_nombre: BYMA, especie AO29 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AO29
+  ley: Argentina
+  vence: '2029-10-31'
+  tasa: 6.0
+  frec_meses: 1
+  descripcion: El mismo bono cotizado en pesos.
+  max_dias: 6
+- id: sob_AN29
+  nombre: Tesoro USD 6,5% 2029 (AN29)
+  subtema: soberanos
+  fuente_id: AN29D
+  fuente_nombre: BYMA, especie AN29D (dólar MEP), liquidación 24 hs
+  unidad: USD por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AN29
+  ley: Argentina
+  vence: '2029-11-30'
+  tasa: 6.5
+  frec_meses: 6
+  descripcion: Bono del Tesoro en dólares, ley argentina, con tasa fija del 6,5% anual pagadera cada seis meses y amortización íntegra al vencimiento (30/11/2029).
+  max_dias: 6
+- id: sob_AN29_ars
+  nombre: Tesoro USD 6,5% 2029 (AN29)
+  subtema: soberanos_ars
+  fuente_id: AN29
+  fuente_nombre: BYMA, especie AN29 (pesos), liquidación 24 hs
+  unidad: ARS por 100 VN
+  categoria: Mercados
+  fuente: byma_especie
+  frecuencia: D
+  ticker: AN29
+  ley: Argentina
+  vence: '2029-11-30'
+  tasa: 6.5
+  frec_meses: 6
+  descripcion: El mismo bono cotizado en pesos.
+  max_dias: 6
+- id: cer_TZXM7
+  nombre: Boncer cero cupón mar-2027 (TZXM7)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXM7
+  fuente_nombre: BYMA, especie TZXM7, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXM7
+  vence: '2027-03-31'
+  max_dias: 6
+  descripcion: 'Bono del Tesoro en pesos que ajusta su capital por inflación (CER). No paga intereses: todo el rendimiento está en el ajuste por CER y en la diferencia de precio. Vence el 31/03/2027.'
+- id: cer_TZXA7
+  nombre: Boncer cero cupón abr-2027 (TZXA7)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXA7
+  fuente_nombre: BYMA, especie TZXA7, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXA7
+  vence: '2027-04-30'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). A descuento. Vence el 30/04/2027.
+- id: cer_TZXY7
+  nombre: Boncer cero cupón may-2027 (TZXY7)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXY7
+  fuente_nombre: BYMA, especie TZXY7, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXY7
+  vence: '2027-05-31'
+  max_dias: 6
+  descripcion: 'Bono del Tesoro en pesos que ajusta su capital por inflación (CER). A descuento.
+
+    Ajuste de capital: El capital será ajustado por el Coeficiente de Estabilización de Referencia (CER) informado por el BCRA, correspondiente al período transcurrido entre los 10 días hábiles anteriores
+    a la fecha de emisión y los 10 días hábiles anteriores a la fecha de vencimiento del servicio amortización de capital correspondiente Vence el 31/05/2027.'
+- id: cer_TZX27
+  nombre: Boncer cero cupón jun-2027 (TZX27)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZX27
+  fuente_nombre: BYMA, especie TZX27, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZX27
+  vence: '2027-06-30'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). A descuento. Vence el 30/06/2027.
+- id: cer_TZXS7
+  nombre: Boncer cero cupón sep-2027 (TZXS7)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXS7
+  fuente_nombre: BYMA, especie TZXS7, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXS7
+  vence: '2027-09-30'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). Cero cupón Vence el 30/09/2027.
+- id: cer_TZXO7
+  nombre: Boncer cero cupón oct-2027 (TZXO7)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXO7
+  fuente_nombre: BYMA, especie TZXO7, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXO7
+  vence: '2027-10-29'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). Cero cupón  Vence el 29/10/2027.
+- id: cer_TZXD7
+  nombre: Boncer cero cupón dic-2027 (TZXD7)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXD7
+  fuente_nombre: BYMA, especie TZXD7, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXD7
+  vence: '2027-12-15'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). A descuento Vence el 15/12/2027.
+- id: cer_TZXM8
+  nombre: Boncer cero cupón mar-2028 (TZXM8)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXM8
+  fuente_nombre: BYMA, especie TZXM8, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXM8
+  vence: '2028-03-31'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). Cero cupon Vence el 31/03/2028.
+- id: cer_TZX28
+  nombre: Boncer cero cupón jun-2028 (TZX28)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZX28
+  fuente_nombre: BYMA, especie TZX28, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZX28
+  vence: '2028-06-30'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). A descuento Vence el 30/06/2028.
+- id: cer_TZXS8
+  nombre: Boncer cero cupón sep-2028 (TZXS8)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXS8
+  fuente_nombre: BYMA, especie TZXS8, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXS8
+  vence: '2028-09-29'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). Cero cupon Vence el 29/09/2028.
+- id: cer_TZXD8
+  nombre: Boncer cero cupón dic-2028 (TZXD8)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXD8
+  fuente_nombre: BYMA, especie TZXD8, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXD8
+  vence: '2028-12-15'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). Cero cupon  Vence el 15/12/2028.
+- id: cer_TZXM9
+  nombre: Boncer cero cupón mar-2029 (TZXM9)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TZXM9
+  fuente_nombre: BYMA, especie TZXM9, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TZXM9
+  vence: '2029-03-28'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER). Cero cupón Vence el 28/03/2029.
+- id: cer_TX28
+  nombre: Boncer con cupón nov-2028 (TX28)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TX28
+  fuente_nombre: BYMA, especie TX28, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TX28
+  vence: '2028-11-09'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER).  Vence el 09/11/2028.
+- id: cer_TX31
+  nombre: Boncer con cupón nov-2031 (TX31)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: TX31
+  fuente_nombre: BYMA, especie TX31, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: TX31
+  vence: '2031-11-30'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER).  Vence el 30/11/2031.
+- id: cer_DICP
+  nombre: Discount en pesos dic-2033 (DICP)
+  categoria: Mercados
+  subtema: cer
+  fuente: byma_especie
+  fuente_id: DICP
+  fuente_nombre: BYMA, especie DICP, liquidación 24 hs
+  frecuencia: D
+  unidad: ARS por 100 VN
+  ticker: DICP
+  vence: '2033-12-31'
+  max_dias: 6
+  descripcion: Bono del Tesoro en pesos que ajusta su capital por inflación (CER).  Vence el 31/12/2033.
+- id: on_VSCX
+  nombre: Vista 7,875% 2038 (VSCX)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: VSCXD
+  fuente_nombre: BYMA, especie VSCXD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: VSCX
+  emisor: Vista
+  tasa: 7.875
+  vence: '2038-04-08'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de Vista en dólares, tasa fija del 7,875% anual, amortización en cuotas y vencimiento el 08/04/2038. Es deuda de la empresa, no del Estado.
+- id: on_MGCR
+  nombre: Pampa Energía 7,75% 2037 (MGCR)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: MGCRD
+  fuente_nombre: BYMA, especie MGCRD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: MGCR
+  emisor: Pampa Energía
+  tasa: 7.75
+  vence: '2037-11-14'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de Pampa Energía en dólares, tasa fija del 7,75% anual, amortización al vencimiento y vencimiento el 14/11/2037. Es deuda de la empresa, no del Estado.
+- id: on_YM42
+  nombre: YPF 7% 2029 (YM42)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: YM42D
+  fuente_nombre: BYMA, especie YM42D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: YM42
+  emisor: YPF
+  tasa: 7.0
+  vence: '2029-03-02'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de YPF en dólares, tasa fija del 7% anual, amortización al vencimiento y vencimiento el 02/03/2029. Es deuda de la empresa, no del Estado.
+- id: on_YMCX
+  nombre: YPF 8,75% 2031 (YMCX)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: YMCXD
+  fuente_nombre: BYMA, especie YMCXD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: YMCX
+  emisor: YPF
+  tasa: 8.75
+  vence: '2031-09-11'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de YPF en dólares, tasa fija del 8,75% anual, amortización en cuotas y vencimiento el 11/09/2031. Es deuda de la empresa, no del Estado.
+- id: on_OLC7
+  nombre: Oldelval 6,9% 2030 (OLC7)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: OLC7D
+  fuente_nombre: BYMA, especie OLC7D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: OLC7
+  emisor: Oldelval
+  tasa: 6.9
+  vence: '2030-02-23'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de Oldelval en dólares, tasa fija del 6,9% anual, amortización al vencimiento y vencimiento el 23/02/2030. Es deuda de la empresa, no del Estado.
+- id: on_YM43
+  nombre: YPF 5,5% 2030 (YM43)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: YM43D
+  fuente_nombre: BYMA, especie YM43D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: YM43
+  emisor: YPF
+  tasa: 5.5
+  vence: '2030-04-14'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de YPF en dólares, tasa fija del 5,5% anual, amortización al vencimiento y vencimiento el 14/04/2030. Es deuda de la empresa, no del Estado.
+- id: on_YM44
+  nombre: YPF 7,55% 2035 (YM44)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: YM44D
+  fuente_nombre: BYMA, especie YM44D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: YM44
+  emisor: YPF
+  tasa: 7.55
+  vence: '2035-06-18'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de YPF en dólares, tasa fija del 7,55% anual, amortización al vencimiento y vencimiento el 18/06/2035. Es deuda de la empresa, no del Estado.
+- id: on_PLC3
+  nombre: Pluspetrol 7,25% 2028 (PLC3)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: PLC3D
+  fuente_nombre: BYMA, especie PLC3D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: PLC3
+  emisor: Pluspetrol
+  tasa: 7.25
+  vence: '2028-04-30'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de Pluspetrol en dólares, tasa fija del 7,25% anual, amortización al vencimiento y vencimiento el 30/04/2028. Es deuda de la empresa, no del Estado.
+- id: on_TTCA
+  nombre: Tecpetrol 7,625% 2033 (TTCA)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: TTCAD
+  fuente_nombre: BYMA, especie TTCAD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: TTCA
+  emisor: Tecpetrol
+  tasa: 7.625
+  vence: '2033-01-22'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de Tecpetrol en dólares, tasa fija del 7,625% anual, amortización en cuotas y vencimiento el 22/01/2033. Es deuda de la empresa, no del Estado.
+- id: on_YM34
+  nombre: YPF 8,25% 2034 (YM34)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: YM34D
+  fuente_nombre: BYMA, especie YM34D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: YM34
+  emisor: YPF
+  tasa: 8.25
+  vence: '2034-01-17'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de YPF en dólares, tasa fija del 8,25% anual, amortización en cuotas y vencimiento el 17/01/2034. Es deuda de la empresa, no del Estado.
+- id: on_VSCV
+  nombre: Vista 8,5% 2033 (VSCV)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: VSCVD
+  fuente_nombre: BYMA, especie VSCVD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: VSCV
+  emisor: Vista
+  tasa: 8.5
+  vence: '2033-06-10'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de Vista en dólares, tasa fija del 8,5% anual, amortización en cuotas y vencimiento el 10/06/2033. Es deuda de la empresa, no del Estado.
+- id: on_ETC1
+  nombre: Transener 7,25% 2029 (ETC1)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: ETC1D
+  fuente_nombre: BYMA, especie ETC1D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: ETC1
+  emisor: Transener
+  tasa: 7.25
+  vence: '2029-12-09'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de Transener en dólares, tasa fija del 7,25% anual, amortización al vencimiento y vencimiento el 09/12/2029. Es deuda de la empresa, no del Estado.
+- id: on_TLCT
+  nombre: Telecom 8,625% 2036 (TLCT)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: TLCTD
+  fuente_nombre: BYMA, especie TLCTD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: TLCT
+  emisor: Telecom
+  tasa: 8.625
+  vence: '2036-01-20'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de Telecom en dólares, tasa fija del 8,625% anual, amortización al vencimiento y vencimiento el 20/01/2036. Es deuda de la empresa, no del Estado.
+- id: on_TLCP
+  nombre: Telecom 9,25% 2033 (TLCP)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: TLCPD
+  fuente_nombre: BYMA, especie TLCPD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: TLCP
+  emisor: Telecom
+  tasa: 9.25
+  vence: '2033-05-28'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de Telecom en dólares, tasa fija del 9,25% anual, amortización en cuotas y vencimiento el 28/05/2033. Es deuda de la empresa, no del Estado.
+- id: on_YM39
+  nombre: YPF 8,75% 2030 (YM39)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: YM39D
+  fuente_nombre: BYMA, especie YM39D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: YM39
+  emisor: YPF
+  tasa: 8.75
+  vence: '2030-07-22'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de YPF en dólares, tasa fija del 8,75% anual, amortización al vencimiento y vencimiento el 22/07/2030. Es deuda de la empresa, no del Estado.
+- id: on_PN43
+  nombre: Pan American Energy 7,9% 2037 (PN43)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: PN43D
+  fuente_nombre: BYMA, especie PN43D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: PN43
+  emisor: Pan American Energy
+  tasa: 7.9
+  vence: '2037-01-15'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de Pan American Energy en dólares, tasa fija del 7,9% anual, amortización en cuotas y vencimiento el 15/01/2037. Es deuda de la empresa, no del Estado.
+- id: on_TSC4
+  nombre: TGS 7,75% 2035 (TSC4)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: TSC4D
+  fuente_nombre: BYMA, especie TSC4D (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: TSC4
+  emisor: TGS
+  tasa: 7.75
+  vence: '2035-11-20'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de TGS en dólares, tasa fija del 7,75% anual, amortización al vencimiento y vencimiento el 20/11/2035. Es deuda de la empresa, no del Estado.
+- id: on_MGCO
+  nombre: Pampa Energía 7,875% 2034 (MGCO)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: MGCOD
+  fuente_nombre: BYMA, especie MGCOD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: MGCO
+  emisor: Pampa Energía
+  tasa: 7.875
+  vence: '2034-12-16'
+  amortizacion: Al vencimiento
+  frec_meses: 6
+  flujo: bullet
+  max_dias: 6
+  descripcion: Obligación negociable de Pampa Energía en dólares, tasa fija del 7,875% anual, amortización al vencimiento y vencimiento el 16/12/2034. Es deuda de la empresa, no del Estado.
+- id: on_IRCP
+  nombre: IRSA 8% 2035 (IRCP)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: IRCPD
+  fuente_nombre: BYMA, especie IRCPD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: IRCP
+  emisor: IRSA
+  tasa: 8.0
+  vence: '2035-03-31'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de IRSA en dólares, tasa fija del 8% anual, amortización en cuotas y vencimiento el 31/03/2035. Es deuda de la empresa, no del Estado.
+- id: on_DNCA
+  nombre: Edenor 9,5% 2033 (DNCA)
+  categoria: Mercados
+  subtema: ons
+  fuente: byma_especie
+  fuente_id: DNCAD
+  fuente_nombre: BYMA, especie DNCAD (dólar MEP), liquidación 24 hs
+  frecuencia: D
+  unidad: USD por 100 VN
+  ticker: DNCA
+  emisor: Edenor
+  tasa: 9.5
+  vence: '2033-04-28'
+  amortizacion: En cuotas
+  frec_meses: 6
+  max_dias: 6
+  descripcion: Obligación negociable de Edenor en dólares, tasa fija del 9,5% anual, amortización en cuotas y vencimiento el 28/04/2033. Es deuda de la empresa, no del Estado.

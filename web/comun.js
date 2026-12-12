@@ -25,6 +25,9 @@ function formatear(v, m) {
   if (ul.includes('millones de usd')) return [fmtN(v, 0), 'US$ M'];
   if (ul.includes('ars por usd')) return [fmtN(v, 2), '$/US$'];
   if (ul === 'ars') return [fmtN(v, 2), '$'];
+  if (ul === 'usd') return [fmtN(v, v < 10 ? 3 : 2), 'US$'];
+  if (ul === 'usd por 100 vn') return [fmtN(v, 2), 'US$ c/100 VN'];
+  if (ul === 'ars por 100 vn') return [fmtN(v, 2), '$ c/100 VN'];
   if (ul.startsWith('puntos')) return [fmtN(v, ul.includes('usd') ? 1 : 0), ul.includes('usd') ? 'pts USD' : 'pts'];
   if (ul.includes('puntos básicos')) return [fmtN(v, 0), 'pb'];
   if (ul.startsWith('%') || ul.includes('pea')) return [fmtN(v, ul.includes('pea') ? 1 : 2), '%'];
@@ -142,11 +145,17 @@ function armarCabecera() {
     const cls = id === 'riesgo_pais' ? (va > 0 ? 'baja' : 'sube') : 'sube';
     return `<a href="${urlSerie(id)}">${NOM[id] || m.nombre} <b>${v}${id === 'tamar' ? '%' : ''}</b> <span class="${cls}">${id === 'tamar' ? '' : variacion(va, m)}</span></a>`;
   }).join('');
-  document.getElementById('lista-series').innerHTML = Object.entries(S)
+  document.getElementById('lista-series').innerHTML = Object.entries(S).filter(([, m]) => !m.alt)
     .map(([id, m]) => `<option value="${esc(m.nombre)}">${esc(m.seccion)}</option>`).join('');
   document.querySelectorAll('[data-buscar]').forEach(inp => inp.addEventListener('change', ev => {
     const q = ev.target.value.trim().toLowerCase();
-    const id = Object.keys(S).find(k => S[k].nombre.toLowerCase() === q) || Object.keys(S).find(k => S[k].nombre.toLowerCase().includes(q));
+    const id = Object.keys(S).find(k => !S[k].alt && S[k].nombre.toLowerCase() === q) || Object.keys(S).find(k => !S[k].alt && S[k].nombre.toLowerCase().includes(q));
     if (id) location.href = urlSerie(id);
   }));
 }
+
+// Moneda elegida para acciones, CEDEARs y bonos en dólares (se recuerda en el navegador)
+let MONEDA = 'USD';
+try { MONEDA = localStorage.getItem('colter_moneda') || 'USD'; } catch (e) { /* sin almacenamiento */ }
+function guardarMoneda(m) { MONEDA = m; try { localStorage.setItem('colter_moneda', m); } catch (e) { /* nada */ } }
+const enMoneda = id => (S[id] && S[id].moneda && S[id].moneda !== MONEDA && S[id].par) ? S[id].par : id;

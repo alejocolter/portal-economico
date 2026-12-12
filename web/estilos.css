@@ -203,3 +203,18 @@ footer{border-top:1px solid var(--linea);margin-top:64px;padding:28px 0 40px;fon
 .cot .vs .pos{color:var(--azul);font-weight:600}.cot .vs .neg{color:#C2410C;font-weight:600}
 .cot .br{font-size:13px;color:var(--gris2)}.cot .br b{color:var(--tinta)}
 @media (max-width: 960px){.subnav div{padding:0 18px;height:40px}.cotiz{grid-template-columns:repeat(2,1fr)}.cot:nth-child(2n){border-right:0}.cot{border-right:1px solid #E3E8EF}.cot .v{font-size:22px}}
+
+/* Selector de moneda y curvas */
+.titulo-moneda{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.moneda{display:flex;align-items:center;gap:0;border:1px solid #C9D2E0;border-radius:4px;overflow:hidden;font-size:13px}
+.moneda span{font-size:11px;letter-spacing:.08em;color:var(--gris2);font-weight:600;padding:0 10px}
+.moneda button{border:0;border-left:1px solid #C9D2E0;background:#fff;padding:7px 14px;font:inherit;font-weight:600;color:var(--gris2);cursor:pointer}
+.moneda button.on{background:var(--tinta);color:#fff}
+.moneda.chica{margin-left:auto}.moneda.chica button{padding:5px 11px}.moneda.chica button:first-of-type{border-left:0}
+#hoy .moneda{margin-bottom:10px}
+.grafico.curva{height:340px;margin:8px 0 18px}
+.t a{color:inherit}
+@media (max-width: 960px){.grafico.curva{height:280px}.moneda span{display:none}.moneda button:first-of-type{border-left:0}}
+
+#moneda-serie{display:inline-flex;width:auto;margin-top:12px}
+#moneda-serie[hidden]{display:none!important}

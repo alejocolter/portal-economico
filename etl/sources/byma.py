@@ -90,7 +90,7 @@ class BymaEspecie:
     """Precio de cierre diario de una acción o CEDEAR en BYMA (liquidación 24 hs), con el
     último precio del día durante la rueda. La API gratuita trae dos años de historia."""
 
-    PANELES = ("leading-equity", "general-equity", "cedears")
+    PANELES = ("leading-equity", "general-equity", "cedears", "public-bonds", "negociable-obligations")
 
     def __init__(self, http: Http):
         self.http = http
@@ -112,7 +112,7 @@ class BymaEspecie:
                         filas = filas.get("data", filas) if isinstance(filas, dict) else filas
                         for f in filas:
                             p = f.get("trade") or f.get("closingPrice")
-                            if f.get("settlementType") == "2" and f.get("denominationCcy") == "ARS" and p:
+                            if f.get("settlementType") == "2" and p:
                                 self._hoy.setdefault(f["symbol"], float(p))
                     except Exception:  # noqa: BLE001
                         continue

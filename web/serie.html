@@ -39,6 +39,7 @@
       <h1 id="titulo"></h1>
       <div class="serie-valor"><span class="v n" id="valor"></span><span class="u" id="unidad"></span></div>
       <div class="serie-fecha" id="fecha-dato"></div>
+      <div class="moneda" id="moneda-serie" role="group" aria-label="Moneda" hidden><span>VER EN</span><button data-mon="USD">Dólares</button><button data-mon="ARS">Pesos</button></div>
     </div>
     <div class="kpis" id="kpis"></div>
   </div>
@@ -77,6 +78,7 @@
 
     <aside>
       <div class="que"><div class="rotulo">¿QUÉ ES?</div><p id="descripcion"></p></div>
+      <div id="rendimiento" hidden><div class="rotulo" style="margin-top:4px">RENDIMIENTO</div><dl class="ficha" id="ficha-rf"></dl></div>
       <dl class="ficha" id="ficha"></dl>
       <div class="rotulo" style="margin-top:24px">OTRAS SERIES DEL TEMA</div>
       <nav class="otras" id="otras"></nav>
@@ -95,7 +97,7 @@ if (!M) {
   document.querySelector('.pag-serie').innerHTML = '<h1>Serie no encontrada</h1><p><a href="index.html">Volver al inicio</a></p>';
   throw new Error('serie inexistente');
 }
-const GM = P.mercados.find(g => g.series.includes(ID));
+const GM = P.mercados.find(g => g.series.includes(ID) || (M.par && g.series.includes(M.par)) || (M.bono && g.series.includes(M.bono)));
 const SEC = P.secciones.find(s => s.series.includes(ID)) || (GM && {slug: GM.slug, nombre: GM.nombre, series: GM.series, mercados: true});
 if (SEC && SEC.mercados) document.querySelectorAll('.subnav a').forEach(a => { const on = a.getAttribute('href') === 'mercados.html'; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
 document.title = `${M.nombre} · Colter Económico`;
@@ -113,6 +115,28 @@ document.getElementById('valor').textContent = vu;
 document.getElementById('unidad').textContent = uu;
 document.getElementById('fecha-dato').textContent = `Último dato: ${fechaTxt(M.fecha, M.frecuencia)}`;
 document.getElementById('descripcion').textContent = M.descripcion;
+
+// Moneda (acciones, CEDEARs y bonos en dólares) y rendimiento de bonos
+if (M.par) {
+  const box = document.getElementById('moneda-serie'); box.hidden = false;
+  box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mon === M.moneda));
+  box.addEventListener('click', ev => { const b = ev.target.closest('[data-mon]');
+    if (b && b.dataset.mon !== M.moneda) { guardarMoneda(b.dataset.mon); location.replace(urlSerie(M.par) + location.hash); } });
+}
+{
+  const B = M.rf ? M : (M.par && S[M.par].rf ? S[M.par] : (M.bono ? S[M.bono] : null));
+  if (B && B.rf) {
+    const r = B.rf, f = x => x ? `${x.slice(8, 10)}/${x.slice(5, 7)}/${x.slice(0, 4)}` : '–';
+    const filas = [['TIR anual en dólares', fmtN(r.tir, 2) + '%' + (B.subtema === 'ons' ? ' <small>(estimada)</small>' : '')], ['Duration modificada', fmtN(r.dm, 2) + ' años'],
+      ['Paridad', fmtN(r.paridad, 1) + '%'], ['Interés corrido', 'US$ ' + fmtN(r.corrido, 3)], ['Valor residual', fmtN(r.residual, 2) + '% del nominal'],
+      ['Próximo pago', f(r.proximo_pago)], B.vence ? ['Vencimiento', f(B.vence)] : null,
+      B.tasa ? ['Cupón', fmtN(B.tasa, String(B.tasa).includes('.') ? 2 : 0) + '% anual'] : null,
+      B.amortizacion ? ['Amortización', esc(B.amortizacion)] : null,
+      M.bono ? ['Precio del bono', `<a href="${urlSerie(enMoneda(M.bono))}">Ver el precio</a>`] : ['Historia', `<a href="${urlSerie(B.tir_id)}">Ver la TIR día a día</a>`]].filter(Boolean);
+    document.getElementById('ficha-rf').innerHTML = filas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    document.getElementById('rendimiento').hidden = false;
+  }
+}
 
 let pts = [];
 const fmtVal = v => formatear(v, M)[0];
@@ -133,7 +157,7 @@ function ficha() {
                  ['Datos desde', pts.length ? fechaTxt(pts[0].f, M.frecuencia) : '–'], ['Cantidad de datos', fmtN(pts.length, 0)]];
   document.getElementById('ficha').innerHTML = filas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
-document.getElementById('otras').innerHTML = SEC.series.filter(x => x !== ID).map(x => {
+document.getElementById('otras').innerHTML = SEC.series.map(enMoneda).filter(x => x !== ID && S[x]).map(x => {
   const [v, u] = valor(x);
   return `<a href="${urlSerie(x)}"><span>${esc(S[x].nombre)}</span><b class="n">${v} <small>${u}</small></b></a>`;
 }).join('');
@@ -166,7 +190,7 @@ async function grafico() {
   const barras = M.frecuencia !== 'D' && tasa && ids.length === 1 && est.tr === 'Nivel' && M.unidad.startsWith('%') && PERIODOS[est.per] <= 1827;
   chart = crearGrafico(document.getElementById('grafico'), series, {tr: est.tr, desde, barras, previo: chart});
   document.getElementById('aviso').textContent = chart.$unidades.length > 2 ? 'Hay más de dos unidades distintas: probá "Base 100" para compararlas.' : '';
-  document.getElementById('comparar').innerHTML = SEC.series.filter(x => x !== ID).map(x => {
+  document.getElementById('comparar').innerHTML = SEC.series.map(enMoneda).filter(x => x !== ID && S[x]).map(x => {
     const k = est.comp.indexOf(x);
     return `<button class="chip ${k >= 0 ? 'on' : ''}" data-comp="${x}">${k >= 0 ? `<i style="background:${COLORES[(k + 1) % COLORES.length]}"></i>` : ''}${esc(S[x].nombre)}</button>`;
   }).join('');

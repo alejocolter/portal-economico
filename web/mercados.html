@@ -42,19 +42,21 @@
   </aside>
   <main>
     <section id="hoy">
-      <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie o una acción" aria-label="Buscar"></label>
+      <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie, acción o bono" aria-label="Buscar"></label>
       <div class="fecha" id="fecha"></div>
-      <h1>Mercados</h1>
+      <div class="titulo-moneda">
+        <h1>Mercados</h1>
+        <div class="moneda" role="group" aria-label="Moneda de acciones, CEDEARs y bonos">
+          <span>VER PRECIOS EN</span><button data-mon="USD">Dólares</button><button data-mon="ARS">Pesos</button>
+        </div>
+      </div>
       <div class="heroes" id="heroes"></div>
     </section>
 
     <section class="tema" id="dolar">
       <div class="tema-cab"><span class="num">01</span><h2>Dólar</h2><span class="intro">El oficial y los paralelos. Son las mismas series de Economía › Tipo de cambio.</span></div>
       <div class="cotiz" id="cotiz"></div>
-      <div class="controles">
-        <div class="chips" id="chips-usd"></div>
-        <div class="seg" id="per-usd"></div>
-      </div>
+      <div class="controles"><div class="chips" id="chips-usd"></div><div class="seg" id="per-usd"></div></div>
       <div class="grafico"><canvas id="g-usd" role="img" aria-label="Gráfico de las cotizaciones del dólar"></canvas></div>
       <div class="fuente" id="f-usd"></div>
     </section>
@@ -62,22 +64,48 @@
     <section class="tema" id="indices">
       <div class="tema-cab"><span class="num">02</span><h2>Índice</h2><span class="intro">La evolución de la bolsa argentina, en pesos y en dólares.</span></div>
       <p class="frase" id="frase-indice"></p>
-      <div class="controles">
-        <div class="chips" id="chips-idx"></div>
-        <div class="seg" id="per-idx"></div>
-      </div>
+      <div class="controles"><div class="chips" id="chips-idx"></div><div class="seg" id="per-idx"></div></div>
       <div class="grafico"><canvas id="g-idx" role="img" aria-label="Gráfico del MSCI Merval"></canvas></div>
       <div class="fuente" id="f-idx"></div>
     </section>
 
     <div id="grupos"></div>
 
+    <section class="tema" id="soberanos">
+      <div class="tema-cab"><span class="num">05</span><h2>Bonos soberanos en dólares</h2><span class="intro" id="intro-soberanos"></span></div>
+      <p class="frase" id="frase-sob"></p>
+      <div class="rotulo" style="margin-top:18px">CURVA DE RENDIMIENTOS · TIR SEGÚN DURATION</div>
+      <div class="grafico curva"><canvas id="g-sob" role="img" aria-label="Curva de rendimientos de los bonos soberanos en dólares"></canvas></div>
+      <div class="tabla-wrap"><table class="t orden" data-tabla="soberanos"></table></div>
+      <div class="fuente" style="margin-top:10px"><b>Fuente:</b> precios de BYMA (especies en dólar MEP y en pesos, liquidación 24 hs). TIR, duration y paridad: cálculo propio con los flujos de los prospectos del canje 2020 (Decreto 676/2020), sobre el precio en dólares más los intereses corridos. Los bonos del Tesoro en dólares emitidos desde 2025 se muestran solo con precio.</div>
+    </section>
+
+    <section class="tema" id="cer">
+      <div class="tema-cab"><span class="num">06</span><h2>Bonos en pesos ajustados por CER</h2><span class="intro">Bonos del Tesoro que ajustan su capital por inflación.</span></div>
+      <div class="tabla-wrap" style="margin-top:18px"><table class="t orden" data-tabla="cer"></table></div>
+      <div class="fuente" style="margin-top:10px"><b>Fuente:</b> BYMA, precio por 100 de valor nominal, liquidación 24 hs. Vencimientos según la ficha técnica de BYMA.</div>
+    </section>
+
+    <section class="tema" id="letras">
+      <div class="tema-cab"><span class="num">07</span><h2>Letras y bonos a tasa fija en pesos</h2><span class="intro">LECAP, BONCAP y BONTE: cuánto rinde prestarle pesos al Tesoro según el plazo.</span></div>
+      <p class="frase" id="frase-letras"></p>
+      <div class="rotulo" style="margin-top:18px">CURVA DE TASAS · TASA EFECTIVA MENSUAL SEGÚN DÍAS AL VENCIMIENTO</div>
+      <div class="grafico curva"><canvas id="g-let" role="img" aria-label="Curva de tasas de las letras del Tesoro"></canvas></div>
+      <div class="tabla-wrap"><table class="t orden" data-tabla="letras"></table></div>
+      <div class="fuente" style="margin-top:10px" id="f-letras"></div>
+    </section>
+
+    <section class="tema" id="ons">
+      <div class="tema-cab"><span class="num">08</span><h2>Obligaciones negociables</h2><span class="intro">Deuda en dólares de empresas argentinas, las más negociadas en BYMA.</span></div>
+      <div class="tabla-wrap" style="margin-top:18px"><table class="t orden" data-tabla="ons"></table></div>
+      <div class="fuente" style="margin-top:10px"><b>Fuente:</b> BYMA (especies en dólar MEP, liquidación 24 hs) y fichas técnicas de BYMA para cupón, amortización y vencimiento. La TIR es una estimación propia para las que amortizan todo al vencimiento: supone cupones de igual frecuencia contados desde el vencimiento.</div>
+    </section>
+
     <section class="tema" id="proximamente">
-      <div class="tema-cab"><span class="num">05</span><h2>Próximamente</h2></div>
+      <div class="tema-cab"><span class="num">09</span><h2>Próximamente</h2></div>
       <div class="proximos">
-        <div><b>Bonos y curvas de rendimiento</b><span>Soberanos en dólares, bonos CER y LECAP, con TIR y duration.</span></div>
         <div><b>Futuros de dólar</b><span>La devaluación que espera el mercado, contrato por contrato.</span></div>
-        <div><b>Granos y commodities</b><span>Soja, maíz y trigo Rosario y referencias internacionales.</span></div>
+        <div><b>Granos y commodities</b><span>Soja, maíz y trigo en Rosario y referencias internacionales.</span></div>
       </div>
     </section>
     <footer id="pie"></footer>
@@ -93,31 +121,38 @@ document.getElementById('fecha').textContent = P.fecha_txt;
 const G = Object.fromEntries(P.mercados.map(g => [g.slug, g]));
 const HORIZ = {dia: 'Día', semana: 'Semana', mes: 'Mes', ytd: 'En el año', anio: '12 meses'};
 const pct = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmtN(Math.abs(Math.round(v * 10) / 10), 1) + '%';
+const clase = v => v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '';
 const nombreCorto = id => S[id].nombre.replace(/\s*\(([A-Z0-9]+)\)$/, '');
 const ticker = id => (S[id].nombre.match(/\(([A-Z0-9]+)\)$/) || [, ''])[1];
+const fCorta = f => f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(2, 4)}` : '–';
+const precio = id => { const m = S[id]; if (m.ultimo == null) return '–';
+  const ul = m.unidad.toLowerCase(); return (ul.startsWith('usd') ? 'US$ ' : '$ ') + fmtN(m.ultimo, ul === 'usd' && m.ultimo < 10 ? 3 : 2); };
+const fNum = (v, d = 2) => v == null ? '–' : fmtN(v, d);
 
 // ---------- números del día
-const acc = G.acciones.series.filter(id => S[id].var && S[id].var.dia != null);
-const orden = acc.slice().sort((a, b) => S[b].var.dia - S[a].var.dia);
-const mejor = orden[0], peor = orden[orden.length - 1];
-const heroes = [
-  ['idx_msci_merval', 'MSCI Merval', fmtN(S.idx_msci_merval.ultimo, 0), 'pts', `${pct(S.idx_msci_merval.var.dia)} en el día`],
-  ['idx_merval_usd', 'Merval en dólares (CCL)', fmtN(S.idx_merval_usd.ultimo, 1), 'USD',
-    S.idx_merval_usd.var.anio != null ? `${pct(S.idx_merval_usd.var.anio)} en 12 meses` : `${pct(S.idx_merval_usd.var.mes)} en el último mes`],
-  [mejor, 'Mejor acción del día', ticker(mejor), '', `${pct(S[mejor].var.dia)} · ${nombreCorto(mejor)}`],
-  [peor, 'Peor acción del día', ticker(peor), '', `${pct(S[peor].var.dia)} · ${nombreCorto(peor)}`]];
-document.getElementById('heroes').innerHTML = heroes.map(([id, l, v, u, d]) => {
-  const col = /^−/.test(d) ? 'var(--ambar)' : 'var(--tinta)';
-  return `<a class="hero" href="${urlSerie(id)}" title="${esc(S[id].descripcion)}"><div class="l">${l}</div>
-    <div class="v n">${v}<small> ${u}</small></div><div class="d n" style="color:${col}">${d}</div>
-    <div class="fuente"><b>Fuente:</b> ${id === 'idx_merval_usd' ? 'Cálculo propio (MSCI Merval / CCL)' : esc(S[id].fuente.split(',')[0].replace(/\s*\(.*$/, '').trim())}</div></a>`;
-}).join('');
-const sube = acc.filter(id => S[id].var.dia > 0).length;
+const accU = G.acciones.series.filter(id => S[id].var && S[id].var.dia != null);
+function heroes() {
+  const acc = accU.map(enMoneda);
+  const orden = acc.slice().sort((a, b) => S[b].var.dia - S[a].var.dia);
+  const mejor = orden[0], peor = orden[orden.length - 1];
+  const sufijo = MONEDA === 'USD' ? ' en dólares' : ' en pesos';
+  const h = [
+    ['idx_msci_merval', 'MSCI Merval', fmtN(S.idx_msci_merval.ultimo, 0), 'pts', `${pct(S.idx_msci_merval.var.dia)} en el día`, 'MSCI y BYMA'],
+    ['idx_merval_usd', 'Merval en dólares (CCL)', fmtN(S.idx_merval_usd.ultimo, 1), 'USD',
+     S.idx_merval_usd.var.anio != null ? `${pct(S.idx_merval_usd.var.anio)} en 12 meses` : `${pct(S.idx_merval_usd.var.mes)} en el último mes`, 'Cálculo propio (MSCI Merval / CCL)'],
+    [mejor, 'Mejor acción del día' + sufijo, ticker(mejor), '', `${pct(S[mejor].var.dia)} · ${nombreCorto(mejor)}`, 'BYMA'],
+    [peor, 'Peor acción del día' + sufijo, ticker(peor), '', `${pct(S[peor].var.dia)} · ${nombreCorto(peor)}`, 'BYMA']];
+  document.getElementById('heroes').innerHTML = h.map(([id, l, v, u, d, f]) =>
+    `<a class="hero" href="${urlSerie(id)}" title="${esc(S[id].descripcion)}"><div class="l">${l}</div>
+      <div class="v n">${v}<small> ${u}</small></div><div class="d n" style="color:${/^−/.test(d) ? 'var(--ambar)' : 'var(--tinta)'}">${d}</div>
+      <div class="fuente"><b>Fuente:</b> ${f}</div></a>`).join('');
+}
+const subenHoy = accU.filter(id => S[enMoneda(id)].var.dia > 0).length;
 document.getElementById('frase-indice').innerHTML = `El MSCI Merval cerró en <b>${fmtN(S.idx_msci_merval.ultimo, 0)} puntos</b> (${pct(S.idx_msci_merval.var.dia)} en el día).
-  Medido en dólares CCL vale <b>${fmtN(S.idx_merval_usd.ultimo, 1)}</b>, ${pct(S.idx_merval_usd.var.mes)} en el último mes.
-  En la última rueda subieron <b>${sube}</b> de las ${acc.length} acciones del panel líder.`;
-document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Hoy</a><a href="#dolar" data-sec="dolar">01 · Dólar</a><a href="#indices" data-sec="indices">02 · Índice</a>' +
-  '<a href="#acciones" data-sec="acciones">03 · Acciones</a><a href="#cedears" data-sec="cedears">04 · CEDEARs</a><a href="#proximamente" data-sec="proximamente">05 · Próximamente</a>';
+  Medido en dólares CCL vale <b>${fmtN(S.idx_merval_usd.ultimo, 1)}</b>, ${pct(S.idx_merval_usd.var.mes)} en el último mes.`;
+const SECS = [['hoy', 'Hoy'], ['dolar', '01 · Dólar'], ['indices', '02 · Índice'], ['acciones', '03 · Acciones'], ['cedears', '04 · CEDEARs'],
+  ['soberanos', '05 · Soberanos'], ['cer', '06 · Bonos CER'], ['letras', '07 · Letras'], ['ons', '08 · ONs'], ['proximamente', '09 · Próximamente']];
+document.getElementById('indice').innerHTML = SECS.map(([id, l], i) => `<a href="#${id}" data-sec="${id}" class="${i ? '' : 'on'}">${l}</a>`).join('');
 document.getElementById('pie-indice').innerHTML = `Precios al ${P.actualizado}<br>BYMA, con 20 minutos de demora`;
 
 // ---------- dólar
@@ -126,20 +161,17 @@ const BRECHA = {dolar_mep: 'brecha_mep', dolar_ccl: 'brecha_ccl', dolar_blue: 'b
 const corto = {tc_mayorista: 'Mayorista', tc_minorista: 'Minorista', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'Blue'};
 document.getElementById('cotiz').innerHTML = USD.filter(id => S[id] && S[id].ultimo != null).map(id => {
   const m = S[id], v = m.var || {}, b = BRECHA[id] && S[BRECHA[id]];
-  const c = x => x == null ? '' : x > 0 ? 'pos' : x < 0 ? 'neg' : '';
   return `<a class="cot" href="${urlSerie(id)}" title="${esc(m.descripcion)}">
     <div class="l">${corto[id]}</div><div class="v n">$${fmtN(m.ultimo, 2)}</div>
-    <div class="vs n"><span class="${c(v.dia)}">${pct(v.dia)} día</span><span class="${c(v.mes)}">${pct(v.mes)} mes</span><span class="${c(v.anio)}">${pct(v.anio)} 12m</span></div>
+    <div class="vs n"><span class="${clase(v.dia)}">${pct(v.dia)} día</span><span class="${clase(v.mes)}">${pct(v.mes)} mes</span><span class="${clase(v.anio)}">${pct(v.anio)} 12m</span></div>
     <div class="br">${b ? `Brecha <b class="n">${fmtN(b.ultimo, 1)}%</b>` : '&nbsp;'}</div>
     <div class="fuente"><b>Fuente:</b> ${esc(m.fuente.split(',')[0].replace(/\s*\(.*$/, ''))}</div></a>`;
 }).join('');
 const estUsd = {sel: ['tc_mayorista', 'dolar_mep', 'dolar_ccl', 'dolar_blue'], per: '1A'};
 let gUsd = null;
 async function dibujarUsd() {
-  document.getElementById('chips-usd').innerHTML = USD.map(id => {
-    const k = estUsd.sel.indexOf(id);
-    return `<button class="chip ${k >= 0 ? 'on' : ''}" data-cusd="${id}">${k >= 0 ? `<i style="background:${COLORES[k]}"></i>` : ''}${corto[id]}</button>`;
-  }).join('');
+  document.getElementById('chips-usd').innerHTML = USD.map(id => { const k = estUsd.sel.indexOf(id);
+    return `<button class="chip ${k >= 0 ? 'on' : ''}" data-cusd="${id}">${k >= 0 ? `<i style="background:${COLORES[k]}"></i>` : ''}${corto[id]}</button>`; }).join('');
   document.getElementById('per-usd').innerHTML = ['6M', '1A', '2A', '5A'].map(p => `<button data-pusd="${p}" class="${p === estUsd.per ? 'on' : ''}">${p}</button>`).join('');
   const desde = Date.now() - PERIODOS[estUsd.per] * DIA;
   const datos = await Promise.all(estUsd.sel.map(cargarSerie));
@@ -148,88 +180,200 @@ async function dibujarUsd() {
 }
 dibujarUsd();
 
-// ---------- gráfico del índice
+// ---------- índice
 const estIdx = {sel: ['idx_msci_merval'], per: 'Todo'};
 let gIdx = null;
 async function dibujarIdx() {
-  document.getElementById('chips-idx').innerHTML = ['idx_msci_merval', 'idx_merval_usd'].map(id => {
-    const k = estIdx.sel.indexOf(id);
-    return `<button class="chip ${k >= 0 ? 'on' : ''}" data-cidx="${id}">${k >= 0 ? `<i style="background:${COLORES[k]}"></i>` : ''}${esc(S[id].nombre)}</button>`;
-  }).join('');
+  document.getElementById('chips-idx').innerHTML = ['idx_msci_merval', 'idx_merval_usd'].map(id => { const k = estIdx.sel.indexOf(id);
+    return `<button class="chip ${k >= 0 ? 'on' : ''}" data-cidx="${id}">${k >= 0 ? `<i style="background:${COLORES[k]}"></i>` : ''}${esc(S[id].nombre)}</button>`; }).join('');
   document.getElementById('per-idx').innerHTML = ['1A', '2A', 'Todo'].map(p => `<button data-pidx="${p}" class="${p === estIdx.per ? 'on' : ''}">${p}</button>`).join('');
   const desde = Date.now() - PERIODOS[estIdx.per] * DIA;
   const datos = await Promise.all(estIdx.sel.map(cargarSerie));
   gIdx = crearGrafico(document.getElementById('g-idx'), estIdx.sel.map((id, k) => ({id, pts: datos[k].filter(p => p.x >= desde)})), {desde, previo: gIdx});
-  document.getElementById('f-idx').innerHTML = '<b>Fuente:</b> ' + esc(estIdx.sel.map(id => S[id].fuente).join(' · ')) +
-    '. La historia del índice se va completando día a día.';
+  document.getElementById('f-idx').innerHTML = '<b>Fuente:</b> ' + esc(estIdx.sel.map(id => S[id].fuente).join(' · ')) + '. La historia del índice se va completando día a día.';
 }
 dibujarIdx();
 
-// ---------- grupos de acciones y CEDEARs
+// ---------- tablas ordenables genéricas
+const TABLAS = {};
+function tabla(slug, cols, ids, porDefecto) {
+  TABLAS[slug] = {cols, ids, col: porDefecto[0], asc: porDefecto[1]};
+}
+function pintarTabla(slug) {
+  const T = TABLAS[slug], ids = typeof T.ids === 'function' ? T.ids() : T.ids;
+  const c = T.cols.find(x => x.k === T.col);
+  const filas = ids.slice().sort((a, b) => {
+    let x = c.v(a), y = c.v(b);
+    if (x == null) return 1; if (y == null) return -1;
+    return (x > y ? 1 : x < y ? -1 : 0) * (T.asc ? 1 : -1);
+  });
+  const tb = document.querySelector(`table[data-tabla="${slug}"]`);
+  tb.innerHTML = `<thead><tr>${T.cols.map(x => `<th scope="col" class="${x.r ? 'r' : ''} ${x.oc ? 'oc' : ''} ${x.k === T.col ? 'ord' : ''}" data-col="${x.k}" style="${x.w ? 'width:' + x.w : ''}">${x.l}</th>`).join('')}</tr></thead>
+    <tbody>${filas.map(id => `<tr class="${T.link === false ? '' : 'fila'}" data-id="${id}">${T.cols.map((x, i) => {
+      const h = x.h(id);
+      return i === 0 ? `<th scope="row" class="nom">${h}</th>` : `<td class="${x.r ? 'r n' : ''} ${x.oc ? 'oc' : ''} ${x.c ? x.c(id) : ''}">${h}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+}
+
+// ---------- acciones y CEDEARs
 const estG = {};
 function colorVar(v) {
   if (v == null) return ['#EEF1F5', '#4A5568'];
   const a = Math.min(Math.abs(v) / 6, 1);
-  return v >= 0 ? [`rgba(10,58,130,${0.12 + a * 0.78})`, a > 0.45 ? '#fff' : '#0B1220']
-                : [`rgba(232,85,45,${0.12 + a * 0.78})`, a > 0.45 ? '#fff' : '#0B1220'];
+  return v >= 0 ? [`rgba(10,58,130,${0.12 + a * 0.78})`, a > 0.45 ? '#fff' : '#0B1220'] : [`rgba(232,85,45,${0.12 + a * 0.78})`, a > 0.45 ? '#fff' : '#0B1220'];
 }
 function grupoHTML(g, num) {
-  estG[g.slug] = {h: 'dia', col: 'dia', asc: false};
+  estG[g.slug] = {h: 'dia'};
   return `<section class="tema" id="${g.slug}">
     <div class="tema-cab"><span class="num">${num}</span><h2>${esc(g.nombre)}</h2><span class="intro">${esc(g.intro)}</span></div>
     <div class="controles" style="margin-top:18px"><span class="rotulo" style="margin:0">VARIACIÓN</span>
-      <div class="seg" data-horiz="${g.slug}" style="margin-left:0">${Object.entries(HORIZ).map(([k, l]) => `<button data-h="${k}">${l}</button>`).join('')}</div></div>
+      <div class="seg" data-horiz="${g.slug}" style="margin-left:0">${Object.entries(HORIZ).map(([k, l]) => `<button data-h="${k}">${l}</button>`).join('')}</div>
+      <div class="moneda chica" role="group" aria-label="Moneda"><button data-mon="USD">US$</button><button data-mon="ARS">$</button></div></div>
     <div class="mapa" id="mapa-${g.slug}"></div>
-    <div class="tabla-wrap"><table class="t orden"><thead><tr>
-      <th scope="col" data-col="nombre" style="width:32%">ESPECIE</th><th scope="col" class="r" data-col="precio" style="width:14%">PRECIO ($)</th>
-      ${Object.entries(HORIZ).map(([k, l]) => `<th scope="col" class="r ${k === 'semana' || k === 'ytd' ? 'oc' : ''}" data-col="${k}" style="width:10.8%">${l.toUpperCase()}</th>`).join('')}
-    </tr></thead><tbody id="filas-${g.slug}"></tbody></table></div>
-    <div class="fuente" style="margin-top:10px"><b>Fuente:</b> BYMA, precio de cierre o último operado (liquidación 24 hs, 20 minutos de demora).</div>
+    <div class="tabla-wrap"><table class="t orden" data-tabla="${g.slug}"></table></div>
+    <div class="fuente" style="margin-top:10px" id="f-${g.slug}"></div>
   </section>`;
 }
 document.getElementById('grupos').innerHTML = grupoHTML(G.acciones, '03') + grupoHTML(G.cedears, '04');
-function pintar(slug) {
+for (const slug of ['acciones', 'cedears']) {
+  tabla(slug, [
+    {k: 'nombre', l: 'ESPECIE', w: '32%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span>`},
+    {k: 'precio', l: 'PRECIO', r: 1, w: '14%', v: id => S[enMoneda(id)].ultimo, h: id => precio(enMoneda(id))},
+    ...Object.entries(HORIZ).map(([k, l]) => ({k, l: l.toUpperCase(), r: 1, oc: k === 'semana' || k === 'ytd', w: '10.8%',
+      v: id => S[enMoneda(id)].var[k], h: id => pct(S[enMoneda(id)].var[k]), c: id => clase(S[enMoneda(id)].var[k])}))],
+    () => G[slug].series.filter(id => S[id].ultimo != null), ['dia', false]);
+}
+function pintarGrupo(slug) {
   const e = estG[slug], ids = G[slug].series.filter(id => S[id].ultimo != null);
   document.querySelectorAll(`[data-horiz="${slug}"] button`).forEach(b => b.classList.toggle('on', b.dataset.h === e.h));
-  document.getElementById('mapa-' + slug).innerHTML = ids.slice().sort((a, b) => (S[b].var[e.h] ?? -1e9) - (S[a].var[e.h] ?? -1e9)).map(id => {
+  document.getElementById('mapa-' + slug).innerHTML = ids.map(enMoneda).sort((a, b) => (S[b].var[e.h] ?? -1e9) - (S[a].var[e.h] ?? -1e9)).map(id => {
     const v = S[id].var[e.h], [bg, fg] = colorVar(v);
     return `<a class="celda" href="${urlSerie(id)}" style="background:${bg};color:${fg}" title="${esc(S[id].nombre)}"><b>${ticker(id)}</b><span class="n">${pct(v)}</span></a>`;
   }).join('');
-  const val = id => e.col === 'nombre' ? S[id].nombre : e.col === 'precio' ? S[id].ultimo : (S[id].var[e.col] ?? -1e9);
-  const filas = ids.slice().sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * (e.asc ? 1 : -1); });
-  document.getElementById('filas-' + slug).innerHTML = filas.map(id => {
-    const m = S[id];
-    return `<tr class="fila" data-id="${id}"><th scope="row" class="nom"><a href="${urlSerie(id)}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span></th>
-      <td class="r val n">${fmtN(m.ultimo, 2)}</td>${Object.keys(HORIZ).map(k => {
-        const v = m.var[k]; const c = v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '';
-        return `<td class="r n ${c} ${k === 'semana' || k === 'ytd' ? 'oc' : ''}">${pct(v)}</td>`; }).join('')}</tr>`;
-  }).join('');
-  document.querySelectorAll(`#${slug} th[data-col]`).forEach(th => th.classList.toggle('ord', th.dataset.col === e.col));
+  pintarTabla(slug);
+  document.getElementById('f-' + slug).innerHTML = MONEDA === 'USD'
+    ? '<b>Fuente:</b> BYMA, precio en pesos (liquidación 24 hs, 20 minutos de demora) convertido a dólares al CCL de cada día. Las variaciones en dólares incluyen el movimiento del CCL.'
+    : '<b>Fuente:</b> BYMA, precio de cierre o último operado en pesos (liquidación 24 hs, 20 minutos de demora).';
 }
-pintar('acciones'); pintar('cedears');
 
-document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Precios de BYMA (API de datos abiertos, 20 minutos de demora) y MSCI Merval vía El Cronista.
+// ---------- soberanos
+const SOB = G.soberanos.series;
+const rf = id => S[id].rf || {};
+tabla('soberanos', [
+  {k: 'nombre', l: 'BONO', w: '24%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span>`},
+  {k: 'ley', l: 'LEY', oc: 1, w: '9%', v: id => S[id].ley, h: id => S[id].ley === 'Nueva York' ? 'NY' : 'Arg.'},
+  {k: 'precio', l: 'PRECIO', r: 1, w: '15%', v: id => S[enMoneda(id)].ultimo, h: id => precio(enMoneda(id))},
+  {k: 'dia', l: 'DÍA', r: 1, w: '9%', v: id => S[enMoneda(id)].var.dia, h: id => pct(S[enMoneda(id)].var.dia), c: id => clase(S[enMoneda(id)].var.dia)},
+  {k: 'tir', l: 'TIR', r: 1, w: '10%', v: id => rf(id).tir, h: id => S[id].tir_id ? `<a href="${urlSerie(S[id].tir_id)}">${fNum(rf(id).tir)}%</a>` : '–'},
+  {k: 'dm', l: 'DURATION', r: 1, w: '10%', v: id => rf(id).dm, h: id => fNum(rf(id).dm)},
+  {k: 'par', l: 'PARIDAD', r: 1, oc: 1, w: '10%', v: id => rf(id).paridad, h: id => rf(id).paridad ? fNum(rf(id).paridad, 1) + '%' : '–'},
+  {k: 'prox', l: 'PRÓX. PAGO', r: 1, oc: 1, w: '13%', v: id => rf(id).proximo_pago, h: id => fCorta(rf(id).proximo_pago)}],
+  SOB, ['dm', true]);
+document.getElementById('intro-soberanos').textContent = G.soberanos.intro;
+{
+  const ny = SOB.filter(id => S[id].ley === 'Nueva York' && S[id].rf), ar = SOB.filter(id => S[id].ley !== 'Nueva York' && S[id].rf);
+  const prom = l => l.reduce((a, id) => a + rf(id).tir, 0) / l.length;
+  const g30 = S.sob_GD30 && S.sob_AL30 && S.sob_AL30_ars;
+  document.getElementById('frase-sob').innerHTML = `Los Globales (ley Nueva York) rinden en promedio <b>${fmtN(prom(ny), 1)}%</b> anual en dólares y los Bonares (ley argentina) <b>${fmtN(prom(ar), 1)}%</b>.` +
+    (g30 ? ` El AL30 cotiza a <b>US$ ${fmtN(S.sob_AL30.ultimo, 2)}</b> por cada 100 nominales, y su precio en pesos dividido por el de dólares da un MEP implícito de <b>$${fmtN(S.sob_AL30_ars.ultimo / S.sob_AL30.ultimo, 2)}</b>.` : '');
+}
+
+// Gráfico de curva genérico (dispersión con rótulos)
+const rotulos = {id: 'rotulos', afterDatasetsDraw(ch) {
+  const ctx = ch.ctx; ctx.save(); ctx.font = '500 11px "IBM Plex Mono", monospace'; ctx.fillStyle = '#4A5568'; ctx.textAlign = 'left';
+  ch.data.datasets.forEach((ds, i) => { if (!ch.isDatasetVisible(i)) return;
+    ch.getDatasetMeta(i).data.forEach((pt, j) => ctx.fillText(ds.data[j].t, pt.x + 6, pt.y - 6)); });
+  ctx.restore(); }};
+function curva(canvas, series, ejeX, ejeY) {
+  Chart.defaults.font.family = 'Inter, sans-serif';
+  return new Chart(canvas, {type: 'scatter', plugins: [rotulos],
+    data: {datasets: series.map((s, k) => ({label: s.l, data: s.pts, showLine: true, borderColor: COLORES[k], backgroundColor: COLORES[k],
+      pointRadius: 4, pointHoverRadius: 6, borderWidth: 1.5, tension: 0}))},
+    options: {maintainAspectRatio: false, animation: false,
+      plugins: {legend: {display: series.length > 1, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Inter', size: 12}}},
+        tooltip: {callbacks: {label: c => `${c.raw.t}: ${ejeY.f(c.raw.y)} · ${ejeX.f(c.raw.x)}`}}},
+      scales: {x: {title: {display: true, text: ejeX.t, font: {size: 11}}, grid: {color: '#EEF1F5'}, ticks: {font: {size: 11}}},
+               y: {title: {display: true, text: ejeY.t, font: {size: 11}}, grid: {color: '#EEF1F5'}, ticks: {font: {size: 11}, callback: v => fmtN(v, 1) + '%'}}}}});
+}
+const sobPts = ley => SOB.filter(id => (ley === 'Nueva York') === (S[id].ley === 'Nueva York') && S[id].rf)
+  .map(id => ({x: rf(id).dm, y: rf(id).tir, t: S[id].ticker})).sort((a, b) => a.x - b.x);
+curva(document.getElementById('g-sob'), [{l: 'Globales (ley Nueva York)', pts: sobPts('Nueva York')}, {l: 'Bonares (ley argentina)', pts: sobPts('Argentina')}],
+  {t: 'Duration modificada (años)', f: v => fmtN(v, 2) + ' años'}, {t: 'TIR anual en dólares', f: v => fmtN(v, 2) + '%'});
+
+// ---------- CER
+tabla('cer', [
+  {k: 'nombre', l: 'BONO', w: '36%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(id)}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span>`},
+  {k: 'vto', l: 'VENCE', r: 1, w: '12%', v: id => S[id].vence, h: id => fCorta(S[id].vence)},
+  {k: 'precio', l: 'PRECIO', r: 1, w: '16%', v: id => S[id].ultimo, h: id => precio(id)},
+  ...['dia', 'mes', 'anio'].map(k => ({k, l: HORIZ[k].toUpperCase(), r: 1, oc: k === 'mes', w: '12%', v: id => S[id].var[k], h: id => pct(S[id].var[k]), c: id => clase(S[id].var[k])}))],
+  G.cer.series, ['vto', true]);
+
+// ---------- letras
+const L = P.letras.filas.filter(l => l.dias == null || l.dias >= 0);
+tabla('letras', [
+  {k: 't', l: 'LETRA', w: '13%', v: l => l.t, h: l => `<span class="tk" style="color:var(--tinta);font-size:13px">${l.t}</span>`},
+  {k: 'tipo', l: 'TIPO', oc: 1, w: '11%', v: l => l.tipo, h: l => l.tipo},
+  {k: 'vto', l: 'VENCE', r: 1, w: '12%', v: l => l.vto, h: l => fCorta(l.vto)},
+  {k: 'dias', l: 'DÍAS', r: 1, oc: 1, w: '8%', v: l => l.dias, h: l => fNum(l.dias, 0)},
+  {k: 'precio', l: 'PRECIO', r: 1, w: '12%', v: l => l.precio, h: l => '$ ' + fNum(l.precio, 2)},
+  {k: 'tna', l: 'TNA', r: 1, oc: 1, w: '10%', v: l => l.tna, h: l => fNum(l.tna) + '%'},
+  {k: 'tea', l: 'TEA', r: 1, w: '10%', v: l => l.tea, h: l => fNum(l.tea) + '%'},
+  {k: 'tem', l: 'TEM', r: 1, w: '10%', v: l => l.tem, h: l => fNum(l.tem) + '%'},
+  {k: 'var', l: 'DÍA', r: 1, oc: 1, w: '9%', v: l => l.var, h: l => pct(l.var), c: l => clase(l.var)}],
+  L, ['vto', true]);
+TABLAS.letras.link = false;
+{
+  const tf = L.filter(l => l.dias > 7 && (l.tipo === 'LECAP' || l.tipo === 'BONCAP'));
+  const corta = tf[0], larga = tf[tf.length - 1];
+  document.getElementById('frase-letras').innerHTML = tf.length ? `La curva de LECAP y BONCAP va de una tasa efectiva mensual de <b>${fNum(corta.tem)}%</b> a ${corta.dias} días (${corta.t}) a <b>${fNum(larga.tem)}%</b> a ${larga.dias} días (${larga.t}); en tasa efectiva anual, de ${fNum(corta.tea, 1)}% a ${fNum(larga.tea, 1)}%.` : '';
+  curva(document.getElementById('g-let'), [{l: 'LECAP y BONCAP', pts: tf.map(l => ({x: l.dias, y: l.tem, t: l.t}))}],
+    {t: 'Días al vencimiento', f: v => fmtN(v, 0) + ' días'}, {t: 'Tasa efectiva mensual', f: v => fmtN(v, 2) + '%'});
+  document.getElementById('f-letras').innerHTML = `<b>Fuente:</b> ArgentinaDatos, sobre precios de BYMA (foto del ${fCorta(P.letras.fecha)}). TNA, TEA y TEM según el precio de mercado y el pago al vencimiento. Las letras cambian todos los meses, así que esta lista se arma sola cada día.`;
+}
+
+// ---------- obligaciones negociables
+tabla('ons', [
+  {k: 'nombre', l: 'EMISOR', w: '20%', v: id => S[id].emisor, h: id => `<a href="${urlSerie(id)}">${esc(S[id].emisor)}</a> <span class="tk">${ticker(id)}</span>`},
+  {k: 'tasa', l: 'CUPÓN', r: 1, w: '9%', v: id => S[id].tasa, h: id => S[id].tasa != null ? String(S[id].tasa).replace('.', ',') + '%' : '–'},
+  {k: 'vto', l: 'VENCE', r: 1, w: '11%', v: id => S[id].vence, h: id => fCorta(S[id].vence)},
+  {k: 'am', l: 'AMORTIZA', oc: 1, w: '14%', v: id => S[id].amortizacion, h: id => esc(S[id].amortizacion || '')},
+  {k: 'precio', l: 'PRECIO', r: 1, w: '14%', v: id => S[id].ultimo, h: id => precio(id)},
+  {k: 'dia', l: 'DÍA', r: 1, oc: 1, w: '9%', v: id => S[id].var.dia, h: id => pct(S[id].var.dia), c: id => clase(S[id].var.dia)},
+  {k: 'tir', l: 'TIR EST.', r: 1, w: '11%', v: id => rf(id).tir, h: id => S[id].tir_id ? `<a href="${urlSerie(S[id].tir_id)}">${fNum(rf(id).tir)}%</a>` : '–'},
+  {k: 'dm', l: 'DURATION', r: 1, oc: 1, w: '12%', v: id => rf(id).dm, h: id => fNum(rf(id).dm)}],
+  G.ons.series, ['vto', true]);
+
+// ---------- moneda
+function aplicarMoneda() {
+  document.querySelectorAll('[data-mon]').forEach(b => b.classList.toggle('on', b.dataset.mon === MONEDA));
+  heroes(); pintarGrupo('acciones'); pintarGrupo('cedears'); pintarTabla('soberanos');
+}
+aplicarMoneda(); pintarTabla('cer'); pintarTabla('letras'); pintarTabla('ons');
+
+document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Precios de BYMA (API de datos abiertos, 20 minutos de demora), MSCI Merval vía El Cronista y letras vía ArgentinaDatos.
   Dólares: BCRA, BYMA, El Cronista y Ámbito. Se actualiza cada hora durante la rueda. Esta página es de uso informativo y no constituye una recomendación de inversión.`;
 
 // ---------- interacción
 document.addEventListener('click', ev => {
-  const c = ev.target.closest('[data-cidx]');
-  if (c) { const id = c.dataset.cidx, k = estIdx.sel.indexOf(id);
-    if (k >= 0) { if (estIdx.sel.length > 1) estIdx.sel.splice(k, 1); } else estIdx.sel.push(id); return dibujarIdx(); }
+  const mo = ev.target.closest('[data-mon]');
+  if (mo) { guardarMoneda(mo.dataset.mon); return aplicarMoneda(); }
   const cu = ev.target.closest('[data-cusd]');
   if (cu) { const id = cu.dataset.cusd, k = estUsd.sel.indexOf(id);
     if (k >= 0) { if (estUsd.sel.length > 1) estUsd.sel.splice(k, 1); } else estUsd.sel.push(id); return dibujarUsd(); }
   const pu = ev.target.closest('[data-pusd]');
   if (pu) { estUsd.per = pu.dataset.pusd; return dibujarUsd(); }
+  const c = ev.target.closest('[data-cidx]');
+  if (c) { const id = c.dataset.cidx, k = estIdx.sel.indexOf(id);
+    if (k >= 0) { if (estIdx.sel.length > 1) estIdx.sel.splice(k, 1); } else estIdx.sel.push(id); return dibujarIdx(); }
   const p = ev.target.closest('[data-pidx]');
   if (p) { estIdx.per = p.dataset.pidx; return dibujarIdx(); }
   const h = ev.target.closest('[data-h]');
-  if (h) { const slug = h.closest('section').id; estG[slug].h = h.dataset.h; return pintar(slug); }
-  const th = ev.target.closest('th[data-col]');
-  if (th) { const slug = th.closest('section').id, e = estG[slug];
-    e.asc = e.col === th.dataset.col ? !e.asc : th.dataset.col === 'nombre'; e.col = th.dataset.col; return pintar(slug); }
+  if (h) { const slug = h.closest('section').id; estG[slug].h = h.dataset.h; return pintarGrupo(slug); }
+  const th = ev.target.closest('table[data-tabla] th[data-col]');
+  if (th) { const slug = th.closest('table').dataset.tabla, T = TABLAS[slug];
+    T.asc = T.col === th.dataset.col ? !T.asc : ['nombre', 't', 'tipo', 'vto', 'prox', 'ley', 'am', 'dm'].includes(th.dataset.col);
+    T.col = th.dataset.col; return pintarTabla(slug); }
   const fila = ev.target.closest('tr.fila');
-  if (fila && !ev.target.closest('a')) location.href = urlSerie(fila.dataset.id);
+  if (fila && !ev.target.closest('a')) location.href = urlSerie(enMoneda(fila.dataset.id));
 });
 const obsI = new IntersectionObserver(ents => ents.forEach(en => {
   if (en.isIntersecting) document.querySelectorAll('.indice a').forEach(a => {
@@ -237,7 +381,7 @@ const obsI = new IntersectionObserver(ents => ents.forEach(en => {
     if (a.dataset.sec === en.target.id && window.innerWidth <= 960) { const c = document.getElementById('indice'); c.scrollTo({left: a.offsetLeft - c.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth'}); }
   });
 }), {rootMargin: '-40% 0px -55% 0px'});
-['hoy', 'dolar', 'indices', 'acciones', 'cedears', 'proximamente'].forEach(id => obsI.observe(document.getElementById(id)));
+SECS.forEach(([id]) => obsI.observe(document.getElementById(id)));
 </script>
 </body>
 </html>

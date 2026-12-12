@@ -16,7 +16,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-from . import db
+from . import db, instantaneas
 from .common import Http, cargar_catalogo
 from .sources.argentinadatos import ArgentinaDatos
 from .sources.bcra import BCRA
@@ -91,6 +91,8 @@ def main(argv=None) -> int:
             db.registrar(con, run_ts, s.id, "error", mensaje=str(e))
             log.error("%-24s ERROR %s", s.id, e)
 
+    if not args.solo or "Mercados" in (args.categoria or []):
+        instantaneas.actualizar(con, http)
     con.execute("CHECKPOINT")
     con.close()
     log.info("Corrida terminada: %d series, %d con error", len(series_run), errores)
