@@ -143,7 +143,8 @@ def construir(db: Path, salida: Path) -> None:
                  var_ant=variacion(s.iloc[-1], s.iloc[-2], tasa) if len(s) > 1 else None,
                  var_ia=variacion(s.iloc[-1], hace_un_año(s, m["frecuencia"]), tasa), tasa=tasa)
 
-    # Variaciones por horizonte (sección Mercados)
+    # Variaciones por horizonte (sección Mercados y dólares, que también se muestran allí)
+    DOLARES = ["tc_mayorista", "tc_minorista", "dolar_mep", "dolar_ccl", "dolar_blue"]
     def var_desde(s: pd.Series, dias: int | None = None, ytd: bool = False):
         s = s.dropna()
         if len(s) < 2:
@@ -157,7 +158,7 @@ def construir(db: Path, salida: Path) -> None:
         return float((s.iloc[-1] / base.iloc[-1] - 1) * 100)
 
     for sid, m in meta.items():
-        if m["seccion"] == "Mercados" and sid in datos:
+        if (m["seccion"] == "Mercados" or sid in DOLARES) and sid in datos:
             s_ = datos[sid]
             m["var"] = {"dia": m.get("var_ant"), "semana": var_desde(s_, 7), "mes": var_desde(s_, 30),
                         "ytd": var_desde(s_, ytd=True), "anio": var_desde(s_, 365)}

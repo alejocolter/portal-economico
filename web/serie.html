@@ -17,7 +17,6 @@
     <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
     <nav class="region" aria-label="Región">
       <a href="index.html" class="on">Argentina</a>
-      <a href="mercados.html">Mercados</a>
       <span title="En preparación">Internacional<small>pronto</small></span>
     </nav>
     <label class="buscar">
@@ -26,6 +25,10 @@
     </label>
   </div>
   <div class="cinta"><div id="cinta"></div></div>
+  <nav class="subnav" aria-label="Argentina"><div>
+    <a class="on" aria-current="page" href="index.html">Economía</a>
+    <a href="mercados.html">Mercados</a>
+  </div></nav>
 </header>
 <datalist id="lista-series"></datalist>
 
@@ -94,7 +97,7 @@ if (!M) {
 }
 const GM = P.mercados.find(g => g.series.includes(ID));
 const SEC = P.secciones.find(s => s.series.includes(ID)) || (GM && {slug: GM.slug, nombre: GM.nombre, series: GM.series, mercados: true});
-if (SEC && SEC.mercados) document.querySelectorAll('.region a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === 'mercados.html'));
+if (SEC && SEC.mercados) document.querySelectorAll('.subnav a').forEach(a => { const on = a.getAttribute('href') === 'mercados.html'; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
 document.title = `${M.nombre} · Colter Económico`;
 const tasa = esTasa(M);
 const est = {vista: location.hash === '#tabla' ? 'tabla' : 'grafico', per: M.frecuencia === 'D' ? '1A' : '5A', tr: 'Nivel',
@@ -102,8 +105,8 @@ const est = {vista: location.hash === '#tabla' ? 'tabla' : 'grafico', per: M.fre
 
 // ---------- cabecera de la serie
 document.getElementById('miga').innerHTML = SEC.mercados
-  ? `<a href="mercados.html">Mercados</a> › <a href="mercados.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`
-  : `<a href="index.html">Argentina</a> › <a href="index.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`;
+  ? `<a href="index.html">Argentina</a> › <a href="mercados.html">Mercados</a> › <a href="mercados.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`
+  : `<a href="index.html">Argentina</a> › <a href="index.html">Economía</a> › <a href="index.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`;
 document.getElementById('titulo').textContent = M.nombre;
 const [vu, uu] = formatear(M.ultimo, M);
 document.getElementById('valor').textContent = vu;

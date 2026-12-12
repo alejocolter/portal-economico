@@ -16,8 +16,7 @@
   <div class="barra">
     <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
     <nav class="region" aria-label="Región">
-      <a href="index.html">Argentina</a>
-      <a href="mercados.html" class="on">Mercados</a>
+      <a href="index.html" class="on">Argentina</a>
       <span title="En preparación">Internacional<small>pronto</small></span>
     </nav>
     <label class="buscar">
@@ -26,6 +25,10 @@
     </label>
   </div>
   <div class="cinta"><div id="cinta"></div></div>
+  <nav class="subnav" aria-label="Argentina"><div>
+    <a href="index.html">Economía</a>
+    <a class="on" aria-current="page" href="mercados.html">Mercados</a>
+  </div></nav>
 </header>
 <datalist id="lista-series"></datalist>
 
@@ -41,12 +44,23 @@
     <section id="hoy">
       <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie o una acción" aria-label="Buscar"></label>
       <div class="fecha" id="fecha"></div>
-      <h1>Mercados argentinos</h1>
+      <h1>Mercados</h1>
       <div class="heroes" id="heroes"></div>
     </section>
 
+    <section class="tema" id="dolar">
+      <div class="tema-cab"><span class="num">01</span><h2>Dólar</h2><span class="intro">El oficial y los paralelos. Son las mismas series de Economía › Tipo de cambio.</span></div>
+      <div class="cotiz" id="cotiz"></div>
+      <div class="controles">
+        <div class="chips" id="chips-usd"></div>
+        <div class="seg" id="per-usd"></div>
+      </div>
+      <div class="grafico"><canvas id="g-usd" role="img" aria-label="Gráfico de las cotizaciones del dólar"></canvas></div>
+      <div class="fuente" id="f-usd"></div>
+    </section>
+
     <section class="tema" id="indices">
-      <div class="tema-cab"><span class="num">01</span><h2>Índice</h2><span class="intro">La evolución de la bolsa argentina, en pesos y en dólares.</span></div>
+      <div class="tema-cab"><span class="num">02</span><h2>Índice</h2><span class="intro">La evolución de la bolsa argentina, en pesos y en dólares.</span></div>
       <p class="frase" id="frase-indice"></p>
       <div class="controles">
         <div class="chips" id="chips-idx"></div>
@@ -59,7 +73,7 @@
     <div id="grupos"></div>
 
     <section class="tema" id="proximamente">
-      <div class="tema-cab"><span class="num">04</span><h2>Próximamente</h2></div>
+      <div class="tema-cab"><span class="num">05</span><h2>Próximamente</h2></div>
       <div class="proximos">
         <div><b>Bonos y curvas de rendimiento</b><span>Soberanos en dólares, bonos CER y LECAP, con TIR y duration.</span></div>
         <div><b>Futuros de dólar</b><span>La devaluación que espera el mercado, contrato por contrato.</span></div>
@@ -96,15 +110,43 @@ document.getElementById('heroes').innerHTML = heroes.map(([id, l, v, u, d]) => {
   const col = /^−/.test(d) ? 'var(--ambar)' : 'var(--tinta)';
   return `<a class="hero" href="${urlSerie(id)}" title="${esc(S[id].descripcion)}"><div class="l">${l}</div>
     <div class="v n">${v}<small> ${u}</small></div><div class="d n" style="color:${col}">${d}</div>
-    <div class="fuente"><b>Fuente:</b> ${esc(S[id].fuente.split(':').pop().split(',')[0].replace(/\s*\(.*$/, '').trim())}</div></a>`;
+    <div class="fuente"><b>Fuente:</b> ${id === 'idx_merval_usd' ? 'Cálculo propio (MSCI Merval / CCL)' : esc(S[id].fuente.split(',')[0].replace(/\s*\(.*$/, '').trim())}</div></a>`;
 }).join('');
 const sube = acc.filter(id => S[id].var.dia > 0).length;
 document.getElementById('frase-indice').innerHTML = `El MSCI Merval cerró en <b>${fmtN(S.idx_msci_merval.ultimo, 0)} puntos</b> (${pct(S.idx_msci_merval.var.dia)} en el día).
   Medido en dólares CCL vale <b>${fmtN(S.idx_merval_usd.ultimo, 1)}</b>, ${pct(S.idx_merval_usd.var.mes)} en el último mes.
   En la última rueda subieron <b>${sube}</b> de las ${acc.length} acciones del panel líder.`;
-document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Hoy</a><a href="#indices" data-sec="indices">01 · Índice</a>' +
-  '<a href="#acciones" data-sec="acciones">02 · Acciones</a><a href="#cedears" data-sec="cedears">03 · CEDEARs</a><a href="#proximamente" data-sec="proximamente">04 · Próximamente</a>';
+document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Hoy</a><a href="#dolar" data-sec="dolar">01 · Dólar</a><a href="#indices" data-sec="indices">02 · Índice</a>' +
+  '<a href="#acciones" data-sec="acciones">03 · Acciones</a><a href="#cedears" data-sec="cedears">04 · CEDEARs</a><a href="#proximamente" data-sec="proximamente">05 · Próximamente</a>';
 document.getElementById('pie-indice').innerHTML = `Precios al ${P.actualizado}<br>BYMA, con 20 minutos de demora`;
+
+// ---------- dólar
+const USD = ['tc_mayorista', 'tc_minorista', 'dolar_mep', 'dolar_ccl', 'dolar_blue'];
+const BRECHA = {dolar_mep: 'brecha_mep', dolar_ccl: 'brecha_ccl', dolar_blue: 'brecha_blue'};
+const corto = {tc_mayorista: 'Mayorista', tc_minorista: 'Minorista', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'Blue'};
+document.getElementById('cotiz').innerHTML = USD.filter(id => S[id] && S[id].ultimo != null).map(id => {
+  const m = S[id], v = m.var || {}, b = BRECHA[id] && S[BRECHA[id]];
+  const c = x => x == null ? '' : x > 0 ? 'pos' : x < 0 ? 'neg' : '';
+  return `<a class="cot" href="${urlSerie(id)}" title="${esc(m.descripcion)}">
+    <div class="l">${corto[id]}</div><div class="v n">$${fmtN(m.ultimo, 2)}</div>
+    <div class="vs n"><span class="${c(v.dia)}">${pct(v.dia)} día</span><span class="${c(v.mes)}">${pct(v.mes)} mes</span><span class="${c(v.anio)}">${pct(v.anio)} 12m</span></div>
+    <div class="br">${b ? `Brecha <b class="n">${fmtN(b.ultimo, 1)}%</b>` : '&nbsp;'}</div>
+    <div class="fuente"><b>Fuente:</b> ${esc(m.fuente.split(',')[0].replace(/\s*\(.*$/, ''))}</div></a>`;
+}).join('');
+const estUsd = {sel: ['tc_mayorista', 'dolar_mep', 'dolar_ccl', 'dolar_blue'], per: '1A'};
+let gUsd = null;
+async function dibujarUsd() {
+  document.getElementById('chips-usd').innerHTML = USD.map(id => {
+    const k = estUsd.sel.indexOf(id);
+    return `<button class="chip ${k >= 0 ? 'on' : ''}" data-cusd="${id}">${k >= 0 ? `<i style="background:${COLORES[k]}"></i>` : ''}${corto[id]}</button>`;
+  }).join('');
+  document.getElementById('per-usd').innerHTML = ['6M', '1A', '2A', '5A'].map(p => `<button data-pusd="${p}" class="${p === estUsd.per ? 'on' : ''}">${p}</button>`).join('');
+  const desde = Date.now() - PERIODOS[estUsd.per] * DIA;
+  const datos = await Promise.all(estUsd.sel.map(cargarSerie));
+  gUsd = crearGrafico(document.getElementById('g-usd'), estUsd.sel.map((id, k) => ({id, pts: datos[k].filter(p => p.x >= desde)})), {desde, previo: gUsd});
+  document.getElementById('f-usd').innerHTML = '<b>Fuente:</b> ' + esc([...new Set(estUsd.sel.map(id => S[id].fuente))].join(' · '));
+}
+dibujarUsd();
 
 // ---------- gráfico del índice
 const estIdx = {sel: ['idx_msci_merval'], per: 'Todo'};
@@ -145,7 +187,7 @@ function grupoHTML(g, num) {
     <div class="fuente" style="margin-top:10px"><b>Fuente:</b> BYMA, precio de cierre o último operado (liquidación 24 hs, 20 minutos de demora).</div>
   </section>`;
 }
-document.getElementById('grupos').innerHTML = grupoHTML(G.acciones, '02') + grupoHTML(G.cedears, '03');
+document.getElementById('grupos').innerHTML = grupoHTML(G.acciones, '03') + grupoHTML(G.cedears, '04');
 function pintar(slug) {
   const e = estG[slug], ids = G[slug].series.filter(id => S[id].ultimo != null);
   document.querySelectorAll(`[data-horiz="${slug}"] button`).forEach(b => b.classList.toggle('on', b.dataset.h === e.h));
@@ -167,13 +209,18 @@ function pintar(slug) {
 pintar('acciones'); pintar('cedears');
 
 document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Precios de BYMA (API de datos abiertos, 20 minutos de demora) y MSCI Merval vía El Cronista.
-  Se actualiza cada hora durante la rueda. Esta página es de uso informativo y no constituye una recomendación de inversión.`;
+  Dólares: BCRA, BYMA, El Cronista y Ámbito. Se actualiza cada hora durante la rueda. Esta página es de uso informativo y no constituye una recomendación de inversión.`;
 
 // ---------- interacción
 document.addEventListener('click', ev => {
   const c = ev.target.closest('[data-cidx]');
   if (c) { const id = c.dataset.cidx, k = estIdx.sel.indexOf(id);
     if (k >= 0) { if (estIdx.sel.length > 1) estIdx.sel.splice(k, 1); } else estIdx.sel.push(id); return dibujarIdx(); }
+  const cu = ev.target.closest('[data-cusd]');
+  if (cu) { const id = cu.dataset.cusd, k = estUsd.sel.indexOf(id);
+    if (k >= 0) { if (estUsd.sel.length > 1) estUsd.sel.splice(k, 1); } else estUsd.sel.push(id); return dibujarUsd(); }
+  const pu = ev.target.closest('[data-pusd]');
+  if (pu) { estUsd.per = pu.dataset.pusd; return dibujarUsd(); }
   const p = ev.target.closest('[data-pidx]');
   if (p) { estIdx.per = p.dataset.pidx; return dibujarIdx(); }
   const h = ev.target.closest('[data-h]');
@@ -190,7 +237,7 @@ const obsI = new IntersectionObserver(ents => ents.forEach(en => {
     if (a.dataset.sec === en.target.id && window.innerWidth <= 960) { const c = document.getElementById('indice'); c.scrollTo({left: a.offsetLeft - c.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth'}); }
   });
 }), {rootMargin: '-40% 0px -55% 0px'});
-['hoy', 'indices', 'acciones', 'cedears', 'proximamente'].forEach(id => obsI.observe(document.getElementById(id)));
+['hoy', 'dolar', 'indices', 'acciones', 'cedears', 'proximamente'].forEach(id => obsI.observe(document.getElementById(id)));
 </script>
 </body>
 </html>
