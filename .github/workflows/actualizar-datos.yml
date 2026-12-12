@@ -9,7 +9,7 @@ on:
   push:
     # Si cambia el catálogo o el código de carga, actualiza los datos enseguida
     branches: [main]
-    paths: ["catalog/**", "etl/**"]
+    paths: ["catalog/**", "etl/**", "web/**"]
   workflow_dispatch:
     inputs:
       completo:
@@ -20,6 +20,8 @@ on:
 permissions:
   contents: write
   issues: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: etl
@@ -58,6 +60,14 @@ jobs:
               --notes "Base DuckDB actualizada automáticamente por el ETL." --latest=false
           gh release upload data-latest data/portal.duckdb --clobber
 
+      - name: Generar la web
+        run: python -m web.build
+
+      - name: Preparar la web para GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
       - name: Chequear salud de los datos
         id: estado
         run: python -m etl.estado --md estado.md
@@ -88,3 +98,15 @@ jobs:
         run: |
           n=$(gh issue list --label alerta-datos --state open --json number -q '.[0].number' 2>/dev/null || true)
           if [ -n "$n" ]; then gh issue close "$n" -c "Datos al día nuevamente."; fi
+
+  web:
+    # Publica la web en GitHub Pages (aunque alguna serie haya quedado atrasada)
+    needs: etl
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
