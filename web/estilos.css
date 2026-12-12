@@ -26,6 +26,7 @@ header.top{background:var(--tinta);color:#fff;position:sticky;top:0;z-index:50}
 .cinta div{max-width:1320px;margin:0 auto;padding:9px 32px;display:flex;gap:28px;color:#C9D2E0}
 .cinta a{color:#C9D2E0;text-decoration:none}.cinta a:hover b{text-decoration:underline}
 .cinta b{color:#fff;font-weight:500}
+.cinta .hora{color:#8C97AB;border-right:1px solid #2A3550;padding-right:20px}
 .sube{color:var(--celeste)}.baja{color:#F2A541}
 
 /* Estructura */

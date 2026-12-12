@@ -6,6 +6,7 @@ on:
     - cron: "17 10 * * 1-5"   # 07:17 ART, días hábiles
     - cron: "47 20 * * 1-5"   # 17:47 ART, días hábiles (después de que el BCRA publica)
     - cron: "23 13 * * 6"     # 10:23 ART, sábados (recupera lo que haya quedado)
+    - cron: "12 13-21 * * 1-5" # cada hora de 10:12 a 18:12 ART, días hábiles: solo tipo de cambio
   push:
     # Si cambia el catálogo o el código de carga, actualiza los datos enseguida
     branches: [main]
@@ -51,7 +52,13 @@ jobs:
             || echo "No hay base previa: se carga toda la historia."
 
       - name: Correr ETL
-        run: python -m etl.run ${{ inputs.completo && '--completo' || '' }}
+        run: |
+          if [ "${{ github.event.schedule }}" = "12 13-21 * * 1-5" ]; then
+            # Corrida horaria: solo las cotizaciones que cambian durante el día
+            python -m etl.run --solo tc_mayorista tc_minorista dolar_mep dolar_ccl dolar_blue
+          else
+            python -m etl.run ${{ inputs.completo && '--completo' || '' }}
+          fi
 
       - name: Publicar la base actualizada
         run: |

@@ -135,7 +135,8 @@ function crearGrafico(canvas, series, {tr = 'Nivel', desde, barras = false, prev
 // ---------------------------------------------------------------- encabezado y buscador
 function armarCabecera() {
   const NOM = {tc_mayorista: 'MAYORISTA', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'BLUE', riesgo_pais: 'RIESGO PAÍS', tamar: 'TAMAR'};
-  document.getElementById('cinta').innerHTML = P.ticker.map(id => {
+  const hora = (P.actualizado || '').split(' ')[1] || '';
+  document.getElementById('cinta').innerHTML = (hora ? `<span class="hora">ACT. ${hora}</span>` : '') + P.ticker.map(id => {
     const m = S[id], [v] = valor(id), va = m.var_ant;
     const cls = id === 'riesgo_pais' ? (va > 0 ? 'baja' : 'sube') : 'sube';
     return `<a href="${urlSerie(id)}">${NOM[id] || m.nombre} <b>${v}${id === 'tamar' ? '%' : ''}</b> <span class="${cls}">${id === 'tamar' ? '' : variacion(va, m)}</span></a>`;
