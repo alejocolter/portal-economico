@@ -3,7 +3,9 @@
     python -m web.build                  # usa data/portal.duckdb y escribe en site/
 
 Produce:
-  site/index.html        la página (plantilla web/plantilla.html + datos de resumen embebidos)
+  site/index.html        la página de inicio (web/plantilla.html + datos de resumen embebidos)
+  site/serie.html        la página de cada serie (serie.html?id=...), con gráfico y tabla histórica
+  site/estilos.css, site/comun.js  estilos y funciones compartidas
   site/data/<serie>.json la historia de cada serie, que la página carga cuando la grafica
 """
 from __future__ import annotations
@@ -87,7 +89,7 @@ def mes_txt(f: pd.Timestamp, frec: str) -> str:
 def redondear(v: float) -> float:
     if v == 0 or pd.isna(v):
         return v
-    return round(v, max(0, 5 - int(math.floor(math.log10(abs(v)))) - 1))
+    return round(v, max(0, 8 - int(math.floor(math.log10(abs(v)))) - 1))
 
 
 # ---------------------------------------------------------------- armado
@@ -198,9 +200,12 @@ def construir(db: Path, salida: Path) -> None:
         "secciones": secciones,
         "series": meta,
     }
-    plantilla = (ROOT / "web" / "plantilla.html").read_text(encoding="utf-8")
-    html = plantilla.replace("/*__PORTAL__*/null", json.dumps(portal, ensure_ascii=False, separators=(",", ":")))
-    (salida / "index.html").write_text(html, encoding="utf-8")
+    datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
+    for origen, destino in (("plantilla.html", "index.html"), ("serie.html", "serie.html")):
+        html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
+        (salida / destino).write_text(html, encoding="utf-8")
+    for estatico in ("estilos.css", "comun.js"):
+        shutil.copy(ROOT / "web" / estatico, salida / estatico)
     (salida / ".nojekyll").write_text("")
     con.close()
     print(f"Sitio generado en {salida}: {len(datos)} series, {len(secciones)} temas")
