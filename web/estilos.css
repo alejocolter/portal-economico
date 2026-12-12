@@ -169,3 +169,20 @@ footer{border-top:1px solid var(--linea);margin-top:64px;padding:28px 0 40px;fon
 @media (max-width: 960px){.t.hist{font-size:13px}.t.hist td,.t.hist th{padding:8px 5px}.t.hist thead th{letter-spacing:.3px;font-size:10px}}
 @media (max-width: 960px){.logo{font-size:19px}}
 @media (max-width: 480px){.region span{display:none}}
+
+/* Mercados */
+.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px;margin:12px 0 4px}
+.celda{display:flex;flex-direction:column;justify-content:center;gap:2px;height:64px;padding:0 10px;border-radius:3px;text-decoration:none !important}
+.celda b{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500}
+.celda span{font-size:13px;font-weight:600}
+.celda:hover{outline:2px solid var(--tinta);outline-offset:-2px}
+.t .tk{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--gris2);font-weight:400}
+.t .pos{color:var(--azul);font-weight:600}.t .neg{color:#C2410C;font-weight:600}
+.t.orden th[data-col]{cursor:pointer;user-select:none}
+.t.orden th[data-col]:hover{color:var(--tinta)}
+.t.orden th.ord{color:var(--tinta)}
+.t.orden th.ord::after{content:' ↕';font-weight:400}
+.proximos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.proximos div{border:1px dashed #C9D2E0;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.proximos span{color:var(--gris2);font-size:13px;line-height:1.5}
+@media (max-width: 960px){.mapa{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}.celda{height:56px;padding:0 8px}}

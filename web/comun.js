@@ -25,6 +25,7 @@ function formatear(v, m) {
   if (ul.includes('millones de usd')) return [fmtN(v, 0), 'US$ M'];
   if (ul.includes('ars por usd')) return [fmtN(v, 2), '$/US$'];
   if (ul === 'ars') return [fmtN(v, 2), '$'];
+  if (ul.startsWith('puntos')) return [fmtN(v, ul.includes('usd') ? 1 : 0), ul.includes('usd') ? 'pts USD' : 'pts'];
   if (ul.includes('puntos básicos')) return [fmtN(v, 0), 'pb'];
   if (ul.startsWith('%') || ul.includes('pea')) return [fmtN(v, ul.includes('pea') ? 1 : 2), '%'];
   return [fmtN(v, decimales(v, m.unidad)), ''];

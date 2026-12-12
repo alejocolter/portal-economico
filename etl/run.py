@@ -21,8 +21,8 @@ from .common import Http, cargar_catalogo
 from .sources.argentinadatos import ArgentinaDatos
 from .sources.bcra import BCRA
 from .sources.datos_gob import DatosGob
-from .sources.byma import Byma
-from .sources.medios import Medios
+from .sources.byma import Byma, BymaEspecie
+from .sources.medios import CronistaIndice, Medios
 
 # Cuántos días hacia atrás se vuelve a pedir en cada corrida incremental,
 # para capturar datos revisados o cargados con demora por la fuente.
@@ -35,18 +35,20 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--completo", action="store_true", help="recargar toda la historia")
     ap.add_argument("--solo", nargs="*", help="ids de series a actualizar")
+    ap.add_argument("--categoria", nargs="*", help="actualizar también todas las series de estas categorías")
     args = ap.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     series = cargar_catalogo()
-    if args.solo:
-        series_run = [s for s in series if s.id in set(args.solo)]
+    if args.solo or args.categoria:
+        series_run = [s for s in series if s.id in set(args.solo or []) or s.categoria in set(args.categoria or [])]
     else:
         series_run = series
 
     http = Http()
     conectores = {"bcra": BCRA(http), "datos_gob": DatosGob(http), "argentinadatos": ArgentinaDatos(http),
-                  "medios": Medios(Http()), "byma": Byma(Http())}
+                  "medios": Medios(Http()), "byma": Byma(Http()),
+                  "byma_especie": BymaEspecie(Http()), "cronista_indice": CronistaIndice(Http())}
 
     con = db.conectar()
     # Si una serie cambió de fuente, se borra su historia para recargarla entera
@@ -57,7 +59,7 @@ def main(argv=None) -> int:
         if antes and antes != s.clave_fuente:
             log.info("%s cambió de fuente (%s -> %s): se recarga toda la historia", s.id, antes, s.clave_fuente)
             con.execute("DELETE FROM observaciones WHERE serie_id = ? OR serie_id LIKE ?", [s.id, f"{s.id}__%"])
-    db.sincronizar_meta(con, series, solo={s.id for s in series_run} if args.solo else None)
+    db.sincronizar_meta(con, series, solo={s.id for s in series_run} if (args.solo or args.categoria) else None)
     run_ts = datetime.now(timezone.utc).replace(tzinfo=None)
     errores = 0
 

@@ -84,3 +84,52 @@ class Byma:
         df.index.name = "fecha"
         df["valor"] = df["byma"].fillna(df["ambito"])
         return df.reset_index()[["fecha", "valor", "byma", "ambito"]]
+
+
+class BymaEspecie:
+    """Precio de cierre diario de una acción o CEDEAR en BYMA (liquidación 24 hs), con el
+    último precio del día durante la rueda. La API gratuita trae dos años de historia."""
+
+    PANELES = ("leading-equity", "general-equity", "cedears")
+
+    def __init__(self, http: Http):
+        self.http = http
+        self._hoy: dict[str, float] | None = None
+
+    def verificar(self, serie: Serie) -> str | None:
+        return None
+
+    def _precios_hoy(self) -> dict[str, float]:
+        if self._hoy is None:
+            self._hoy = {}
+            if date.today().weekday() < 5:
+                for panel in self.PANELES:
+                    try:
+                        r = self.http.s.post(BASE + panel, json={"excludeZeroPxAndQty": True, "T1": True, "T0": False},
+                                             timeout=self.http.timeout)
+                        r.raise_for_status()
+                        filas = r.json()
+                        filas = filas.get("data", filas) if isinstance(filas, dict) else filas
+                        for f in filas:
+                            p = f.get("trade") or f.get("closingPrice")
+                            if f.get("settlementType") == "2" and f.get("denominationCcy") == "ARS" and p:
+                                self._hoy.setdefault(f["symbol"], float(p))
+                    except Exception:  # noqa: BLE001
+                        continue
+        return self._hoy
+
+    def datos(self, serie: Serie, desde: date | None) -> pd.DataFrame:
+        inicio = max(desde or date(2000, 1, 1), date.today() - timedelta(days=729))
+        d1 = int(datetime(inicio.year, inicio.month, inicio.day, tzinfo=AR).timestamp())
+        d2 = int((datetime.now(AR) + timedelta(days=1)).timestamp())
+        d = self.http.get_json(BASE + "chart/historical-series/history",
+                               {"symbol": f"{serie.fuente_id} 24HS", "resolution": "D", "from": d1, "to": d2})
+        if d.get("s") != "ok" and not self._precios_hoy().get(serie.fuente_id):
+            raise RuntimeError(f"BYMA no devolvió historia de {serie.fuente_id}")
+        fechas = [datetime.fromtimestamp(t, AR).date() for t in d.get("t", [])]
+        s = pd.Series(d.get("c", []), index=fechas, dtype=float)
+        precio = self._precios_hoy().get(serie.fuente_id)
+        if precio:
+            s.loc[date.today()] = precio
+        s = s[s > 0].groupby(level=0).last()
+        return pd.DataFrame({"fecha": s.index, "valor": s.values})

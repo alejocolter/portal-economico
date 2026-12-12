@@ -12,6 +12,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "catalog" / "series.yaml"
+CATALOGOS_EXTRA = [ROOT / "catalog" / "mercados.yaml"]
 DB_PATH = Path(os.environ.get("PORTAL_DB", ROOT / "data" / "portal.duckdb"))
 
 # Días sin dato nuevo tolerados por defecto, según frecuencia
@@ -47,11 +48,16 @@ class Serie:
         return self.max_dias or MAX_DIAS_DEFAULT.get(self.frecuencia, 30)
 
 
-def cargar_catalogo(path: Path = CATALOG_PATH) -> list[Serie]:
-    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+def cargar_catalogo(path: Path = CATALOG_PATH, extras: bool = True) -> list[Serie]:
+    """Lee el catálogo principal y, si `extras`, también los catálogos adicionales (mercados)."""
+    items = yaml.safe_load(path.read_text(encoding="utf-8"))["series"]
+    if extras and path == CATALOG_PATH:
+        for extra in CATALOGOS_EXTRA:
+            if extra.exists():
+                items += yaml.safe_load(extra.read_text(encoding="utf-8"))["series"]
     campos = Serie.__dataclass_fields__.keys()
     series, vistos = [], set()
-    for item in raw["series"]:
+    for item in items:
         if item["id"] in vistos:
             raise ValueError(f"id duplicado en el catálogo: {item['id']}")
         vistos.add(item["id"])

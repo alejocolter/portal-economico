@@ -135,3 +135,35 @@ class Medios:
             # Se carga igual con la fuente disponible, pero queda registrado como advertencia
             df.attrs["advertencia"] = "; ".join(errores)
         return df[["fecha", "valor", "ambito", "cronista"]]
+
+
+class CronistaIndice:
+    """Índices bursátiles publicados por El Cronista (MercadosOnline): valor del día e
+    historia reciente incrustados en la página del índice."""
+
+    URL = "https://www.cronista.com/MercadosOnline/indice.html?id={}"
+
+    def __init__(self, http: Http):
+        self.http = http
+        self.http.s.headers.update(HEADERS)
+
+    def verificar(self, serie: Serie) -> str | None:
+        return None
+
+    def datos(self, serie: Serie, desde: date | None) -> pd.DataFrame:
+        r = self.http.s.get(self.URL.format(serie.fuente_id), timeout=self.http.timeout)
+        r.raise_for_status()
+        ric = re.escape(serie.fuente_id)
+        obs = [(datetime.fromtimestamp(int(ms) / 1000, AR).date(), float(v)) for v, ms in re.findall(
+            r'"Venta":([\d.]+),"VariacionPorcentual":[-\d.]+,"Ric":"' + ric + r'","Fecha":"/Date\((\d+)\)/"', r.text)]
+        m = re.search(r'"Ultimo":([\d.]+),"ValorCierreAnterior":[\d.]+,[^{}]*?"Ric":"' + ric
+                      + r'"[^{}]*?"UltimaActualizacion":"/Date\((\d+)\)/"', r.text)
+        if m:
+            obs.append((datetime.fromtimestamp(int(m.group(2)) / 1000, AR).date(), float(m.group(1))))
+        if not obs:
+            raise RuntimeError(f"El Cronista: no encontré datos del índice {serie.fuente_id}")
+        s = pd.DataFrame(obs, columns=["fecha", "valor"]).groupby("fecha")["valor"].last()
+        s = s[s > 0]
+        if desde:
+            s = s[s.index >= desde]
+        return pd.DataFrame({"fecha": s.index, "valor": s.values})

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1220">
+<title>Mercados · Colter Económico</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="top">
+  <div class="barra">
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
+    <nav class="region" aria-label="Región">
+      <a href="index.html">Argentina</a>
+      <a href="mercados.html" class="on">Mercados</a>
+      <span title="En preparación">Internacional<small>pronto</small></span>
+    </nav>
+    <label class="buscar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input data-buscar list="lista-series" placeholder="Buscar una serie o una acción" aria-label="Buscar una serie o una acción">
+    </label>
+  </div>
+  <div class="cinta"><div id="cinta"></div></div>
+</header>
+<datalist id="lista-series"></datalist>
+
+<div class="cuerpo">
+  <aside class="indice">
+    <nav aria-label="Índice">
+      <div class="rotulo">EN ESTA PÁGINA</div>
+      <div id="indice"></div>
+      <div class="pie" id="pie-indice"></div>
+    </nav>
+  </aside>
+  <main>
+    <section id="hoy">
+      <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie o una acción" aria-label="Buscar"></label>
+      <div class="fecha" id="fecha"></div>
+      <h1>Mercados argentinos</h1>
+      <div class="heroes" id="heroes"></div>
+    </section>
+
+    <section class="tema" id="indices">
+      <div class="tema-cab"><span class="num">01</span><h2>Índice</h2><span class="intro">La evolución de la bolsa argentina, en pesos y en dólares.</span></div>
+      <p class="frase" id="frase-indice"></p>
+      <div class="controles">
+        <div class="chips" id="chips-idx"></div>
+        <div class="seg" id="per-idx"></div>
+      </div>
+      <div class="grafico"><canvas id="g-idx" role="img" aria-label="Gráfico del MSCI Merval"></canvas></div>
+      <div class="fuente" id="f-idx"></div>
+    </section>
+
+    <div id="grupos"></div>
+
+    <section class="tema" id="proximamente">
+      <div class="tema-cab"><span class="num">04</span><h2>Próximamente</h2></div>
+      <div class="proximos">
+        <div><b>Bonos y curvas de rendimiento</b><span>Soberanos en dólares, bonos CER y LECAP, con TIR y duration.</span></div>
+        <div><b>Futuros de dólar</b><span>La devaluación que espera el mercado, contrato por contrato.</span></div>
+        <div><b>Granos y commodities</b><span>Soja, maíz y trigo Rosario y referencias internacionales.</span></div>
+      </div>
+    </section>
+    <footer id="pie"></footer>
+  </main>
+</div>
+
+<script>const P = /*__PORTAL__*/null;</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="comun.js"></script>
+<script>
+armarCabecera();
+document.getElementById('fecha').textContent = P.fecha_txt;
+const G = Object.fromEntries(P.mercados.map(g => [g.slug, g]));
+const HORIZ = {dia: 'Día', semana: 'Semana', mes: 'Mes', ytd: 'En el año', anio: '12 meses'};
+const pct = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmtN(Math.abs(Math.round(v * 10) / 10), 1) + '%';
+const nombreCorto = id => S[id].nombre.replace(/\s*\(([A-Z0-9]+)\)$/, '');
+const ticker = id => (S[id].nombre.match(/\(([A-Z0-9]+)\)$/) || [, ''])[1];
+
+// ---------- números del día
+const acc = G.acciones.series.filter(id => S[id].var && S[id].var.dia != null);
+const orden = acc.slice().sort((a, b) => S[b].var.dia - S[a].var.dia);
+const mejor = orden[0], peor = orden[orden.length - 1];
+const heroes = [
+  ['idx_msci_merval', 'MSCI Merval', fmtN(S.idx_msci_merval.ultimo, 0), 'pts', `${pct(S.idx_msci_merval.var.dia)} en el día`],
+  ['idx_merval_usd', 'Merval en dólares (CCL)', fmtN(S.idx_merval_usd.ultimo, 1), 'USD',
+    S.idx_merval_usd.var.anio != null ? `${pct(S.idx_merval_usd.var.anio)} en 12 meses` : `${pct(S.idx_merval_usd.var.mes)} en el último mes`],
+  [mejor, 'Mejor acción del día', ticker(mejor), '', `${pct(S[mejor].var.dia)} · ${nombreCorto(mejor)}`],
+  [peor, 'Peor acción del día', ticker(peor), '', `${pct(S[peor].var.dia)} · ${nombreCorto(peor)}`]];
+document.getElementById('heroes').innerHTML = heroes.map(([id, l, v, u, d]) => {
+  const col = /^−/.test(d) ? 'var(--ambar)' : 'var(--tinta)';
+  return `<a class="hero" href="${urlSerie(id)}" title="${esc(S[id].descripcion)}"><div class="l">${l}</div>
+    <div class="v n">${v}<small> ${u}</small></div><div class="d n" style="color:${col}">${d}</div>
+    <div class="fuente"><b>Fuente:</b> ${esc(S[id].fuente.split(':').pop().split(',')[0].replace(/\s*\(.*$/, '').trim())}</div></a>`;
+}).join('');
+const sube = acc.filter(id => S[id].var.dia > 0).length;
+document.getElementById('frase-indice').innerHTML = `El MSCI Merval cerró en <b>${fmtN(S.idx_msci_merval.ultimo, 0)} puntos</b> (${pct(S.idx_msci_merval.var.dia)} en el día).
+  Medido en dólares CCL vale <b>${fmtN(S.idx_merval_usd.ultimo, 1)}</b>, ${pct(S.idx_merval_usd.var.mes)} en el último mes.
+  En la última rueda subieron <b>${sube}</b> de las ${acc.length} acciones del panel líder.`;
+document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Hoy</a><a href="#indices" data-sec="indices">01 · Índice</a>' +
+  '<a href="#acciones" data-sec="acciones">02 · Acciones</a><a href="#cedears" data-sec="cedears">03 · CEDEARs</a><a href="#proximamente" data-sec="proximamente">04 · Próximamente</a>';
+document.getElementById('pie-indice').innerHTML = `Precios al ${P.actualizado}<br>BYMA, con 20 minutos de demora`;
+
+// ---------- gráfico del índice
+const estIdx = {sel: ['idx_msci_merval'], per: 'Todo'};
+let gIdx = null;
+async function dibujarIdx() {
+  document.getElementById('chips-idx').innerHTML = ['idx_msci_merval', 'idx_merval_usd'].map(id => {
+    const k = estIdx.sel.indexOf(id);
+    return `<button class="chip ${k >= 0 ? 'on' : ''}" data-cidx="${id}">${k >= 0 ? `<i style="background:${COLORES[k]}"></i>` : ''}${esc(S[id].nombre)}</button>`;
+  }).join('');
+  document.getElementById('per-idx').innerHTML = ['1A', '2A', 'Todo'].map(p => `<button data-pidx="${p}" class="${p === estIdx.per ? 'on' : ''}">${p}</button>`).join('');
+  const desde = Date.now() - PERIODOS[estIdx.per] * DIA;
+  const datos = await Promise.all(estIdx.sel.map(cargarSerie));
+  gIdx = crearGrafico(document.getElementById('g-idx'), estIdx.sel.map((id, k) => ({id, pts: datos[k].filter(p => p.x >= desde)})), {desde, previo: gIdx});
+  document.getElementById('f-idx').innerHTML = '<b>Fuente:</b> ' + esc(estIdx.sel.map(id => S[id].fuente).join(' · ')) +
+    '. La historia del índice se va completando día a día.';
+}
+dibujarIdx();
+
+// ---------- grupos de acciones y CEDEARs
+const estG = {};
+function colorVar(v) {
+  if (v == null) return ['#EEF1F5', '#4A5568'];
+  const a = Math.min(Math.abs(v) / 6, 1);
+  return v >= 0 ? [`rgba(10,58,130,${0.12 + a * 0.78})`, a > 0.45 ? '#fff' : '#0B1220']
+                : [`rgba(232,85,45,${0.12 + a * 0.78})`, a > 0.45 ? '#fff' : '#0B1220'];
+}
+function grupoHTML(g, num) {
+  estG[g.slug] = {h: 'dia', col: 'dia', asc: false};
+  return `<section class="tema" id="${g.slug}">
+    <div class="tema-cab"><span class="num">${num}</span><h2>${esc(g.nombre)}</h2><span class="intro">${esc(g.intro)}</span></div>
+    <div class="controles" style="margin-top:18px"><span class="rotulo" style="margin:0">VARIACIÓN</span>
+      <div class="seg" data-horiz="${g.slug}" style="margin-left:0">${Object.entries(HORIZ).map(([k, l]) => `<button data-h="${k}">${l}</button>`).join('')}</div></div>
+    <div class="mapa" id="mapa-${g.slug}"></div>
+    <div class="tabla-wrap"><table class="t orden"><thead><tr>
+      <th scope="col" data-col="nombre" style="width:32%">ESPECIE</th><th scope="col" class="r" data-col="precio" style="width:14%">PRECIO ($)</th>
+      ${Object.entries(HORIZ).map(([k, l]) => `<th scope="col" class="r ${k === 'semana' || k === 'ytd' ? 'oc' : ''}" data-col="${k}" style="width:10.8%">${l.toUpperCase()}</th>`).join('')}
+    </tr></thead><tbody id="filas-${g.slug}"></tbody></table></div>
+    <div class="fuente" style="margin-top:10px"><b>Fuente:</b> BYMA, precio de cierre o último operado (liquidación 24 hs, 20 minutos de demora).</div>
+  </section>`;
+}
+document.getElementById('grupos').innerHTML = grupoHTML(G.acciones, '02') + grupoHTML(G.cedears, '03');
+function pintar(slug) {
+  const e = estG[slug], ids = G[slug].series.filter(id => S[id].ultimo != null);
+  document.querySelectorAll(`[data-horiz="${slug}"] button`).forEach(b => b.classList.toggle('on', b.dataset.h === e.h));
+  document.getElementById('mapa-' + slug).innerHTML = ids.slice().sort((a, b) => (S[b].var[e.h] ?? -1e9) - (S[a].var[e.h] ?? -1e9)).map(id => {
+    const v = S[id].var[e.h], [bg, fg] = colorVar(v);
+    return `<a class="celda" href="${urlSerie(id)}" style="background:${bg};color:${fg}" title="${esc(S[id].nombre)}"><b>${ticker(id)}</b><span class="n">${pct(v)}</span></a>`;
+  }).join('');
+  const val = id => e.col === 'nombre' ? S[id].nombre : e.col === 'precio' ? S[id].ultimo : (S[id].var[e.col] ?? -1e9);
+  const filas = ids.slice().sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * (e.asc ? 1 : -1); });
+  document.getElementById('filas-' + slug).innerHTML = filas.map(id => {
+    const m = S[id];
+    return `<tr class="fila" data-id="${id}"><th scope="row" class="nom"><a href="${urlSerie(id)}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span></th>
+      <td class="r val n">${fmtN(m.ultimo, 2)}</td>${Object.keys(HORIZ).map(k => {
+        const v = m.var[k]; const c = v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+        return `<td class="r n ${c} ${k === 'semana' || k === 'ytd' ? 'oc' : ''}">${pct(v)}</td>`; }).join('')}</tr>`;
+  }).join('');
+  document.querySelectorAll(`#${slug} th[data-col]`).forEach(th => th.classList.toggle('ord', th.dataset.col === e.col));
+}
+pintar('acciones'); pintar('cedears');
+
+document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Precios de BYMA (API de datos abiertos, 20 minutos de demora) y MSCI Merval vía El Cronista.
+  Se actualiza cada hora durante la rueda. Esta página es de uso informativo y no constituye una recomendación de inversión.`;
+
+// ---------- interacción
+document.addEventListener('click', ev => {
+  const c = ev.target.closest('[data-cidx]');
+  if (c) { const id = c.dataset.cidx, k = estIdx.sel.indexOf(id);
+    if (k >= 0) { if (estIdx.sel.length > 1) estIdx.sel.splice(k, 1); } else estIdx.sel.push(id); return dibujarIdx(); }
+  const p = ev.target.closest('[data-pidx]');
+  if (p) { estIdx.per = p.dataset.pidx; return dibujarIdx(); }
+  const h = ev.target.closest('[data-h]');
+  if (h) { const slug = h.closest('section').id; estG[slug].h = h.dataset.h; return pintar(slug); }
+  const th = ev.target.closest('th[data-col]');
+  if (th) { const slug = th.closest('section').id, e = estG[slug];
+    e.asc = e.col === th.dataset.col ? !e.asc : th.dataset.col === 'nombre'; e.col = th.dataset.col; return pintar(slug); }
+  const fila = ev.target.closest('tr.fila');
+  if (fila && !ev.target.closest('a')) location.href = urlSerie(fila.dataset.id);
+});
+const obsI = new IntersectionObserver(ents => ents.forEach(en => {
+  if (en.isIntersecting) document.querySelectorAll('.indice a').forEach(a => {
+    a.classList.toggle('on', a.dataset.sec === en.target.id);
+    if (a.dataset.sec === en.target.id && window.innerWidth <= 960) { const c = document.getElementById('indice'); c.scrollTo({left: a.offsetLeft - c.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth'}); }
+  });
+}), {rootMargin: '-40% 0px -55% 0px'});
+['hoy', 'indices', 'acciones', 'cedears', 'proximamente'].forEach(id => obsI.observe(document.getElementById(id)));
+</script>
+</body>
+</html>

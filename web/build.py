@@ -119,6 +119,18 @@ def construir(db: Path, salida: Path) -> None:
                      "fuente": "Cálculo propio sobre BCRA y BYMA / El Cronista y Ámbito",
                      "seccion": "Tipo de cambio", "subtema": "brechas"}
 
+    # Merval en dólares (CCL)
+    if "idx_msci_merval" in datos and "dolar_ccl" in datos:
+        idx = datos["idx_msci_merval"]
+        ccl = datos["dolar_ccl"].reindex(idx.index, method="ffill", tolerance=pd.Timedelta(days=5))
+        datos["idx_merval_usd"] = (idx / ccl).dropna()
+        meta["idx_merval_usd"] = {"nombre": "MSCI Merval en dólares", "unidad": "Puntos en USD", "frecuencia": "D",
+                                  "fuente": "Cálculo propio: MSCI Merval (El Cronista) / dólar CCL (BYMA)",
+                                  "descripcion": "El MSCI Merval convertido a dólares al tipo de cambio contado con "
+                                                 "liquidación. Elimina el efecto de la devaluación y muestra cuánto "
+                                                 "valen las acciones argentinas medidas en moneda dura.",
+                                  "seccion": "Mercados", "subtema": "indices"}
+
     # Último dato y variaciones
     for sid, s in datos.items():
         m = meta[sid]
@@ -130,6 +142,25 @@ def construir(db: Path, salida: Path) -> None:
         m.update(ultimo=float(s.iloc[-1]), fecha=s.index[-1].strftime("%Y-%m-%d"),
                  var_ant=variacion(s.iloc[-1], s.iloc[-2], tasa) if len(s) > 1 else None,
                  var_ia=variacion(s.iloc[-1], hace_un_año(s, m["frecuencia"]), tasa), tasa=tasa)
+
+    # Variaciones por horizonte (sección Mercados)
+    def var_desde(s: pd.Series, dias: int | None = None, ytd: bool = False):
+        s = s.dropna()
+        if len(s) < 2:
+            return None
+        if ytd:
+            base = s[s.index < pd.Timestamp(s.index[-1].year, 1, 1)]
+        else:
+            base = s[s.index <= s.index[-1] - pd.Timedelta(days=dias)]
+        if base.empty:
+            return None
+        return float((s.iloc[-1] / base.iloc[-1] - 1) * 100)
+
+    for sid, m in meta.items():
+        if m["seccion"] == "Mercados" and sid in datos:
+            s_ = datos[sid]
+            m["var"] = {"dia": m.get("var_ant"), "semana": var_desde(s_, 7), "mes": var_desde(s_, 30),
+                        "ytd": var_desde(s_, ytd=True), "anio": var_desde(s_, 365)}
 
     # Archivos de datos por serie
     (salida / "data").mkdir(parents=True, exist_ok=True)
@@ -185,6 +216,14 @@ def construir(db: Path, salida: Path) -> None:
         secciones.append({"slug": slug, "num": f"{i:02d}", "nombre": s["nombre"], "intro": " ".join(s["intro"].split()),
                           "frase": frases[slug], "series": ids, "grafico": graf, "tipo": tipo})
 
+    grupos_merc = []
+    for slug, nombre, intro in (
+            ("indices", "Índice", "La evolución de la bolsa argentina, en pesos y en dólares."),
+            ("acciones", "Acciones del panel líder", "Las acciones argentinas más negociadas en BYMA."),
+            ("cedears", "CEDEARs", "Certificados en pesos de acciones y fondos del exterior.")):
+        ids = [sid for sid, m in meta.items() if m["seccion"] == "Mercados" and m["subtema"] == slug]
+        grupos_merc.append({"slug": slug, "nombre": nombre, "intro": intro, "series": ids})
+
     estado = con.execute("SELECT estado, count(*) FROM estado GROUP BY 1").fetchall()
     al_dia = sum(n for e, n in estado if e == "ok")
     total = sum(n for _, n in estado)
@@ -198,10 +237,11 @@ def construir(db: Path, salida: Path) -> None:
         "heroes": ["tc_mayorista", "inflacion_mensual", "riesgo_pais", "reservas"],
         "ticker": ["tc_mayorista", "dolar_mep", "dolar_ccl", "dolar_blue", "riesgo_pais", "tamar"],
         "secciones": secciones,
+        "mercados": grupos_merc,
         "series": meta,
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
-    for origen, destino in (("plantilla.html", "index.html"), ("serie.html", "serie.html")):
+    for origen, destino in (("plantilla.html", "index.html"), ("serie.html", "serie.html"), ("mercados.html", "mercados.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
         (salida / destino).write_text(html, encoding="utf-8")
     for estatico in ("estilos.css", "comun.js"):

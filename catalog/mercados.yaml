@@ -1,0 +1,65 @@
+# Catálogo de la sección Mercados (Argentina).
+# Mismo formato que series.yaml. `subtema` agrupa las especies en la página de Mercados.
+#   fuente byma_especie: precio de cierre diario (liquidación 24 hs) de la API abierta de BYMA,
+#                        más el último precio del día durante la rueda (20 minutos de demora)
+#   fuente cronista_indice: índice publicado por El Cronista (MercadosOnline)
+
+series:
+
+  # ================= ÍNDICES =================
+  - id: idx_msci_merval
+    nombre: MSCI Merval
+    categoria: Mercados
+    subtema: indices
+    fuente: cronista_indice
+    fuente_id: MMSCI
+    fuente_nombre: MSCI y BYMA, vía El Cronista
+    frecuencia: D
+    unidad: Puntos
+    descripcion: >
+      Índice de las acciones argentinas de mayor capitalización y liquidez que cotizan en BYMA,
+      calculado por MSCI. Es la referencia gratuita de la evolución de la bolsa local. Está
+      expresado en pesos, por lo que buena parte de su suba refleja la inflación y el tipo de cambio.
+
+  # ================= PANEL LÍDER =================
+  - {id: acc_ALUA, nombre: Aluar (ALUA), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: ALUA, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Única productora de aluminio primario de la Argentina, con planta en Puerto Madryn. Exportadora."}
+  - {id: acc_BBAR, nombre: BBVA Argentina (BBAR), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: BBAR, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Banco privado de capital español, uno de los mayores del sistema financiero argentino."}
+  - {id: acc_BMA, nombre: Banco Macro (BMA), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: BMA, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Banco privado de capital nacional con fuerte presencia en las provincias del interior."}
+  - {id: acc_BYMA, nombre: BYMA (BYMA), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: BYMA, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Bolsas y Mercados Argentinos, la principal bolsa del país; también presta servicios de custodia y liquidación."}
+  - {id: acc_CEPU, nombre: Central Puerto (CEPU), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: CEPU, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Una de las mayores generadoras privadas de energía eléctrica del país, térmica y renovable."}
+  - {id: acc_CRES, nombre: Cresud (CRES), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: CRES, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Empresa agropecuaria con producción de granos y ganadería; controla al grupo inmobiliario IRSA."}
+  - {id: acc_ECOG, nombre: Ecogas (ECOG), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: ECOG, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Grupo de distribución de gas natural por redes en el centro y la región cuyana del país."}
+  - {id: acc_EDN, nombre: Edenor (EDN), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: EDN, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Mayor distribuidora de electricidad del país, en el norte del AMBA."}
+  - {id: acc_GGAL, nombre: Grupo Galicia (GGAL), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: GGAL, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Holding financiero dueño del Banco Galicia, el mayor banco privado de capital nacional."}
+  - {id: acc_LOMA, nombre: Loma Negra (LOMA), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: LOMA, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Principal productora de cemento de la Argentina; su actividad sigue de cerca a la construcción."}
+  - {id: acc_METR, nombre: Metrogas (METR), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: METR, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Distribuidora de gas natural en la Ciudad de Buenos Aires y el sur del conurbano."}
+  - {id: acc_PAMP, nombre: Pampa Energía (PAMP), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: PAMP, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Empresa integrada de energía: generación eléctrica, producción de gas y petroquímica."}
+  - {id: acc_SUPV, nombre: Supervielle (SUPV), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: SUPV, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Grupo financiero con banca minorista y corporativa, seguros y gestión de inversiones."}
+  - {id: acc_TGNO4, nombre: TGN (TGNO4), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: TGNO4, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Transportadora de Gas del Norte: opera gasoductos troncales en el norte y centro del país."}
+  - {id: acc_TGSU2, nombre: TGS (TGSU2), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: TGSU2, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Transportadora de Gas del Sur: gasoductos troncales y procesamiento de gas, ligada a Vaca Muerta."}
+  - {id: acc_TRAN, nombre: Transener (TRAN), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: TRAN, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Operadora de la red de transmisión eléctrica en alta tensión del país."}
+  - {id: acc_TXAR, nombre: Ternium Argentina (TXAR), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: TXAR, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Principal productora de acero plano de la Argentina, del grupo Techint."}
+  - {id: acc_VALO, nombre: Grupo Valores (VALO), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: VALO, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Grupo dedicado a servicios del mercado de capitales, controlante del Banco de Valores."}
+  - {id: acc_YPFD, nombre: YPF (YPFD), categoria: Mercados, subtema: acciones, fuente: byma_especie, fuente_id: YPFD, fuente_nombre: "BYMA (cierre, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "Petrolera de mayoría estatal, la mayor empresa del país y principal operadora de Vaca Muerta."}
+
+  # ================= CEDEARs =================
+  - {id: ced_AAPL, nombre: Apple (AAPL), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: AAPL, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Apple. Un CEDEAR es un certificado que representa acciones del exterior y cotiza en pesos en BYMA, por lo que su precio refleja la acción y el dólar CCL."}
+  - {id: ced_MSFT, nombre: Microsoft (MSFT), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: MSFT, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Microsoft, empresa de software y servicios en la nube."}
+  - {id: ced_GOOGL, nombre: Alphabet (GOOGL), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: GOOGL, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Alphabet, controlante de Google."}
+  - {id: ced_AMZN, nombre: Amazon (AMZN), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: AMZN, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Amazon, comercio electrónico y servicios en la nube."}
+  - {id: ced_NVDA, nombre: Nvidia (NVDA), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: NVDA, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Nvidia, fabricante de procesadores gráficos y chips para inteligencia artificial."}
+  - {id: ced_META, nombre: Meta (META), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: META, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Meta Platforms, dueña de Facebook, Instagram y WhatsApp."}
+  - {id: ced_TSLA, nombre: Tesla (TSLA), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: TSLA, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Tesla, fabricante de autos eléctricos y sistemas de energía."}
+  - {id: ced_MELI, nombre: MercadoLibre (MELI), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: MELI, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de MercadoLibre, empresa de comercio electrónico y pagos de origen argentino que cotiza en el Nasdaq."}
+  - {id: ced_KO, nombre: Coca-Cola (KO), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: KO, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Coca-Cola, empresa de bebidas."}
+  - {id: ced_SPY, nombre: S&P 500 (SPY), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: SPY, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR del fondo SPY, que replica el índice S&P 500 de las 500 mayores empresas de EE.UU."}
+  - {id: ced_QQQ, nombre: Nasdaq 100 (QQQ), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: QQQ, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR del fondo QQQ, que replica el índice Nasdaq 100 de empresas tecnológicas."}
+  - {id: ced_DIA, nombre: Dow Jones (DIA), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: DIA, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR del fondo DIA, que replica el índice Dow Jones Industrial."}
+  - {id: ced_EEM, nombre: Mercados emergentes (EEM), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: EEM, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR del fondo EEM, que replica acciones de mercados emergentes."}
+  - {id: ced_GLD, nombre: Oro (GLD), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: GLD, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR del fondo GLD, que sigue el precio internacional del oro."}
+  - {id: ced_IBIT, nombre: Bitcoin (IBIT), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: IBIT, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR del fondo IBIT de BlackRock, que sigue el precio del bitcoin."}
+  - {id: ced_BRKB, nombre: Berkshire Hathaway (BRKB), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: BRKB, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Berkshire Hathaway, el conglomerado inversor de Warren Buffett."}
+  - {id: ced_JPM, nombre: JPMorgan (JPM), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: JPM, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de JPMorgan Chase, el mayor banco de EE.UU."}
+  - {id: ced_VIST, nombre: Vista Energy (VIST), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: VIST, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Vista Energy, petrolera con foco en Vaca Muerta que cotiza en Nueva York y México."}
+  - {id: ced_PBR, nombre: Petrobras (PBR), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: PBR, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Petrobras, la petrolera estatal de Brasil."}
+  - {id: ced_VALE, nombre: Vale (VALE), categoria: Mercados, subtema: cedears, fuente: byma_especie, fuente_id: VALE, fuente_nombre: "BYMA (cierre en pesos, 24 hs)", frecuencia: D, unidad: ARS, descripcion: "CEDEAR de Vale, minera brasileña, gran productora de hierro y níquel."}

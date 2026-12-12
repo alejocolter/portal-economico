@@ -17,6 +17,7 @@
     <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
     <nav class="region" aria-label="Región">
       <a href="index.html" class="on">Argentina</a>
+      <a href="mercados.html">Mercados</a>
       <span title="En preparación">Internacional<small>pronto</small></span>
     </nav>
     <label class="buscar">
@@ -91,14 +92,18 @@ if (!M) {
   document.querySelector('.pag-serie').innerHTML = '<h1>Serie no encontrada</h1><p><a href="index.html">Volver al inicio</a></p>';
   throw new Error('serie inexistente');
 }
-const SEC = P.secciones.find(s => s.series.includes(ID));
+const GM = P.mercados.find(g => g.series.includes(ID));
+const SEC = P.secciones.find(s => s.series.includes(ID)) || (GM && {slug: GM.slug, nombre: GM.nombre, series: GM.series, mercados: true});
+if (SEC && SEC.mercados) document.querySelectorAll('.region a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === 'mercados.html'));
 document.title = `${M.nombre} · Colter Económico`;
 const tasa = esTasa(M);
 const est = {vista: location.hash === '#tabla' ? 'tabla' : 'grafico', per: M.frecuencia === 'D' ? '1A' : '5A', tr: 'Nivel',
              comp: [], frec: 'orig', limite: 60};
 
 // ---------- cabecera de la serie
-document.getElementById('miga').innerHTML = `<a href="index.html">Argentina</a> › <a href="index.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`;
+document.getElementById('miga').innerHTML = SEC.mercados
+  ? `<a href="mercados.html">Mercados</a> › <a href="mercados.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`
+  : `<a href="index.html">Argentina</a> › <a href="index.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`;
 document.getElementById('titulo').textContent = M.nombre;
 const [vu, uu] = formatear(M.ultimo, M);
 document.getElementById('valor').textContent = vu;
