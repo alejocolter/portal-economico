@@ -67,7 +67,7 @@ def cargar_catalogo(path: Path = CATALOG_PATH) -> list[Serie]:
 class Http:
     """Sesión HTTP con reintentos exponenciales y pausa entre pedidos."""
 
-    def __init__(self, reintentos: int = 4, pausa: float = 0.3, timeout: int = 60):
+    def __init__(self, reintentos: int = 3, pausa: float = 0.3, timeout: int = 25):
         self.s = requests.Session()
         self.s.headers.update({
             "User-Agent": "portal-economico/1.0 (uso personal)",

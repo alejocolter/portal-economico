@@ -320,6 +320,7 @@ series:
     control: base monetaria
     frecuencia: D
     unidad: Millones de ARS
+    max_dias: 12
     descripcion: >
       Dinero emitido por el BCRA: circulación monetaria (billetes y monedas) más los
       depósitos de los bancos en sus cuentas corrientes en el BCRA. Es el dinero de alta
@@ -335,6 +336,7 @@ series:
     control: circulación
     frecuencia: D
     unidad: Millones de ARS
+    max_dias: 12
     descripcion: >
       Total de billetes y monedas emitidos fuera del BCRA, ya sea en poder del público o
       en las cajas de los bancos.
@@ -349,6 +351,7 @@ series:
     control: m2 privado
     frecuencia: D
     unidad: "% interanual"
+    max_dias: 12
     descripcion: >
       Variación interanual del promedio móvil de 30 días del M2 privado: efectivo en poder
       del público más depósitos a la vista (cuentas corrientes y cajas de ahorro) del sector
@@ -364,6 +367,7 @@ series:
     control: depósitos en efectivo
     frecuencia: D
     unidad: Millones de ARS
+    max_dias: 12
     descripcion: >
       Stock total de depósitos en el sistema financiero (cuentas corrientes, cajas de ahorro,
       plazos fijos y otros), expresado en millones de pesos.
@@ -378,6 +382,7 @@ series:
     control: plazo
     frecuencia: D
     unidad: Millones de ARS
+    max_dias: 12
     descripcion: >
       Stock de depósitos a plazo fijo en el sistema financiero. Su evolución muestra la
       disposición de los ahorristas a mantener pesos a cambio de una tasa de interés.
@@ -392,6 +397,7 @@ series:
     control: préstamos
     frecuencia: D
     unidad: Millones de ARS
+    max_dias: 12
     descripcion: >
       Stock de préstamos otorgados por los bancos a familias y empresas (personales,
       tarjetas, hipotecarios, prendarios, documentos, adelantos). Mide la profundidad del

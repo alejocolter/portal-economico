@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 
 from . import db
@@ -61,6 +62,7 @@ def main(argv=None) -> int:
     errores = 0
 
     for s in series_run:
+        t0 = time.monotonic()
         try:
             fuente = conectores[s.fuente]
             problema = fuente.verificar(s)
@@ -77,7 +79,9 @@ def main(argv=None) -> int:
             nuevas = db.upsert(con, s.id, df[["fecha", "valor"]].dropna())
             ultima = db.ultima_fecha(con, s.id)
             aviso = df.attrs.get("advertencia", "")
-            db.registrar(con, run_ts, s.id, "parcial" if aviso else "ok", len(df), nuevas, ultima, aviso)
+            demora = time.monotonic() - t0
+            nota = (aviso + " " if aviso else "") + (f"(tardó {demora:.0f} s)" if demora > 20 else "")
+            db.registrar(con, run_ts, s.id, "parcial" if aviso else "ok", len(df), nuevas, ultima, nota.strip())
             log.info("%-24s %s recibidas=%5d nuevas=%5d última=%s %s", s.id, "PARCIAL" if aviso else "ok  ",
                      len(df), nuevas, ultima, aviso)
         except Exception as e:  # noqa: BLE001 - queremos seguir con las demás
