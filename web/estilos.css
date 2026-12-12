@@ -13,8 +13,8 @@ button{font:inherit;cursor:pointer}
 /* Encabezado */
 header.top{background:var(--tinta);color:#fff;position:sticky;top:0;z-index:50}
 .barra{max-width:1320px;margin:0 auto;padding:0 32px;height:60px;display:flex;align-items:center;gap:28px}
-.logo{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:21px;letter-spacing:-.3px;color:#fff;white-space:nowrap}
-.logo span{color:var(--celeste)}
+.logo{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:22px;letter-spacing:-.8px;color:#fff;white-space:nowrap;text-decoration:none !important;display:flex;align-items:baseline}
+.logo span{display:inline-block;width:7px;height:7px;background:#E8552D;margin-left:3px}
 .region{display:flex;gap:22px;align-self:stretch;font-size:14px;font-weight:600}
 .region a,.region span{display:flex;align-items:center;border-bottom:3px solid transparent;color:#8C97AB}
 .region a.on{color:#fff;border-bottom-color:var(--celeste);text-decoration:none}
@@ -166,3 +166,5 @@ footer{border-top:1px solid var(--linea);margin-top:64px;padding:28px 0 40px;fon
   .grafico.grande{height:280px}
 }
 @media (max-width: 960px){.t.hist{font-size:13px}.t.hist td,.t.hist th{padding:8px 5px}.t.hist thead th{letter-spacing:.3px;font-size:10px}}
+@media (max-width: 960px){.logo{font-size:19px}}
+@media (max-width: 480px){.region span{display:none}}

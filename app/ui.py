@@ -15,7 +15,7 @@ PALETA = ["#1F4E8C", "#D07A2B", "#2E8B83", "#7A3B2E", "#6B7A99", "#B0457A"]
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap');
 .stApp{background:#F5F6F8}
 .stApp, .stApp p, .stApp li, .stApp label, .stApp td, .stApp th, .stApp input,
 .stApp h1, .stApp h2, .stApp h3{font-family:'IBM Plex Sans',system-ui,sans-serif;color:#14213D}
@@ -24,7 +24,8 @@ CSS = """
 /* Encabezado fijo */
 #pe-header{position:fixed;top:0;left:0;right:0;height:64px;background:#14213D;z-index:999990;
   display:flex;align-items:center;gap:24px;padding:0 28px;box-sizing:border-box}
-#pe-header .logo{font-family:'Source Serif 4',Georgia,serif;font-size:22px;font-weight:600;color:#fff;text-decoration:none}
+#pe-header .logo{font-family:'Inter Tight',sans-serif;font-size:21px;font-weight:800;letter-spacing:-.8px;color:#fff;text-decoration:none;display:flex;align-items:baseline}
+#pe-header .logo .pto{display:inline-block;width:7px;height:7px;background:#E8552D;margin-left:3px}
 #pe-header nav{display:flex;align-self:stretch}
 #pe-header nav a{display:flex;align-items:center;gap:8px;padding:0 16px;color:#B9C3D4;font-size:15px;
   text-decoration:none;border-bottom:3px solid transparent}
@@ -137,7 +138,7 @@ def encabezado(region: str, estado_txt: str):
     intl = "on" if region == "intl" else ""
     st.html(f"""
 <div id="pe-header">
-  <a class="logo" href="/" target="_self">Portal Económico</a>
+  <a class="logo" href="/" target="_self">colter económico<span class="pto"></span></a>
   <nav aria-label="Región">
     <a class="{ar}" href="/" target="_self">Argentina</a>
     <a class="{intl}" href="/internacional" target="_self">Internacional <span class="badge">Próximamente</span></a>

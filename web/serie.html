@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B1220">
-<title>Serie · Portal Económico</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<title>Serie · Colter Económico</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -13,7 +14,7 @@
 <body>
 <header class="top">
   <div class="barra">
-    <a class="logo" href="index.html">Portal<span>.</span>Económico</a>
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
     <nav class="region" aria-label="Región">
       <a href="index.html" class="on">Argentina</a>
       <span title="En preparación">Internacional<small>pronto</small></span>
@@ -91,7 +92,7 @@ if (!M) {
   throw new Error('serie inexistente');
 }
 const SEC = P.secciones.find(s => s.series.includes(ID));
-document.title = `${M.nombre} · Portal Económico`;
+document.title = `${M.nombre} · Colter Económico`;
 const tasa = esTasa(M);
 const est = {vista: location.hash === '#tabla' ? 'tabla' : 'grafico', per: M.frecuencia === 'D' ? '1A' : '5A', tr: 'Nivel',
              comp: [], frec: 'orig', limite: 60};

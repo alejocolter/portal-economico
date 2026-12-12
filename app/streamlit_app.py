@@ -18,7 +18,7 @@ from app import data as D  # noqa: E402
 from app import paginas as P  # noqa: E402
 from app import ui  # noqa: E402
 
-st.set_page_config(page_title="Portal Económico", page_icon="📈", layout="wide",
+st.set_page_config(page_title="Colter Económico", page_icon="📈", layout="wide",
                    initial_sidebar_state="auto")
 ui.estilos()
 

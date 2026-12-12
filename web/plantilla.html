@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B1220">
-<title>Portal Económico · Argentina</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<title>Colter Económico · La economía argentina hoy</title>
 <meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +15,7 @@
 <body>
 <header class="top">
   <div class="barra">
-    <a class="logo" href="index.html">Portal<span>.</span>Económico</a>
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
     <nav class="region" aria-label="Región">
       <a href="index.html" class="on">Argentina</a>
       <span title="En preparación">Internacional<small>pronto</small></span>
@@ -99,7 +100,7 @@ document.getElementById('temas').innerHTML = P.secciones.map(s => {
       <tbody>${s.series.map(filaHTML).join('')}</tbody></table></div>
   </section>`;
 }).join('');
-document.getElementById('pie').innerHTML = `<b>Portal Económico</b> · Datos al ${P.actualizado}. ${P.estado.al_dia} de ${P.estado.total} series al día.
+document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Datos al ${P.actualizado}. ${P.estado.al_dia} de ${P.estado.total} series al día.
   Se actualiza automáticamente desde BCRA, INDEC y Ministerio de Economía (vía datos.gob.ar), BYMA, ARCA, El Cronista, Ámbito Financiero y argentinadatos.com.
   Cada serie indica su fuente. Esta página es de uso informativo.
   <br><a href="https://colterconomico.streamlit.app" target="_blank" rel="noopener">Explorador avanzado de series →</a>`;
