@@ -79,6 +79,8 @@ def variacion(a: float, b: float, tasa: bool) -> float | None:
 
 
 def num(v: float, dec: int = 1) -> str:
+    if v is None or pd.isna(v):
+        return "–"
     s = f"{v:,.{dec}f}"
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
 
