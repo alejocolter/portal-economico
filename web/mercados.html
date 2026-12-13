@@ -38,6 +38,7 @@
       <div class="rotulo">EN ESTA PÁGINA</div>
       <div id="indice"></div>
       <div class="pie" id="pie-indice"></div>
+      <div class="pie desc-todo" id="desc-todo"></div>
     </nav>
   </aside>
   <main>
@@ -53,26 +54,35 @@
       <div class="heroes" id="heroes"></div>
     </section>
 
-    <section class="tema" id="dolar">
-      <div class="tema-cab"><span class="num">01</span><h2>Dólar</h2><span class="intro">El oficial y los paralelos. Son las mismas series de Economía › Tipo de cambio.</span></div>
-      <div class="cotiz" id="cotiz"></div>
-      <div class="controles"><div class="chips" id="chips-usd"></div><div class="seg" id="per-usd"></div></div>
-      <div class="grafico"><canvas id="g-usd" role="img" aria-label="Gráfico de las cotizaciones del dólar"></canvas></div>
-      <div class="fuente" id="f-usd"></div>
-    </section>
-
     <section class="tema" id="indices">
-      <div class="tema-cab"><span class="num">02</span><h2>Índice</h2><span class="intro">La evolución de la bolsa argentina, en pesos y en dólares.</span></div>
+      <div class="tema-cab"><span class="num"></span><h2>Índice</h2><span class="intro">La evolución de la bolsa argentina, en pesos y en dólares.</span></div>
       <p class="frase" id="frase-indice"></p>
       <div class="controles"><div class="chips" id="chips-idx"></div><div class="seg" id="per-idx"></div></div>
       <div class="grafico"><canvas id="g-idx" role="img" aria-label="Gráfico del MSCI Merval"></canvas></div>
       <div class="fuente" id="f-idx"></div>
     </section>
 
+    <section class="tema" id="dolar">
+      <div class="tema-cab"><span class="num"></span><h2>Dólar</h2><span class="intro">El oficial y los paralelos. Son las mismas series de Economía › Tipo de cambio.</span></div>
+      <div class="cotiz" id="cotiz"></div>
+      <div class="controles"><div class="chips" id="chips-usd"></div><div class="seg" id="per-usd"></div></div>
+      <div class="grafico"><canvas id="g-usd" role="img" aria-label="Gráfico de las cotizaciones del dólar"></canvas></div>
+      <div class="fuente" id="f-usd"></div>
+      <div class="desc" data-desc="dolar"></div>
+
+      <h3 class="sub-h" id="futuros">Futuros de dólar</h3>
+      <p class="frase" id="frase-fut"></p>
+      <div class="rotulo" style="margin-top:14px">CURVA DE FUTUROS · PRECIO DE AJUSTE POR VENCIMIENTO</div>
+      <div class="grafico curva"><canvas id="g-fut" role="img" aria-label="Curva de futuros de dólar"></canvas></div>
+      <div class="tabla-wrap"><table class="t orden" data-tabla="futuros"></table></div>
+      <div class="fuente" style="margin-top:10px" id="f-fut"></div>
+      <div class="desc" data-desc="futuros"></div>
+    </section>
+
     <div id="grupos"></div>
 
     <section class="tema" id="soberanos">
-      <div class="tema-cab"><span class="num">05</span><h2>Bonos soberanos en dólares</h2><span class="intro" id="intro-soberanos"></span></div>
+      <div class="tema-cab"><span class="num"></span><h2>Bonos soberanos en dólares</h2><span class="intro" id="intro-soberanos"></span></div>
       <p class="frase" id="frase-sob"></p>
       <div class="rotulo" style="margin-top:18px">CURVA DE RENDIMIENTOS · TIR SEGÚN DURATION</div>
       <div class="grafico curva"><canvas id="g-sob" role="img" aria-label="Curva de rendimientos de los bonos soberanos en dólares"></canvas></div>
@@ -81,13 +91,13 @@
     </section>
 
     <section class="tema" id="cer">
-      <div class="tema-cab"><span class="num">06</span><h2>Bonos en pesos ajustados por CER</h2><span class="intro">Bonos del Tesoro que ajustan su capital por inflación.</span></div>
+      <div class="tema-cab"><span class="num"></span><h2>Bonos en pesos ajustados por CER</h2><span class="intro">Bonos del Tesoro que ajustan su capital por inflación.</span></div>
       <div class="tabla-wrap" style="margin-top:18px"><table class="t orden" data-tabla="cer"></table></div>
       <div class="fuente" style="margin-top:10px"><b>Fuente:</b> BYMA, precio por 100 de valor nominal, liquidación 24 hs. Vencimientos según la ficha técnica de BYMA.</div>
     </section>
 
     <section class="tema" id="letras">
-      <div class="tema-cab"><span class="num">07</span><h2>Letras y bonos a tasa fija en pesos</h2><span class="intro">LECAP, BONCAP y BONTE: cuánto rinde prestarle pesos al Tesoro según el plazo.</span></div>
+      <div class="tema-cab"><span class="num"></span><h2>Letras y bonos a tasa fija en pesos</h2><span class="intro">LECAP, BONCAP y BONTE: cuánto rinde prestarle pesos al Tesoro según el plazo.</span></div>
       <p class="frase" id="frase-letras"></p>
       <div class="rotulo" style="margin-top:18px">CURVA DE TASAS · TASA EFECTIVA MENSUAL SEGÚN DÍAS AL VENCIMIENTO</div>
       <div class="grafico curva"><canvas id="g-let" role="img" aria-label="Curva de tasas de las letras del Tesoro"></canvas></div>
@@ -96,17 +106,32 @@
     </section>
 
     <section class="tema" id="ons">
-      <div class="tema-cab"><span class="num">08</span><h2>Obligaciones negociables</h2><span class="intro">Deuda en dólares de empresas argentinas, las más negociadas en BYMA.</span></div>
+      <div class="tema-cab"><span class="num"></span><h2>Obligaciones negociables</h2><span class="intro">Deuda en dólares de empresas argentinas, las más negociadas en BYMA.</span></div>
       <div class="tabla-wrap" style="margin-top:18px"><table class="t orden" data-tabla="ons"></table></div>
       <div class="fuente" style="margin-top:10px"><b>Fuente:</b> BYMA (especies en dólar MEP, liquidación 24 hs) y fichas técnicas de BYMA para cupón, amortización y vencimiento. La TIR es una estimación propia para las que amortizan todo al vencimiento: supone cupones de igual frecuencia contados desde el vencimiento.</div>
     </section>
 
+    <section class="tema" id="commodities">
+      <div class="tema-cab"><span class="num"></span><h2>Granos y commodities</h2><span class="intro">Soja, maíz y trigo en Rosario y en Chicago; petróleo WTI y Brent.</span></div>
+      <p class="frase" id="frase-com"></p>
+      <div class="cotiz com" id="cotiz-com"></div>
+      <div class="controles"><div class="chips" id="chips-com"></div><div class="seg" id="per-com"></div></div>
+      <div class="grafico"><canvas id="g-com" role="img" aria-label="Gráfico de commodities"></canvas></div>
+      <div class="fuente" id="f-com"></div>
+      <div class="desc" data-desc="commodities"></div>
+    </section>
+
+    <section class="tema" id="calculadora">
+      <div class="tema-cab"><span class="num"></span><h2>Calculadora</h2><span class="intro">TIR, precio y flujos de bonos en dólares; rendimiento de letras; conversión de tasas.</span></div>
+      <div class="seg calc-tabs" style="margin:18px 0 6px"><button data-calc="bono" class="on">Bonos y ONs en dólares</button><button data-calc="letra">Letras en pesos</button><button data-calc="tasas">Conversor de tasas</button></div>
+      <div class="calc" id="calc-bono"></div>
+      <div class="calc" id="calc-letra" hidden></div>
+      <div class="calc" id="calc-tasas" hidden></div>
+    </section>
+
     <section class="tema" id="proximamente">
-      <div class="tema-cab"><span class="num">09</span><h2>Próximamente</h2></div>
-      <div class="proximos">
-        <div><b>Futuros de dólar</b><span>La devaluación que espera el mercado, contrato por contrato.</span></div>
-        <div><b>Granos y commodities</b><span>Soja, maíz y trigo en Rosario y referencias internacionales.</span></div>
-      </div>
+      <div class="tema-cab"><span class="num"></span><h2>Próximamente</h2><span class="intro">Espacio reservado para las próximas secciones de Mercados.</span></div>
+      <p class="vacio">Por ahora no hay secciones en preparación.</p>
     </section>
     <footer id="pie"></footer>
   </main>
@@ -150,9 +175,9 @@ function heroes() {
 const subenHoy = accU.filter(id => S[enMoneda(id)].var.dia > 0).length;
 document.getElementById('frase-indice').innerHTML = `El MSCI Merval cerró en <b>${fmtN(S.idx_msci_merval.ultimo, 0)} puntos</b> (${pct(S.idx_msci_merval.var.dia)} en el día).
   Medido en dólares CCL vale <b>${fmtN(S.idx_merval_usd.ultimo, 1)}</b>, ${pct(S.idx_merval_usd.var.mes)} en el último mes.`;
-const SECS = [['hoy', 'Hoy'], ['dolar', '01 · Dólar'], ['indices', '02 · Índice'], ['acciones', '03 · Acciones'], ['cedears', '04 · CEDEARs'],
-  ['soberanos', '05 · Soberanos'], ['cer', '06 · Bonos CER'], ['letras', '07 · Letras'], ['ons', '08 · ONs'], ['proximamente', '09 · Próximamente']];
-document.getElementById('indice').innerHTML = SECS.map(([id, l], i) => `<a href="#${id}" data-sec="${id}" class="${i ? '' : 'on'}">${l}</a>`).join('');
+const CORTOS = {indices: 'Índice', dolar: 'Dólar y futuros', acciones: 'Acciones', cedears: 'CEDEARs', soberanos: 'Soberanos', cer: 'Bonos CER',
+  letras: 'Letras', ons: 'ONs', commodities: 'Granos y commodities', calculadora: 'Calculadora', proximamente: 'Próximamente'};
+const SECS = [['hoy', 'Hoy']];
 document.getElementById('pie-indice').innerHTML = `Precios al ${P.actualizado}<br>BYMA, con 20 minutos de demora`;
 
 // ---------- dólar
@@ -221,10 +246,10 @@ function colorVar(v) {
   const a = Math.min(Math.abs(v) / 6, 1);
   return v >= 0 ? [`rgba(10,58,130,${0.12 + a * 0.78})`, a > 0.45 ? '#fff' : '#0B1220'] : [`rgba(232,85,45,${0.12 + a * 0.78})`, a > 0.45 ? '#fff' : '#0B1220'];
 }
-function grupoHTML(g, num) {
+function grupoHTML(g) {
   estG[g.slug] = {h: 'dia'};
   return `<section class="tema" id="${g.slug}">
-    <div class="tema-cab"><span class="num">${num}</span><h2>${esc(g.nombre)}</h2><span class="intro">${esc(g.intro)}</span></div>
+    <div class="tema-cab"><span class="num"></span><h2>${esc(g.nombre)}</h2><span class="intro">${esc(g.intro)}</span></div>
     <div class="controles" style="margin-top:18px"><span class="rotulo" style="margin:0">VARIACIÓN</span>
       <div class="seg" data-horiz="${g.slug}" style="margin-left:0">${Object.entries(HORIZ).map(([k, l]) => `<button data-h="${k}">${l}</button>`).join('')}</div>
       <div class="moneda chica" role="group" aria-label="Moneda"><button data-mon="USD">US$</button><button data-mon="ARS">$</button></div></div>
@@ -233,7 +258,25 @@ function grupoHTML(g, num) {
     <div class="fuente" style="margin-top:10px" id="f-${g.slug}"></div>
   </section>`;
 }
-document.getElementById('grupos').innerHTML = grupoHTML(G.acciones, '03') + grupoHTML(G.cedears, '04');
+document.getElementById('grupos').innerHTML = grupoHTML(G.acciones) + grupoHTML(G.cedears);
+// Numeración automática de las secciones (el orden lo da el HTML) e índice lateral
+document.querySelectorAll('main section.tema').forEach((sec, i) => {
+  const n = String(i + 1).padStart(2, '0');
+  sec.querySelector('.num').textContent = n;
+  SECS.push([sec.id, `${n} · ${CORTOS[sec.id] || sec.querySelector('h2').textContent}`]);
+});
+document.getElementById('indice').innerHTML = SECS.map(([id, l], i) => `<a href="#${id}" data-sec="${id}" class="${i ? '' : 'on'}">${l}</a>`).join('');
+// Enlaces de descarga en cada sección con datos
+const DESC = P.descargas.mercados;
+const enlaces = (base, txt) => `<span>⇩ ${txt}</span><a href="descargas/${base}.xlsx" download>Excel</a><a href="descargas/${base}.csv" download>CSV</a>`;
+document.querySelectorAll('main section.tema').forEach(sec => {
+  if (DESC[sec.id] && !sec.querySelector('[data-desc]')) sec.insertAdjacentHTML('beforeend', '<div class="desc" data-desc="' + sec.id + '"></div>');
+});
+document.querySelectorAll('[data-desc]').forEach(d => {
+  const k = d.dataset.desc;
+  if (DESC[k]) d.innerHTML = enlaces(DESC[k], k === 'futuros' ? 'Descargar futuros (curva e historia)' : 'Descargar las series de esta sección');
+});
+document.getElementById('desc-todo').innerHTML = `<a href="descargas/mercados-completa.xlsx" download>⇩ Descargar todo Mercados (Excel)</a>`;
 for (const slug of ['acciones', 'cedears']) {
   tabla(slug, [
     {k: 'nombre', l: 'ESPECIE', w: '32%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span>`},
@@ -283,7 +326,7 @@ const rotulos = {id: 'rotulos', afterDatasetsDraw(ch) {
   ch.data.datasets.forEach((ds, i) => { if (!ch.isDatasetVisible(i)) return;
     ch.getDatasetMeta(i).data.forEach((pt, j) => ctx.fillText(ds.data[j].t, pt.x + 6, pt.y - 6)); });
   ctx.restore(); }};
-function curva(canvas, series, ejeX, ejeY) {
+function curva(canvas, series, ejeX, ejeY, ticksY) {
   Chart.defaults.font.family = 'Inter, sans-serif';
   return new Chart(canvas, {type: 'scatter', plugins: [rotulos],
     data: {datasets: series.map((s, k) => ({label: s.l, data: s.pts, showLine: true, borderColor: COLORES[k], backgroundColor: COLORES[k],
@@ -292,7 +335,7 @@ function curva(canvas, series, ejeX, ejeY) {
       plugins: {legend: {display: series.length > 1, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Inter', size: 12}}},
         tooltip: {callbacks: {label: c => `${c.raw.t}: ${ejeY.f(c.raw.y)} · ${ejeX.f(c.raw.x)}`}}},
       scales: {x: {title: {display: true, text: ejeX.t, font: {size: 11}}, grid: {color: '#EEF1F5'}, ticks: {font: {size: 11}}},
-               y: {title: {display: true, text: ejeY.t, font: {size: 11}}, grid: {color: '#EEF1F5'}, ticks: {font: {size: 11}, callback: v => fmtN(v, 1) + '%'}}}}});
+               y: {title: {display: true, text: ejeY.t, font: {size: 11}}, grid: {color: '#EEF1F5'}, ticks: {font: {size: 11}, callback: ticksY || (v => fmtN(v, 1) + '%')}}}}});
 }
 const sobPts = ley => SOB.filter(id => (ley === 'Nueva York') === (S[id].ley === 'Nueva York') && S[id].rf)
   .map(id => ({x: rf(id).dm, y: rf(id).tir, t: S[id].ticker})).sort((a, b) => a.x - b.x);
@@ -342,6 +385,175 @@ tabla('ons', [
   {k: 'dm', l: 'DURATION', r: 1, oc: 1, w: '12%', v: id => rf(id).dm, h: id => fNum(rf(id).dm)}],
   G.ons.series, ['vto', true]);
 
+// ---------- futuros de dólar
+const FUT = (P.futuros && P.futuros.filas) || [];
+const spot = S.tc_mayorista.ultimo;
+const hoyMs = new Date(P.generado.slice(0, 10) + 'T12:00:00').getTime();
+const diasA = f => Math.max(1, Math.round((new Date(f + 'T12:00:00').getTime() - hoyMs) / DIA));
+const MESC = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const mesVto = f => `${MESC[+f.slice(5, 7) - 1]}-${f.slice(2, 4)}`;
+FUT.forEach(f => { f.dias = diasA(f.vto); f.dev = (f.precio / spot - 1) * 100; f.tem = (Math.pow(f.precio / spot, 30 / f.dias) - 1) * 100; f.mes = mesVto(f.vto); });
+if (FUT.length) {
+  tabla('futuros', [
+    {k: 'vto', l: 'CONTRATO', w: '16%', v: f => f.vto, h: f => `<b>${f.mes}</b> <span class="tk">${f.t}</span>`},
+    {k: 'precio', l: 'AJUSTE', r: 1, w: '13%', v: f => f.precio, h: f => '$ ' + fNum(f.precio, 2)},
+    {k: 'var', l: 'DÍA', r: 1, oc: 1, w: '9%', v: f => f.var, h: f => pct(f.var), c: f => clase(f.var)},
+    {k: 'dev', l: 'DEVAL. VS. MAYORISTA', r: 1, w: '15%', v: f => f.dev, h: f => fNum(f.dev, 2) + '%'},
+    {k: 'tem', l: 'TEM IMPLÍCITA', r: 1, w: '12%', v: f => f.tem, h: f => fNum(f.tem, 2) + '%'},
+    {k: 'tna', l: 'TNA IMPLÍCITA', r: 1, oc: 1, w: '12%', v: f => f.tna, h: f => f.tna != null ? fNum(f.tna, 2) + '%' : '–'},
+    {k: 'vol', l: 'VOLUMEN', r: 1, oc: 1, w: '11%', v: f => f.vol, h: f => fNum(f.vol, 0)},
+    {k: 'oi', l: 'INT. ABIERTO', r: 1, oc: 1, w: '12%', v: f => f.oi, h: f => fNum(f.oi, 0)}], FUT, ['vto', true]);
+  TABLAS.futuros.link = false;
+  pintarTabla('futuros');
+  const c1 = FUT[0], dic = FUT.find(f => f.vto.slice(5, 7) === '12' && f !== c1) || FUT[FUT.length - 1], ult = FUT[FUT.length - 1];
+  document.getElementById('frase-fut').innerHTML = `El futuro de <b>${c1.mes}</b> cotiza a <b>$${fNum(c1.precio, 2)}</b>, ${fNum(c1.dev, 2)}% sobre el mayorista de hoy ($${fNum(spot, 2)}).
+    Para <b>${dic.mes}</b> el mercado pacta <b>$${fNum(dic.precio, 2)}</b>, una devaluación implícita de ${fNum(dic.dev, 1)}% (${fNum(dic.tem, 2)}% mensual).`;
+  curva(document.getElementById('g-fut'), [{l: 'Futuros de dólar', pts: FUT.map(f => ({x: f.dias, y: f.precio, t: f.mes}))}],
+    {t: 'Días al vencimiento', f: v => fmtN(v, 0) + ' días'}, {t: 'Pesos por dólar', f: v => '$' + fmtN(v, 2)}, v => '$' + fmtN(v, 0));
+  document.getElementById('f-fut').innerHTML = `<b>Fuente:</b> A3 Mercados, precios de ajuste de la rueda del ${fCorta(P.futuros.fecha)} (Centro de Estadísticas de Mercado).
+    Devaluación y TEM implícitas: cálculo propio contra el dólar mayorista (${fCorta(S.tc_mayorista.fecha)}). La TNA implícita es la que informa A3.
+    Los contratos vencen el último día hábil de cada mes y se liquidan contra el dólar mayorista. <a href="${urlSerie('fut_dlr_1')}">Ver la historia del contrato más cercano ›</a>`;
+} else {
+  document.getElementById('frase-fut').textContent = 'Sin datos de futuros en la última corrida.';
+}
+
+// ---------- granos y commodities
+const COM = G.commodities.series;
+const cortoCom = {com_soja_ros: 'Soja Rosario', com_maiz_ros: 'Maíz Rosario', com_trigo_ros: 'Trigo Rosario', com_soja_cbot: 'Soja Chicago',
+  com_maiz_cbot: 'Maíz Chicago', com_trigo_cbot: 'Trigo Chicago', com_wti: 'WTI', com_brent: 'Brent'};
+document.getElementById('cotiz-com').innerHTML = COM.map(id => {
+  const m = S[id], v = m.var || {}, un = m.unidad.includes('barril') ? 'US$/barril' : 'US$/tn';
+  return `<a class="cot" href="${urlSerie(id)}" title="${esc(m.descripcion)}">
+    <div class="l">${cortoCom[id] || m.nombre}</div><div class="v n">${fmtN(m.ultimo, m.ultimo < 100 ? 2 : 1)}<small> ${un}</small></div>
+    <div class="vs n"><span class="${clase(v.dia)}">${pct(v.dia)} día</span><span class="${clase(v.mes)}">${pct(v.mes)} mes</span><span class="${clase(v.anio)}">${pct(v.anio)} 12m</span></div>
+    <div class="fuente">${esc(m.fuente.split('(')[0].split(',')[0].trim())} · ${fCorta(m.fecha)}</div></a>`;
+}).join('');
+if (S.com_soja_ros && S.com_soja_cbot && S.com_brent) {
+  const dif = (S.com_soja_ros.ultimo / S.com_soja_cbot.ultimo - 1) * 100;
+  document.getElementById('frase-com').innerHTML = `La soja disponible en Rosario vale <b>US$ ${fmtN(S.com_soja_ros.ultimo, 1)}</b> por tonelada, ${fmtN(Math.abs(dif), 1)}% ${dif < 0 ? 'menos' : 'más'} que en Chicago
+    (US$ ${fmtN(S.com_soja_cbot.ultimo, 1)}); la diferencia refleja sobre todo derechos de exportación, fletes y calidad. El Brent está en <b>US$ ${fmtN(S.com_brent.ultimo, 2)}</b> el barril.`;
+}
+const estCom = {sel: ['com_soja_ros', 'com_soja_cbot'], per: '2A'};
+let gCom = null;
+async function dibujarCom() {
+  document.getElementById('chips-com').innerHTML = COM.map(id => { const k = estCom.sel.indexOf(id);
+    return `<button class="chip ${k >= 0 ? 'on' : ''}" data-ccom="${id}">${k >= 0 ? `<i style="background:${COLORES[k]}"></i>` : ''}${cortoCom[id]}</button>`; }).join('');
+  document.getElementById('per-com').innerHTML = ['6M', '1A', '2A', '5A', '10A'].map(p => `<button data-pcom="${p}" class="${p === estCom.per ? 'on' : ''}">${p}</button>`).join('');
+  const desde = Date.now() - PERIODOS[estCom.per] * DIA;
+  const datos = await Promise.all(estCom.sel.map(cargarSerie));
+  gCom = crearGrafico(document.getElementById('g-com'), estCom.sel.map((id, k) => ({id, pts: datos[k].filter(p => p.x >= desde)})), {desde, previo: gCom});
+  document.getElementById('f-com').innerHTML = '<b>Fuente:</b> ' + esc([...new Set(estCom.sel.map(id => S[id].fuente))].join(' · ')) +
+    '. Los granos de Chicago se convierten de centavos por bushel a dólares por tonelada.';
+}
+dibujarCom();
+
+// ---------- calculadora
+const n2 = x => { const v = parseFloat(String(x).replace(/\./g, '').replace(',', '.')); return isNaN(v) ? null : v; };
+const inp = (id, val, dec) => `<input id="${id}" inputmode="decimal" value="${val == null ? '' : fmtN(val, dec)}">`;
+// Bonos y ONs en dólares con flujos cargados
+const CALC_B = [...G.soberanos.series, ...G.ons.series].filter(id => S[id].rf && S[id].flujos);
+function flujosDesde(id) {
+  const liq = new Date(S[id].rf.liquidacion + 'T12:00:00').getTime();
+  return S[id].flujos.map(([f, i, a]) => ({f, i, a, t: (new Date(f + 'T12:00:00').getTime() - liq) / DIA / 365}));
+}
+const vpB = (fl, r) => fl.reduce((s, x) => s + (x.i + x.a) / Math.pow(1 + r, x.t), 0);
+function tirDe(fl, sucio) { let lo = -0.9, hi = 5; for (let k = 0; k < 120; k++) { const m = (lo + hi) / 2; vpB(fl, m) > sucio ? lo = m : hi = m; } return (lo + hi) / 2; }
+function calcBonoHTML() {
+  document.getElementById('calc-bono').innerHTML = `
+    <div class="calc-form">
+      <label>Instrumento<select id="cb-id">${CALC_B.map(id => `<option value="${id}">${esc(S[id].subtema === 'ons' ? S[id].emisor + ' ' + ticker(id) : nombreCorto(id) + ' (' + ticker(id) + ')')}</option>`).join('')}</select></label>
+      <label>Precio limpio (US$ por 100 VN)${inp('cb-precio', null, 2)}</label>
+      <label>TIR anual (%)${inp('cb-tir', null, 2)}</label>
+      <label>Monto a invertir (US$)${inp('cb-monto', 1000, 0)}</label>
+      <button class="boton" id="cb-reset">Usar precio de mercado</button>
+    </div>
+    <div class="calc-res" id="cb-res"></div>
+    <div class="tabla-wrap"><table class="t" id="cb-flujos"></table></div>
+    <p class="fuente" style="margin-top:10px">Cálculo sobre los flujos de cada bono, con liquidación en 24 hs. Escribí un precio para obtener la TIR, o una TIR para obtener el precio.
+      Para las ONs los flujos son estimados (cupones de igual frecuencia contados desde el vencimiento). No incluye comisiones ni impuestos.</p>`;
+}
+function calcBono(origen) {
+  const id = document.getElementById('cb-id').value, rf_ = S[id].rf, fl = flujosDesde(id);
+  const ePre = document.getElementById('cb-precio'), eTir = document.getElementById('cb-tir');
+  let precio = n2(ePre.value), tir = n2(eTir.value);
+  if (origen === 'tir' && tir != null) { precio = vpB(fl, tir / 100) - rf_.corrido; ePre.value = fmtN(precio, 2); }
+  else { if (precio == null || origen === 'reset' || origen === 'id') { precio = S[id].ultimo; ePre.value = fmtN(precio, 2); }
+         tir = tirDe(fl, precio + rf_.corrido) * 100; eTir.value = fmtN(tir, 2); }
+  const r = tir / 100, sucio = precio + rf_.corrido, vp = vpB(fl, r);
+  const mac = fl.reduce((s, x) => s + x.t * (x.i + x.a) / Math.pow(1 + r, x.t), 0) / vp;
+  const monto = n2(document.getElementById('cb-monto').value) || 0, vn = monto / sucio * 100, k = vn / 100;
+  const totI = fl.reduce((s, x) => s + x.i, 0) * k, totA = fl.reduce((s, x) => s + x.a, 0) * k;
+  const cupAnual = fl.filter(x => x.t <= 1).reduce((s, x) => s + x.i, 0);
+  document.getElementById('cb-res').innerHTML = [
+    ['TIR anual', fmtN(tir, 2) + '%'], ['Duration modificada', fmtN(mac / (1 + r), 2) + ' años'], ['Paridad', fmtN(sucio / (rf_.residual + rf_.corrido) * 100, 1) + '%'],
+    ['Rendimiento corriente', fmtN(cupAnual / precio * 100, 2) + '%'], ['Precio con intereses corridos', 'US$ ' + fmtN(sucio, 3)],
+    ['Valor nominal que comprás', fmtN(vn, 0) + ' VN'], ['Cobrás en total', 'US$ ' + fmtN(totI + totA, 2)], ['Ganancia (sin descontar)', 'US$ ' + fmtN(totI + totA - monto, 2)]]
+    .map(([a, b]) => `<div><span>${a}</span><b class="n">${b}</b></div>`).join('');
+  document.getElementById('cb-flujos').innerHTML = `<thead><tr><th>FECHA</th><th class="r">INTERÉS</th><th class="r">AMORTIZACIÓN</th><th class="r">TOTAL</th><th class="r oc">VALOR PRESENTE</th></tr></thead><tbody>` +
+    fl.map(x => `<tr><td>${fCorta(x.f)}</td><td class="r n">US$ ${fmtN(x.i * k, 2)}</td><td class="r n">US$ ${fmtN(x.a * k, 2)}</td><td class="r n"><b>US$ ${fmtN((x.i + x.a) * k, 2)}</b></td><td class="r n oc">US$ ${fmtN((x.i + x.a) * k / Math.pow(1 + r, x.t), 2)}</td></tr>`).join('') +
+    `<tr><th>Total</th><td class="r n">US$ ${fmtN(totI, 2)}</td><td class="r n">US$ ${fmtN(totA, 2)}</td><td class="r n"><b>US$ ${fmtN(totI + totA, 2)}</b></td><td class="r oc"></td></tr></tbody>`;
+}
+// Letras en pesos: el pago final se deduce del precio y la TEA publicados
+const CALC_L = L.filter(l => l.dias >= 3 && l.precio && l.tea != null && ['LECAP', 'BONCAP', 'BONTE'].includes(l.tipo));
+function calcLetraHTML() {
+  document.getElementById('calc-letra').innerHTML = `
+    <div class="calc-form">
+      <label>Letra<select id="cl-id">${CALC_L.map((l, i) => `<option value="${i}">${l.t} · ${l.tipo} · vence ${fCorta(l.vto)}</option>`).join('')}</select></label>
+      <label>Precio ($ por 100 VN)${inp('cl-precio', null, 2)}</label>
+      <label>TEA (%)${inp('cl-tea', null, 2)}</label>
+      <label>Monto a invertir ($)${inp('cl-monto', 1000000, 0)}</label>
+      <button class="boton" id="cl-reset">Usar precio de mercado</button>
+    </div>
+    <div class="calc-res" id="cl-res"></div>
+    <p class="fuente" style="margin-top:10px">El valor que paga cada letra al vencimiento se deduce del precio y la TEA del último cierre (ArgentinaDatos). Días contados desde la liquidación. No incluye comisiones.</p>`;
+}
+function calcLetra(origen) {
+  const l = CALC_L[+document.getElementById('cl-id').value];
+  const vf = l.precio * Math.pow(1 + l.tea / 100, l.dias / 365);
+  const eP = document.getElementById('cl-precio'), eT = document.getElementById('cl-tea');
+  let p = n2(eP.value), tea = n2(eT.value);
+  if (origen === 'tea' && tea != null) { p = vf / Math.pow(1 + tea / 100, l.dias / 365); eP.value = fmtN(p, 2); }
+  else { if (p == null || origen === 'reset' || origen === 'id') { p = l.precio; eP.value = fmtN(p, 2); }
+         tea = (Math.pow(vf / p, 365 / l.dias) - 1) * 100; eT.value = fmtN(tea, 2); }
+  const monto = n2(document.getElementById('cl-monto').value) || 0, cobro = monto * vf / p;
+  document.getElementById('cl-res').innerHTML = [
+    ['Días al vencimiento', fmtN(l.dias, 0)], ['Pago al vencimiento', '$ ' + fmtN(vf, 2) + ' c/100 VN'],
+    ['Rendimiento directo', fmtN((vf / p - 1) * 100, 2) + '%'], ['TNA', fmtN((vf / p - 1) * 365 / l.dias * 100, 2) + '%'],
+    ['TEA', fmtN(tea, 2) + '%'], ['TEM', fmtN((Math.pow(vf / p, 30 / l.dias) - 1) * 100, 2) + '%'],
+    ['Cobrás al vencimiento', '$ ' + fmtN(cobro, 0)], ['Ganancia', '$ ' + fmtN(cobro - monto, 0)]]
+    .map(([a, b]) => `<div><span>${a}</span><b class="n">${b}</b></div>`).join('');
+}
+// Conversor de tasas
+function calcTasasHTML() {
+  document.getElementById('calc-tasas').innerHTML = `
+    <div class="calc-form">
+      <label>Tasa (%)${inp('ct-v', 30, 2)}</label>
+      <label>Tipo de tasa<select id="ct-tipo"><option value="tna">TNA</option><option value="tea">TEA</option><option value="tem">TEM</option></select></label>
+      <label>Capitalización de la TNA (días)${inp('ct-cap', 30, 0)}</label>
+      <label>Plazo para el rendimiento (días)${inp('ct-plazo', 30, 0)}</label>
+    </div>
+    <div class="calc-res" id="ct-res"></div>
+    <p class="fuente" style="margin-top:10px">Equivalencias en base a 365 días. La TNA se convierte con la capitalización indicada (30 días para un plazo fijo).</p>`;
+}
+function calcTasas() {
+  const v = (n2(document.getElementById('ct-v').value) || 0) / 100, tipo = document.getElementById('ct-tipo').value;
+  const cap = n2(document.getElementById('ct-cap').value) || 30, plazo = n2(document.getElementById('ct-plazo').value) || 30;
+  const tea = tipo === 'tea' ? v : tipo === 'tem' ? Math.pow(1 + v, 365 / 30) - 1 : Math.pow(1 + v * cap / 365, 365 / cap) - 1;
+  const tna = (Math.pow(1 + tea, cap / 365) - 1) * 365 / cap, tem = Math.pow(1 + tea, 30 / 365) - 1;
+  document.getElementById('ct-res').innerHTML = [['TNA', tna], ['TEA', tea], ['TEM', tem], [`Rendimiento en ${fmtN(plazo, 0)} días`, Math.pow(1 + tea, plazo / 365) - 1]]
+    .map(([a, b]) => `<div><span>${a}</span><b class="n">${fmtN(b * 100, 2)}%</b></div>`).join('');
+}
+calcBonoHTML(); calcLetraHTML(); calcTasasHTML();
+if (CALC_B.length) calcBono('id');
+if (CALC_L.length) calcLetra('id');
+calcTasas();
+document.getElementById('calculadora').addEventListener('change', ev => {
+  if (ev.target.id === 'cb-id') calcBono('id'); else if (ev.target.id === 'cl-id') calcLetra('id'); else if (ev.target.id.startsWith('ct-')) calcTasas();
+  else if (ev.target.id === 'cb-tir') calcBono('tir'); else if (ev.target.id.startsWith('cb-')) calcBono('precio');
+  else if (ev.target.id === 'cl-tea') calcLetra('tea'); else if (ev.target.id.startsWith('cl-')) calcLetra('precio');
+});
+document.getElementById('calculadora').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') ev.target.dispatchEvent(new Event('change', {bubbles: true})); });
+
 // ---------- moneda
 function aplicarMoneda() {
   document.querySelectorAll('[data-mon]').forEach(b => b.classList.toggle('on', b.dataset.mon === MONEDA));
@@ -354,6 +566,16 @@ document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Precios 
 
 // ---------- interacción
 document.addEventListener('click', ev => {
+  const cc = ev.target.closest('[data-ccom]');
+  if (cc) { const id = cc.dataset.ccom, k = estCom.sel.indexOf(id);
+    if (k >= 0) { if (estCom.sel.length > 1) estCom.sel.splice(k, 1); } else estCom.sel.push(id); return dibujarCom(); }
+  const pc = ev.target.closest('[data-pcom]');
+  if (pc) { estCom.per = pc.dataset.pcom; return dibujarCom(); }
+  const tb = ev.target.closest('[data-calc]');
+  if (tb) { document.querySelectorAll('[data-calc]').forEach(b => b.classList.toggle('on', b === tb));
+    ['bono', 'letra', 'tasas'].forEach(k => document.getElementById('calc-' + k).hidden = k !== tb.dataset.calc); return; }
+  if (ev.target.id === 'cb-reset') return calcBono('reset');
+  if (ev.target.id === 'cl-reset') return calcLetra('reset');
   const mo = ev.target.closest('[data-mon]');
   if (mo) { guardarMoneda(mo.dataset.mon); return aplicarMoneda(); }
   const cu = ev.target.closest('[data-cusd]');

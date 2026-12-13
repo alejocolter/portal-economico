@@ -6,10 +6,9 @@
 secciones:
   - slug: precios
     nombre: Precios e inflación
-    intro: Cuánto suben los precios de la economía y qué inflación espera el mercado.
+    intro: Cuánto suben los precios de la economía, medido por el INDEC.
     subtemas:
       - {slug: inflacion, nombre: Inflación}
-      - {slug: expectativas, nombre: Expectativas}
 
   - slug: tipo-de-cambio
     nombre: Tipo de cambio
@@ -64,7 +63,8 @@ secciones:
     nombre: Actividad y empleo
     intro: Cuánto produce la economía, cuánto empleo genera y cómo evolucionan los salarios.
     subtemas:
-      - {slug: actividad, nombre: Actividad}
+      - {slug: pbi, nombre: PBI}
+      - {slug: actividad, nombre: Actividad mensual}
       - {slug: empleo, nombre: Empleo y salarios}
 
   - slug: fiscal
@@ -75,3 +75,13 @@ secciones:
     subtemas:
       - {slug: resultado, nombre: Resultado fiscal}
       - {slug: ingresos, nombre: Ingresos}
+
+  - slug: expectativas
+    nombre: Expectativas (REM)
+    intro: >
+      Qué esperan consultoras, bancos y centros de investigación para la inflación, el dólar,
+      la tasa y el crecimiento, según la encuesta mensual del BCRA.
+    subtemas:
+      - {slug: inflacion-esperada, nombre: Inflación esperada}
+      - {slug: cambio-y-tasas, nombre: Dólar y tasa esperados}
+      - {slug: actividad-esperada, nombre: Crecimiento esperado}

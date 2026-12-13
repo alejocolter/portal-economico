@@ -40,8 +40,9 @@ GRAFICOS = {
     "dinero-y-credito": (["prestamos_privados", "depositos_totales"], "linea"),
     "fiscal": (["recaudacion"], "barras"),
     "indices-de-ajuste": (["uva"], "linea"),
+    "expectativas": (["rem_inflacion_12m", "rem_nucleo_12m"], "linea"),
 }
-ORDEN = ["tipo-de-cambio", "precios", "tasas", "sector-externo", "actividad-y-empleo",
+ORDEN = ["tipo-de-cambio", "precios", "expectativas", "tasas", "sector-externo", "actividad-y-empleo",
          "dinero-y-credito", "fiscal", "indices-de-ajuste"]
 BRECHAS = {
     "brecha_mep": ("Brecha MEP vs. mayorista", "dolar_mep", "tc_mayorista",
@@ -186,7 +187,7 @@ def construir(db: Path, salida: Path) -> None:
             m.update(ultimo=None, fecha=None, var_ant=None, var_ia=None)
             continue
         tasa = es_tasa(m["unidad"])
-        m.update(ultimo=float(s.iloc[-1]), fecha=s.index[-1].strftime("%Y-%m-%d"),
+        m.update(ultimo=float(s.iloc[-1]), fecha=s.index[-1].strftime("%Y-%m-%d"), desde=s.index[0].strftime("%Y-%m-%d"),
                  var_ant=variacion(s.iloc[-1], s.iloc[-2], tasa) if len(s) > 1 else None,
                  var_ia=variacion(s.iloc[-1], hace_un_año(s, m["frecuencia"]), tasa), tasa=tasa)
 
@@ -232,13 +233,20 @@ def construir(db: Path, salida: Path) -> None:
         "precios": (f"La inflación de {MESES[fecha('inflacion_mensual').month - 1]} fue <b>{num(v('inflacion_mensual'))}%</b> "
                     f"mensual y <b>{num(v('inflacion_interanual'))}%</b> interanual. El mercado espera "
                     f"<b>{num(v('rem_inflacion_12m'))}%</b> para los próximos 12 meses."),
+        "expectativas": (f"En el REM de {mes_txt(fecha('rem_inflacion_12m'), 'M')} el mercado espera una inflación de "
+                         f"<b>{num(v('rem_ipc_mes'))}%</b> para ese mes y de <b>{num(v('rem_inflacion_12m'))}%</b> para los "
+                         f"próximos 12 meses, un dólar mayorista de <b>${num(v('rem_tc_12m'), 0)}</b> dentro de un año y que "
+                         f"el PBI crezca <b>{num(v('rem_pbi_anio'))}%</b> en {fecha('rem_pbi_anio').year} y "
+                         f"<b>{num(v('rem_pbi_prox'))}%</b> en {fecha('rem_pbi_prox').year + 1}."),
         "tasas": (f"La TAMAR de bancos privados está en <b>{num(v('tamar'), 2)}%</b> anual, "
                   f"{num(abs(ia('tamar')))} puntos {mas_menos(ia('tamar'))} que hace un año. Un plazo fijo a 30 días "
                   f"paga en promedio <b>{num(v('tasa_plazo_fijo_30d'), 2)}%</b>."),
         "sector-externo": (f"Las reservas brutas suman <b>US$ {num(v('reservas'), 0)} millones</b>, "
                            f"{num(abs(ia('reservas')))}% {mas_menos(ia('reservas'))} que hace un año. "
                            f"El riesgo país está en <b>{num(v('riesgo_pais'), 0)} puntos básicos</b>."),
-        "actividad-y-empleo": (f"La actividad (EMAE desestacionalizado) de {mes_txt(fecha('emae_desest'), 'M')} "
+        "actividad-y-empleo": (f"El PBI del {mes_txt(fecha('pbi_real'), 'T')} varió <b>{num(ia('pbi_real'))}%</b> interanual "
+                               f"y <b>{num(meta['pbi_desest'].get('var_ant') or 0)}%</b> contra el trimestre anterior "
+                               f"(desestacionalizado). La actividad (EMAE desestacionalizado) de {mes_txt(fecha('emae_desest'), 'M')} "
                                f"varió <b>{num(ia('emae_desest'))}%</b> interanual. La desocupación del "
                                f"{mes_txt(fecha('desempleo'), 'T')} fue <b>{num(v('desempleo'))}%</b>."),
         "dinero-y-credito": (f"En el último año los préstamos al sector privado crecieron <b>{num(ia('prestamos_privados'))}%</b> "
@@ -271,7 +279,9 @@ def construir(db: Path, salida: Path) -> None:
             ("cedears", "CEDEARs", "Certificados que se negocian en BYMA y representan acciones y fondos del exterior."),
             ("soberanos", "Bonos soberanos en dólares", "Globales (ley Nueva York), Bonares (ley argentina) y bonos del Tesoro en dólares."),
             ("cer", "Bonos en pesos ajustados por CER", "Bonos del Tesoro que ajustan su capital por inflación."),
-            ("ons", "Obligaciones negociables", "Deuda en dólares de empresas argentinas: las más negociadas en BYMA.")):
+            ("ons", "Obligaciones negociables", "Deuda en dólares de empresas argentinas: las más negociadas en BYMA."),
+            ("commodities", "Granos y commodities", "Soja, maíz y trigo en Rosario y en Chicago, y el petróleo WTI y Brent."),
+            ("futuros", "Futuros de dólar", "Contratos de A3 Mercados: el dólar que el mercado pacta hoy para cada fin de mes.")):
         ids = [sid for sid, m in meta.items() if m["seccion"] == "Mercados" and m["subtema"] == slug
                and not m.get("alt") and sid in datos and not datos[sid].empty]
         ids = [f"{i}_usd" if f"{i}_usd" in meta else i for i in ids] if slug in ("acciones", "cedears") else ids
@@ -294,6 +304,14 @@ def construir(db: Path, salida: Path) -> None:
                                 "tna": l.get("tnaPorcentaje"), "tea": l.get("teaPorcentaje"), "tem": l.get("temPorcentaje"),
                                 "vol": l.get("volumenEfectivoArs")} for l in filas_let], key=lambda x: x["vto"])}
 
+    # Futuros de dólar (curva de la última rueda) y senderos del REM
+    f_fut, act_fut, filas_fut = ultima_instantanea(con, "futuros_dolar")
+    futuros = {"fecha": act_fut or (f_fut.isoformat() if f_fut else None), "filas": filas_fut}
+    _, _, sendero = ultima_instantanea(con, "rem_sendero")
+
+    # Archivos para descargar (Excel y CSV por sección y completos)
+    descargas = escribir_descargas(salida, datos, meta, secciones, grupos_merc, letras, futuros)
+
     estado = con.execute("SELECT estado, count(*) FROM estado GROUP BY 1").fetchall()
     al_dia = sum(n for e, n in estado if e == "ok")
     total = sum(n for _, n in estado)
@@ -309,6 +327,9 @@ def construir(db: Path, salida: Path) -> None:
         "secciones": secciones,
         "mercados": grupos_merc,
         "letras": letras,
+        "futuros": futuros,
+        "rem_sendero": sendero or None,
+        "descargas": descargas,
         "series": meta,
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
@@ -320,6 +341,122 @@ def construir(db: Path, salida: Path) -> None:
     (salida / ".nojekyll").write_text("")
     con.close()
     print(f"Sitio generado en {salida}: {len(datos)} series, {len(secciones)} temas")
+
+
+def _hoja(ids, datos, meta, nombres=None) -> pd.DataFrame:
+    """Tabla ancha: una columna por serie, una fila por fecha."""
+    cols = {}
+    for sid in ids:
+        if sid not in datos or datos[sid] is None or datos[sid].empty:
+            continue
+        m = meta[sid]
+        etiqueta = (nombres or {}).get(sid) or f"{m['nombre']} [{m['unidad']}]"
+        while etiqueta in cols:
+            etiqueta += " "
+        s_ = datos[sid].copy()
+        s_.index = pd.to_datetime(s_.index)
+        cols[etiqueta] = s_.groupby(level=0).last()
+    if not cols:
+        return pd.DataFrame()
+    df = pd.DataFrame(cols).sort_index()
+    df.index = df.index.date
+    df.index.name = "fecha"
+    return df
+
+
+def _ficha(ids, meta) -> pd.DataFrame:
+    filas = [{"id": sid, "nombre": meta[sid]["nombre"], "unidad": meta[sid]["unidad"],
+              "frecuencia": {"D": "Diaria", "M": "Mensual", "T": "Trimestral"}.get(meta[sid].get("frecuencia"), meta[sid].get("frecuencia")),
+              "fuente": meta[sid].get("fuente", ""), "descripción": meta[sid].get("descripcion", ""),
+              "primer dato": meta[sid].get("desde"), "último dato": meta[sid].get("fecha")} for sid in ids if sid in meta]
+    return pd.DataFrame(filas)
+
+
+def _csv(df: pd.DataFrame, ruta: Path, indice=True) -> None:
+    df.to_csv(ruta, sep=";", decimal=",", encoding="utf-8-sig", index=indice, float_format="%.10g")
+
+
+def _xlsx(hojas: dict, ruta: Path) -> None:
+    with pd.ExcelWriter(ruta, engine="openpyxl") as xw:
+        for nombre, (df, indice) in hojas.items():
+            if df is None or df.empty:
+                continue
+            df.to_excel(xw, sheet_name=nombre[:31], index=indice)
+            ws = xw.sheets[nombre[:31]]
+            ws.freeze_panes = "B2" if indice else "A2"
+            ws.column_dimensions["A"].width = 12 if indice else 22
+            for col in list(ws.columns)[1:]:
+                ws.column_dimensions[col[0].column_letter].width = 18
+
+
+def escribir_descargas(salida, datos, meta, secciones, grupos_merc, letras, futuros) -> dict:
+    """Genera site/descargas/: un Excel y un CSV por sección, y un Excel completo por página."""
+    carpeta = salida / "descargas"
+    carpeta.mkdir(exist_ok=True)
+    out = {"economia": {}, "mercados": {}}
+    leeme = pd.DataFrame({"Colter Económico": [
+        f"Descarga generada el {datetime.now(AR):%d/%m/%Y %H:%M}.",
+        "Cada hoja de datos tiene una fila por fecha y una columna por serie, con su unidad entre corchetes.",
+        "Las series mensuales y trimestrales se fechan el primer día del período. Las celdas vacías son fechas sin dato para esa serie.",
+        "La hoja Series describe cada serie: fuente, frecuencia, definición y rango de fechas.",
+        "Fuentes: BCRA, INDEC, Ministerio de Economía, BYMA, A3 Mercados, ArgentinaDatos, El Cronista, Ámbito y Yahoo Finance."]})
+    # Economía
+    completo = {"Léame": (leeme, False)}
+    todas = []
+    for sec in secciones:
+        df = _hoja(sec["series"], datos, meta)
+        base = f"economia-{sec['slug']}"
+        _csv(df, carpeta / f"{base}.csv")
+        _xlsx({"Datos": (df, True), "Series": (_ficha(sec["series"], meta), False)}, carpeta / f"{base}.xlsx")
+        out["economia"][sec["slug"]] = base
+        completo[sec["nombre"]] = (df, True)
+        todas += sec["series"]
+    completo["Series"] = (_ficha(todas, meta), False)
+    _xlsx(completo, carpeta / "economia-completa.xlsx")
+    # Mercados: cada grupo con sus monedas alternativas y la TIR de los bonos
+    completo = {"Léame": (leeme, False)}
+    todas = []
+    for g in grupos_merc:
+        ids = []
+        for sid in g["series"]:
+            ids.append(sid)
+            par = meta[sid].get("par")
+            if par:
+                ids.append(par)
+            if meta[sid].get("tir_id"):
+                ids.append(meta[sid]["tir_id"])
+        nombres = {i: f"{meta[i]['nombre']} [{meta[i]['unidad']}]" for i in ids}
+        df = _hoja(ids, datos, meta, nombres)
+        base = f"mercados-{g['slug']}"
+        _csv(df, carpeta / f"{base}.csv")
+        _xlsx({"Datos": (df, True), "Series": (_ficha(ids, meta), False)}, carpeta / f"{base}.xlsx")
+        out["mercados"][g["slug"]] = base
+        completo[g["nombre"]] = (df, True)
+        todas += ids
+    dol = ["tc_mayorista", "tc_minorista", "dolar_mep", "dolar_ccl", "dolar_blue", "brecha_mep", "brecha_ccl", "brecha_blue"]
+    df = _hoja(dol, datos, meta)
+    _csv(df, carpeta / "mercados-dolar.csv")
+    _xlsx({"Datos": (df, True), "Series": (_ficha(dol, meta), False)}, carpeta / "mercados-dolar.xlsx")
+    out["mercados"]["dolar"] = "mercados-dolar"
+    completo["Dólar"] = (df, True)
+    todas += dol
+    if letras.get("filas"):
+        dl = pd.DataFrame(letras["filas"]).rename(columns={"t": "letra", "vto": "vencimiento", "dias": "días al vencimiento",
+            "precio": "precio ($ c/100 VN)", "var": "variación del día (%)", "tna": "TNA (%)", "tea": "TEA (%)", "tem": "TEM (%)", "vol": "volumen ($)"})
+        _csv(dl, carpeta / "mercados-letras.csv", indice=False)
+        _xlsx({"Letras": (dl, False)}, carpeta / "mercados-letras.xlsx")
+        out["mercados"]["letras"] = "mercados-letras"
+        completo[f"Letras {letras.get('fecha') or ''}".strip()] = (dl, False)
+    if futuros.get("filas"):
+        dfu = pd.DataFrame(futuros["filas"]).rename(columns={"t": "contrato", "vto": "vencimiento", "precio": "ajuste ($ por US$)",
+            "var": "variación del día (%)", "tna": "tasa implícita (% TNA)", "vol": "volumen (contratos)", "oi": "interés abierto"})
+        completo[f"Curva futuros {futuros.get('fecha') or ''}".strip()] = (dfu, False)
+        hoja_fut = _hoja(["fut_dlr_1"], datos, meta)
+        _csv(dfu, carpeta / "mercados-futuros-curva.csv", indice=False)
+        _xlsx({"Curva": (dfu, False), "Más cercano (historia)": (hoja_fut, True)}, carpeta / "mercados-futuros.xlsx")
+    completo["Series"] = (_ficha(todas, meta), False)
+    _xlsx(completo, carpeta / "mercados-completa.xlsx")
+    return out
 
 
 def main(argv=None):

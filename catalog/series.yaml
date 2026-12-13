@@ -69,20 +69,150 @@ series:
       Sirve para deflactar series nominales (pasar pesos corrientes a pesos constantes)
       y calcular inflación acumulada entre dos fechas cualesquiera.
 
+  # ============ EXPECTATIVAS (REM DEL BCRA) ============
+  # Mediana del Relevamiento de Expectativas de Mercado. Base histórica completa del BCRA (Excel).
   - id: rem_inflacion_12m
-    nombre: Expectativa de inflación 12 meses (REM)
-    categoria: Precios e inflación
-    subtema: expectativas
-    fuente: bcra
-    fuente_id: 29
-    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado
-    control: próximos 12 meses
+    nombre: Inflación esperada próximos 12 meses
+    categoria: Expectativas (REM)
+    subtema: inflacion-esperada
+    fuente: rem
+    fuente_id: IPC_12M
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
     frecuencia: M
     unidad: "%"
+    max_dias: 75
     descripcion: >
-      Mediana de la inflación esperada para los próximos 12 meses según el Relevamiento de
-      Expectativas de Mercado (REM), encuesta mensual del BCRA a consultoras, bancos y
-      centros de investigación. Mide qué inflación anticipa el mercado.
+      Mediana de la inflación que esperan para los próximos 12 meses los participantes del
+      Relevamiento de Expectativas de Mercado (REM), la encuesta mensual del BCRA a consultoras,
+      bancos y centros de investigación. Cada dato corresponde al mes en que se hizo la encuesta.
+
+  - id: rem_ipc_mes
+    nombre: Inflación mensual esperada para el mes en curso
+    categoria: Expectativas (REM)
+    subtema: inflacion-esperada
+    fuente: rem
+    fuente_id: IPC_MES
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: "%"
+    max_dias: 75
+    descripcion: >
+      Inflación mensual que el mercado espera para el mismo mes en que responde la encuesta,
+      cuyo dato oficial el INDEC publica a mediados del mes siguiente. Sirve para comparar lo
+      esperado con lo que finalmente informa el INDEC.
+
+  - id: rem_ipc_anio
+    nombre: Inflación esperada para el año en curso
+    categoria: Expectativas (REM)
+    subtema: inflacion-esperada
+    fuente: rem
+    fuente_id: IPC_ANIO
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: "%"
+    max_dias: 75
+    descripcion: >
+      Inflación interanual que el mercado espera para diciembre del año en que se hace la
+      encuesta. Muestra cómo se fue corrigiendo durante el año la expectativa para ese año.
+
+  - id: rem_inflacion_24m
+    nombre: Inflación esperada a 24 meses
+    categoria: Expectativas (REM)
+    subtema: inflacion-esperada
+    fuente: rem
+    fuente_id: IPC_24M
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: "%"
+    max_dias: 75
+    descripcion: >
+      Inflación interanual esperada para dentro de 24 meses, es decir, la de los doce meses
+      que siguen a los próximos doce. Es una medida de las expectativas de más largo plazo.
+
+  - id: rem_nucleo_12m
+    nombre: Inflación núcleo esperada próximos 12 meses
+    categoria: Expectativas (REM)
+    subtema: inflacion-esperada
+    fuente: rem
+    fuente_id: NUC_12M
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: "%"
+    max_dias: 75
+    descripcion: >
+      Inflación núcleo (sin estacionales ni regulados) que el mercado espera para los próximos
+      12 meses. Refleja la tendencia de fondo de los precios que anticipan los analistas.
+
+  - id: rem_tc_12m
+    nombre: Dólar mayorista esperado en 12 meses
+    categoria: Expectativas (REM)
+    subtema: cambio-y-tasas
+    fuente: rem
+    fuente_id: TC_12M
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: ARS por USD
+    max_dias: 75
+    descripcion: >
+      Tipo de cambio mayorista (Comunicación A 3500) que el mercado espera para dentro de doce
+      meses, en pesos por dólar. Comparado con el dólar actual da la devaluación esperada.
+
+  - id: rem_tc_anio
+    nombre: Dólar mayorista esperado a fin de año
+    categoria: Expectativas (REM)
+    subtema: cambio-y-tasas
+    fuente: rem
+    fuente_id: TC_ANIO
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: ARS por USD
+    max_dias: 75
+    descripcion: >
+      Tipo de cambio mayorista que el mercado espera para diciembre del año en que se hace la
+      encuesta, en pesos por dólar (promedio de diciembre).
+
+  - id: rem_tasa_12m
+    nombre: Tasa de interés esperada en 12 meses
+    categoria: Expectativas (REM)
+    subtema: cambio-y-tasas
+    fuente: rem
+    fuente_id: TASA_12M
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: "% TNA"
+    max_dias: 75
+    descripcion: >
+      Tasa de interés de referencia que el mercado espera para dentro de doce meses, en tasa
+      nominal anual. La tasa encuestada cambió con la política del BCRA: LELIQ hasta 2023,
+      luego BADLAR y desde 2025 la TAMAR de bancos privados.
+
+  - id: rem_pbi_anio
+    nombre: Crecimiento esperado del PBI en el año
+    categoria: Expectativas (REM)
+    subtema: actividad-esperada
+    fuente: rem
+    fuente_id: PBI_ANIO
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: "%"
+    max_dias: 75
+    descripcion: >
+      Variación del PBI a precios constantes que el mercado espera para el año en que se hace
+      la encuesta (promedio del año contra promedio del año anterior).
+
+  - id: rem_pbi_prox
+    nombre: Crecimiento esperado del PBI el año próximo
+    categoria: Expectativas (REM)
+    subtema: actividad-esperada
+    fuente: rem
+    fuente_id: PBI_PROX
+    fuente_nombre: BCRA, Relevamiento de Expectativas de Mercado (mediana)
+    frecuencia: M
+    unidad: "%"
+    max_dias: 75
+    descripcion: >
+      Variación del PBI a precios constantes que el mercado espera para el año siguiente al
+      de la encuesta.
 
   # ============ ÍNDICES DE AJUSTE ============
   - id: cer
@@ -495,7 +625,7 @@ series:
   - id: pbi_real
     nombre: PBI a precios constantes
     categoria: Actividad y empleo
-    subtema: actividad
+    subtema: pbi
     fuente: datos_gob
     fuente_id: 4.2_OGP_2004_T_17
     fuente_nombre: INDEC (Cuentas Nacionales), vía datos.gob.ar
@@ -505,7 +635,22 @@ series:
     descripcion: >
       Producto Interno Bruto trimestral a precios de 2004, según Cuentas Nacionales del INDEC.
       Al estar en precios constantes elimina el efecto de la inflación y mide el crecimiento
-      real de la producción.
+      real de la producción. Tiene estacionalidad: se compara contra el mismo trimestre del
+      año anterior (variación interanual).
+
+  - id: pbi_desest
+    nombre: PBI desestacionalizado
+    categoria: Actividad y empleo
+    subtema: pbi
+    fuente: datos_gob
+    fuente_id: 3.2_OGP_D_2004_T_17
+    fuente_nombre: INDEC (Cuentas Nacionales, serie desestacionalizada), vía datos.gob.ar
+    frecuencia: T
+    unidad: Millones de ARS de 2004
+    max_dias: 300
+    descripcion: >
+      PBI trimestral a precios de 2004 sin efectos estacionales. Permite comparar un trimestre
+      con el anterior: dos caídas seguidas suelen leerse como recesión técnica.
 
   - id: desempleo
     nombre: Tasa de desocupación

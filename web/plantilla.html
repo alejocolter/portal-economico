@@ -39,13 +39,17 @@
       <div class="rotulo">EN ESTA PÁGINA</div>
       <div id="indice"></div>
       <div class="pie" id="pie-indice"></div>
+      <div class="pie desc-todo"><a href="descargas/economia-completa.xlsx" download>⇩ Descargar toda la base (Excel)</a></div>
     </nav>
   </aside>
   <main>
     <section id="hoy">
       <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie (ej.: UVA, reservas)" aria-label="Buscar una serie"></label>
       <div class="fecha" id="fecha"></div>
-      <h1>La economía argentina hoy</h1>
+      <div class="titulo-moneda">
+        <h1>La economía argentina hoy</h1>
+        <a class="boton-desc" href="descargas/economia-completa.xlsx" download>⇩ Descargar toda la base (Excel)</a>
+      </div>
       <div class="heroes" id="heroes"></div>
     </section>
     <div id="temas"></div>
@@ -102,12 +106,29 @@ document.getElementById('temas').innerHTML = P.secciones.map(s => {
       <th scope="col" class="r oc" style="width:11%">VAR. ANTERIOR</th><th scope="col" class="r" style="width:11%">VAR. 1 AÑO</th>
       <th scope="col" class="r oc" style="width:12%">FECHA</th><th scope="col" class="r" style="width:9%"></th></tr></thead>
       <tbody>${s.series.map(filaHTML).join('')}</tbody></table></div>
+    <div class="desc"><span>⇩ Descargar las ${s.series.length} series de ${esc(s.nombre)}</span><a href="descargas/${P.descargas.economia[s.slug]}.xlsx" download>Excel</a><a href="descargas/${P.descargas.economia[s.slug]}.csv" download>CSV</a></div>
+    ${s.slug === 'expectativas' && P.rem_sendero ? '<div class="rotulo" style="margin-top:26px">SENDERO ESPERADO DE INFLACIÓN MENSUAL · REM <span id="rem-fecha"></span></div><div class="grafico" style="height:260px"><canvas id="g-sendero" role="img" aria-label="Inflación mensual esperada mes a mes"></canvas></div><div class="fuente">Mediana del último REM para cada mes. Fuente: BCRA.</div>' : ''}
   </section>`;
 }).join('');
 document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Datos al ${P.actualizado}. ${P.estado.al_dia} de ${P.estado.total} series al día.
   Se actualiza automáticamente desde BCRA, INDEC y Ministerio de Economía (vía datos.gob.ar), BYMA, ARCA, El Cronista, Ámbito Financiero y argentinadatos.com.
   Cada serie indica su fuente. Esta página es de uso informativo.
   <br><a href="https://colterconomico.streamlit.app" target="_blank" rel="noopener">Explorador avanzado de series →</a>`;
+
+// ---------- sendero del REM
+if (P.rem_sendero && document.getElementById('g-sendero')) {
+  const R = P.rem_sendero, M3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const et = f => `${M3[+f.slice(5, 7) - 1]}-${f.slice(2, 4)}`;
+  document.getElementById('rem-fecha').textContent = 'DE ' + et(R.fecha).toUpperCase();
+  new Chart(document.getElementById('g-sendero'), {type: 'bar',
+    data: {labels: R.ipc.map(x => et(x[0])), datasets: [
+      {label: 'IPC general', data: R.ipc.map(x => x[1]), backgroundColor: COLORES[0]},
+      {label: 'IPC núcleo', data: R.nucleo.map(x => x[1]), backgroundColor: COLORES[1]}]},
+    options: {maintainAspectRatio: false, animation: false,
+      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Inter', size: 12}}},
+        tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 2)}%`}}},
+      scales: {x: {grid: {display: false}}, y: {grid: {color: '#EEF1F5'}, ticks: {callback: v => fmtN(v, 1) + '%'}}}}});
+}
 
 // ---------- gráficos de cada tema
 const graficos = {};

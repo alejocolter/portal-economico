@@ -218,3 +218,29 @@ footer{border-top:1px solid var(--linea);margin-top:64px;padding:28px 0 40px;fon
 
 #moneda-serie{display:inline-flex;width:auto;margin-top:12px}
 #moneda-serie[hidden]{display:none!important}
+
+/* Descargas */
+.desc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--gris2)}
+.desc a{font-weight:600;color:var(--azul);border:1px solid #C9D2E0;border-radius:4px;padding:3px 10px;text-decoration:none}
+.desc a:hover{background:#F6F8FB;border-color:var(--azul)}
+.desc-todo a{font-weight:600;color:var(--azul)}
+.boton-desc{font-size:13px;font-weight:600;color:var(--azul);border:1px solid #C9D2E0;border-radius:4px;padding:7px 12px;margin-bottom:10px;text-decoration:none;white-space:nowrap}
+.boton-desc:hover{border-color:var(--azul);background:#F6F8FB}
+/* Subsección, commodities, calculadora */
+.sub-h{font-family:'Inter Tight',sans-serif;font-size:20px;font-weight:700;margin:40px 0 0;padding-top:18px;border-top:1px dashed #C9D2E0}
+.cotiz.com{grid-template-columns:repeat(4,1fr)}.cotiz.com .cot:nth-child(4n){border-right:0}
+.cotiz.com .v small{font-size:12px;font-weight:600;color:var(--gris2);letter-spacing:0}
+.calc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end;margin:14px 0 18px}
+.calc-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--gris2);letter-spacing:.02em}
+.calc-form input,.calc-form select{font:500 16px 'Inter',sans-serif;color:var(--tinta);border:1px solid #C9D2E0;border-radius:4px;padding:9px 10px;background:#fff;min-width:0}
+.calc-form input:focus,.calc-form select:focus{outline:2px solid var(--celeste);border-color:var(--celeste)}
+.calc-form .boton{height:40px}
+.calc-res{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--tinta);margin-bottom:18px}
+.calc-res div{padding:12px 14px;border-right:1px solid #E3E8EF;border-bottom:1px solid #E3E8EF;display:flex;flex-direction:column;gap:4px}
+.calc-res div:nth-child(4n){border-right:0}
+.calc-res span{font-size:12px;color:var(--gris2)}.calc-res b{font-family:'Inter Tight',sans-serif;font-size:20px;font-weight:800}
+.calc[hidden]{display:none!important}
+.vacio{color:var(--gris2);font-size:14px;margin-top:16px}
+@media (max-width: 960px){.cotiz.com{grid-template-columns:repeat(2,1fr)}.cotiz.com .cot:nth-child(2n){border-right:0}
+  .calc-res{grid-template-columns:repeat(2,1fr)}.calc-res div:nth-child(2n){border-right:0}.calc-res b{font-size:17px}
+  .boton-desc{margin-bottom:4px}}

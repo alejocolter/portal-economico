@@ -23,6 +23,9 @@ from .sources.bcra import BCRA
 from .sources.datos_gob import DatosGob
 from .sources.byma import Byma, BymaEspecie
 from .sources.medios import CronistaIndice, Medios
+from .sources.a3 import A3
+from .sources.rem import Rem
+from .sources.yahoo import Yahoo
 
 # Cuántos días hacia atrás se vuelve a pedir en cada corrida incremental,
 # para capturar datos revisados o cargados con demora por la fuente.
@@ -48,7 +51,8 @@ def main(argv=None) -> int:
     http = Http()
     conectores = {"bcra": BCRA(http), "datos_gob": DatosGob(http), "argentinadatos": ArgentinaDatos(http),
                   "medios": Medios(Http()), "byma": Byma(Http()),
-                  "byma_especie": BymaEspecie(Http()), "cronista_indice": CronistaIndice(Http())}
+                  "byma_especie": BymaEspecie(Http()), "cronista_indice": CronistaIndice(Http()),
+                  "a3": A3(Http()), "rem": Rem(Http()), "yahoo": Yahoo(Http())}
 
     con = db.conectar()
     # Si una serie cambió de fuente, se borra su historia para recargarla entera
@@ -92,7 +96,7 @@ def main(argv=None) -> int:
             log.error("%-24s ERROR %s", s.id, e)
 
     if not args.solo or "Mercados" in (args.categoria or []):
-        instantaneas.actualizar(con, http)
+        instantaneas.actualizar(con, http, rem=conectores["rem"] if not args.solo and not args.categoria else None)
     con.execute("CHECKPOINT")
     con.close()
     log.info("Corrida terminada: %d series, %d con error", len(series_run), errores)
