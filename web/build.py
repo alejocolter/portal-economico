@@ -44,6 +44,8 @@ GRAFICOS = {
 }
 ORDEN = ["tipo-de-cambio", "precios", "expectativas", "tasas", "sector-externo", "actividad-y-empleo",
          "dinero-y-credito", "fiscal", "indices-de-ajuste"]
+DERIVADAS: list = []
+URL_SITIO = "https://alejocolter.github.io/portal-economico/"
 BRECHAS = {
     "brecha_mep": ("Brecha MEP vs. mayorista", "dolar_mep", "tc_mayorista",
                    "Diferencia porcentual entre el dólar MEP y el mayorista oficial: cuánto más caro es "
@@ -126,6 +128,53 @@ def construir(db: Path, salida: Path) -> None:
         meta[bid] = {"nombre": nombre, "unidad": "%", "frecuencia": "D", "descripcion": desc,
                      "fuente": "Cálculo propio sobre BCRA y BYMA / El Cronista y Ámbito",
                      "seccion": "Tipo de cambio", "subtema": "brechas"}
+
+    # Indicadores derivados de Economía (se calculan acá; no se guardan en la base)
+    def mensual(sid):
+        x = datos.get(sid)
+        if x is None or x.empty:
+            return None
+        x = x.copy(); x.index = pd.to_datetime(x.index)
+        return x.groupby(x.index.to_period("M")).mean().to_timestamp()
+    def agregar(did, serie, **m):
+        serie = serie.replace([math.inf, -math.inf], math.nan).dropna()
+        if not serie.empty:
+            datos[did] = serie
+            meta[did] = {"frecuencia": "M", "fuente": "Cálculo propio", **m}
+            DERIVADAS.append(did)
+    DERIVADAS.clear()
+    nuc = mensual("ipc_nucleo")
+    if nuc is not None:
+        agregar("nucleo_mensual", nuc.pct_change() * 100, nombre="Inflación núcleo mensual", unidad="%",
+                seccion="Precios e inflación", subtema="inflacion", fuente="Cálculo propio sobre IPC núcleo (INDEC)",
+                descripcion="Variación mensual del IPC núcleo, que excluye estacionales y regulados. Es la mejor "
+                            "aproximación a la tendencia de la inflación mes a mes.")
+        agregar("nucleo_3m_anual", ((nuc / nuc.shift(3)) ** 4 - 1) * 100, nombre="Inflación núcleo de 3 meses anualizada",
+                unidad="%", seccion="Precios e inflación", subtema="inflacion", fuente="Cálculo propio sobre IPC núcleo (INDEC)",
+                descripcion="Inflación núcleo de los últimos tres meses llevada a un año: muestra hacia dónde va la "
+                            "inflación de fondo antes de que se vea en la interanual. No está desestacionalizada.")
+    sal, ipc = mensual("salarios"), mensual("ipc_nivel")
+    if sal is not None and ipc is not None:
+        comun = sal.index.intersection(ipc.index)
+        if len(comun):
+            b = comun.min()
+            agregar("salario_real", (sal / sal[b]) / (ipc / ipc[b]) * 100, nombre="Salario real",
+                    unidad=f"Índice {MESES[b.month - 1]}-{b.year}=100", seccion="Actividad y empleo", subtema="empleo",
+                    fuente="Cálculo propio sobre Índice de salarios e IPC (INDEC)",
+                    descripcion="Poder de compra de los salarios: el índice de salarios del INDEC (registrados y no "
+                                "registrados) dividido por el IPC. Si sube, los salarios le ganan a la inflación.")
+    rem = mensual("rem_inflacion_12m")
+    for tid, nom_t, base in (("tasa_real_plazo_fijo", "Tasa real de plazo fijo (ex ante)", "tasa_plazo_fijo_30d"),
+                             ("tasa_real_badlar", "Tasa real BADLAR (ex ante)", "badlar")):
+        t = mensual(base)
+        if t is not None and rem is not None:
+            tea = (1 + t / 100 * 30 / 365) ** (365 / 30) - 1
+            agregar(tid, ((1 + tea) / (1 + rem.reindex(tea.index) / 100) - 1) * 100, nombre=nom_t, unidad="% anual",
+                    seccion="Tasas de interés", subtema="referencia" if base == "badlar" else "depositos",
+                    fuente=f"Cálculo propio sobre {meta[base]['nombre']} (BCRA) y REM (BCRA)",
+                    descripcion=f"Rendimiento real esperado a un año de {meta[base]['nombre'].lower()}: la tasa efectiva "
+                                "anual (capitalizando cada 30 días) descontada por la inflación que espera el mercado para "
+                                "los próximos 12 meses (REM). Positiva: la tasa le gana a la inflación esperada.")
 
     # Merval en dólares (CCL)
     if "idx_msci_merval" in datos and "dolar_ccl" in datos:
@@ -219,6 +268,14 @@ def construir(db: Path, salida: Path) -> None:
         s = s.dropna()
         payload = {"f": [d.strftime("%Y-%m-%d") for d in s.index], "v": [redondear(v) for v in s.values]}
         (salida / "data" / f"{sid}.json").write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+        # CSV estable por serie, para leer desde Python, R o Stata (punto decimal, coma separadora)
+        (salida / "data" / "csv").mkdir(exist_ok=True)
+        (salida / "data" / "csv" / f"{sid}.csv").write_text(
+            "fecha,valor\n" + "".join(f"{d:%Y-%m-%d},{redondear(x)}\n" for d, x in s.items()), encoding="utf-8")
+    pd.DataFrame([{"id": sid, "nombre": m["nombre"], "unidad": m["unidad"], "frecuencia": m.get("frecuencia"),
+                   "seccion": m.get("seccion"), "fuente": m.get("fuente"),
+                   "csv": f"{URL_SITIO}data/csv/{sid}.csv"} for sid, m in meta.items() if sid in datos]
+                 ).to_csv(salida / "data" / "catalogo.csv", index=False, encoding="utf-8")
 
     v = lambda sid: meta[sid]["ultimo"]  # noqa: E731
     ia = lambda sid: meta[sid]["var_ia"]  # noqa: E731
@@ -265,11 +322,11 @@ def construir(db: Path, salida: Path) -> None:
     secciones = []
     for i, slug in enumerate(ORDEN, 1):
         s = secs[slug]
-        ids = [sid for sid, m in meta.items() if m["seccion"] == s["nombre"] and sid in cat]
-        orden_sub = [t["slug"] for t in s["subtemas"]]
-        ids.sort(key=lambda x: orden_sub.index(meta[x]["subtema"]) if meta[x]["subtema"] in orden_sub else 99)
+        ids = [sid for sid, m in meta.items() if m["seccion"] == s["nombre"] and (sid in cat or sid in DERIVADAS)]
         if slug == "tipo-de-cambio":
             ids += list(BRECHAS)
+        orden_sub = [t["slug"] for t in s["subtemas"]]
+        ids.sort(key=lambda x: orden_sub.index(meta[x]["subtema"]) if meta[x]["subtema"] in orden_sub else 99)
         graf, tipo = GRAFICOS[slug]
         secciones.append({"slug": slug, "num": f"{i:02d}", "nombre": s["nombre"], "intro": " ".join(s["intro"].split()),
                           "frase": frases[slug], "series": ids, "grafico": graf, "tipo": tipo})
@@ -329,6 +386,8 @@ def construir(db: Path, salida: Path) -> None:
         "secciones": secciones,
         "mercados": grupos_merc,
         "letras": letras,
+        "hitos": [{"f": str(h["fecha"]), "t": h["titulo"], "k": h.get("tipo", "")}
+                  for h in yaml.safe_load((ROOT / "catalog" / "hitos.yaml").read_text(encoding="utf-8"))["hitos"]],
         "futuros": futuros,
         "rem_sendero": sendero or None,
         "descargas": descargas,
@@ -338,10 +397,17 @@ def construir(db: Path, salida: Path) -> None:
     for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
                             ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
+        html = html.replace("</head>", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
+                            '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
+                            '<meta name="apple-mobile-web-app-title" content="Colter">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n</head>', 1)
         (salida / destino).write_text(html, encoding="utf-8")
     for estatico in ("estilos.css", "comun.js"):
         shutil.copy(ROOT / "web" / estatico, salida / estatico)
     (salida / ".nojekyll").write_text("")
+    # Web instalable: manifiesto, service worker (con versión por publicación) e íconos
+    shutil.copy(ROOT / "web" / "manifest.webmanifest", salida / "manifest.webmanifest")
+    (salida / "sw.js").write_text((ROOT / "web" / "sw.js").read_text(encoding="utf-8").replace("__VERSION__", datetime.now(AR).strftime("%Y%m%d%H%M")), encoding="utf-8")
+    shutil.copytree(ROOT / "web" / "iconos", salida / "iconos", dirs_exist_ok=True)
     # La vieja página de Mercados ahora es Finanzas: redirige conservando la sección (#...)
     (salida / "mercados.html").write_text('<!doctype html><meta charset="utf-8"><title>Finanzas</title>'
         '<script>location.replace("finanzas.html" + location.hash)</script><a href="finanzas.html">Finanzas</a>', encoding="utf-8")

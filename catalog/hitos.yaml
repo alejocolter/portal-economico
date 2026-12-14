@@ -1,0 +1,25 @@
+# Hitos que se pueden marcar en los gráficos (líneas verticales). Fecha, título corto y tipo.
+# tipo: politica (cambios de gobierno, elecciones), cambiario, deuda, crisis. Editable a mano.
+hitos:
+  - {fecha: 2002-01-06, titulo: "Fin de la convertibilidad", tipo: cambiario}
+  - {fecha: 2003-05-25, titulo: "Asume N. Kirchner", tipo: politica}
+  - {fecha: 2007-01-29, titulo: "Intervención del INDEC", tipo: politica}
+  - {fecha: 2007-12-10, titulo: "Asume C. Fernández de Kirchner", tipo: politica}
+  - {fecha: 2008-09-15, titulo: "Quiebra de Lehman Brothers", tipo: crisis}
+  - {fecha: 2011-10-31, titulo: "Cepo cambiario", tipo: cambiario}
+  - {fecha: 2014-01-23, titulo: "Devaluación 2014", tipo: cambiario}
+  - {fecha: 2015-12-10, titulo: "Asume M. Macri", tipo: politica}
+  - {fecha: 2015-12-17, titulo: "Salida del cepo", tipo: cambiario}
+  - {fecha: 2016-04-22, titulo: "Acuerdo con holdouts", tipo: deuda}
+  - {fecha: 2018-06-20, titulo: "Acuerdo con el FMI (2018)", tipo: deuda}
+  - {fecha: 2019-08-11, titulo: "PASO 2019", tipo: politica}
+  - {fecha: 2019-09-01, titulo: "Vuelve el cepo", tipo: cambiario}
+  - {fecha: 2019-12-10, titulo: "Asume A. Fernández", tipo: politica}
+  - {fecha: 2020-03-20, titulo: "Cuarentena (ASPO)", tipo: crisis}
+  - {fecha: 2020-09-04, titulo: "Canje de deuda 2020", tipo: deuda}
+  - {fecha: 2022-03-25, titulo: "Acuerdo con el FMI (2022)", tipo: deuda}
+  - {fecha: 2023-08-14, titulo: "Devaluación post PASO", tipo: cambiario}
+  - {fecha: 2023-12-10, titulo: "Asume J. Milei", tipo: politica}
+  - {fecha: 2023-12-13, titulo: "Devaluación de diciembre 2023", tipo: cambiario}
+  - {fecha: 2025-04-14, titulo: "Bandas cambiarias y salida parcial del cepo", tipo: cambiario}
+  - {fecha: 2025-10-26, titulo: "Elecciones legislativas 2025", tipo: politica}

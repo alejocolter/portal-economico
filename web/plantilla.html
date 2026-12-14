@@ -102,6 +102,7 @@ document.getElementById('temas').innerHTML = P.secciones.map(s => {
       <div class="chips" data-chips="${s.slug}"></div>
       <div class="seg" data-per="${s.slug}">${Object.keys(PERIODOS).map(p => `<button data-p="${p}">${p}</button>`).join('')}</div>
       <div class="seg" data-tr="${s.slug}" style="margin-left:0">${['Nivel', 'Interanual', 'Base 100'].map(t => `<button data-t="${t}">${t}</button>`).join('')}</div>
+      ${botonHitos()}
     </div>
     <div class="grafico"><canvas id="g-${s.slug}" aria-label="Gráfico de ${esc(s.nombre)}" role="img"></canvas></div>
     <div class="aviso" id="a-${s.slug}"></div>

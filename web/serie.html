@@ -41,6 +41,7 @@
       <h1 id="titulo"></h1>
       <div class="serie-valor"><span class="v n" id="valor"></span><span class="u" id="unidad"></span></div>
       <div class="serie-fecha" id="fecha-dato"></div>
+      <button class="boton-sec a-lab b-fav" id="fav" aria-pressed="false">☆ Guardar en favoritos</button>
       <a class="boton-sec a-lab" id="a-lab" href="laboratorio.html">Abrir en el laboratorio ›</a>
       <div class="moneda" id="moneda-serie" role="group" aria-label="Moneda" hidden><span>VER EN</span><button data-mon="USD">Dólares</button><button data-mon="ARS">Pesos</button></div>
     </div>
@@ -57,6 +58,7 @@
         <div class="seg" id="periodos" style="margin-left:0"></div>
         <div class="seg" id="transf"></div>
         <div class="seg" id="frec-tabla" hidden></div>
+        <span id="hitos-btn"></span>
       </div>
 
       <div id="vista-grafico">
@@ -77,6 +79,16 @@
         <button id="mas" class="boton" style="margin-top:12px" hidden>Mostrar más</button>
         <div class="fuente" id="fuente-tabla"></div>
       </div>
+
+      <section class="usar">
+        <div class="rotulo">USAR ESTOS DATOS</div>
+        <div class="seg usar-tabs"><button data-leng="py" class="on">Python</button><button data-leng="r">R</button><button data-leng="stata">Stata</button><button data-leng="excel">Excel</button></div>
+        <pre class="codigo" id="codigo"></pre>
+        <div class="usar-acc"><button class="boton-sec" data-copiar="codigo">Copiar código</button><span id="usar-nota"></span></div>
+        <div class="rotulo" style="margin-top:22px">CÓMO CITAR</div>
+        <p class="cita" id="cita"></p>
+        <div class="usar-acc"><button class="boton-sec" data-copiar="cita">Copiar cita</button></div>
+      </section>
     </main>
 
     <aside>
@@ -120,6 +132,29 @@ document.getElementById('fecha-dato').textContent = `Último dato: ${fechaTxt(M.
 document.getElementById('descripcion').textContent = M.descripcion;
 
 document.getElementById('a-lab').href = 'laboratorio.html?s=' + ID;
+// Favoritos
+{ const b = document.getElementById('fav'), pinta = () => { const on = favoritos().includes(ID); b.textContent = on ? '★ En favoritos' : '☆ Guardar en favoritos'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };
+  pinta(); b.addEventListener('click', () => { alternarFavorito(ID); pinta(); }); }
+document.getElementById('hitos-btn').innerHTML = botonHitos();
+// Usar en Python, R, Stata y Excel; cómo citar
+{
+  const url = `https://alejocolter.github.io/portal-economico/data/csv/${ID}.csv`;
+  const COD = {py: `import pandas as pd\n\n# ${M.nombre} (${M.unidad})\ndf = pd.read_csv("${url}", parse_dates=["fecha"], index_col="fecha")`,
+    r: `# ${M.nombre} (${M.unidad})\ndf <- read.csv("${url}")\ndf$fecha <- as.Date(df$fecha)`,
+    stata: `* ${M.nombre} (${M.unidad})\nimport delimited "${url}", clear\ngen fecha_d = date(fecha, "YMD")\nformat fecha_d %td`,
+    excel: `Datos > Obtener datos > Desde la web, y pegá esta dirección:\n${url}\n\nCon "Actualizar todo" la planilla trae el último dato.`};
+  const NOTA = {py: 'La dirección es fija: cada vez que corras el código vas a tener el dato más reciente.', r: 'La dirección es fija: el script siempre lee el último dato.',
+    stata: 'La dirección es fija: el do-file siempre lee el último dato.', excel: 'Funciona en Excel para Windows y Mac (Power Query).'};
+  const usar = l => { document.getElementById('codigo').textContent = COD[l]; document.getElementById('usar-nota').textContent = NOTA[l];
+    document.querySelectorAll('[data-leng]').forEach(b => b.classList.toggle('on', b.dataset.leng === l)); };
+  usar('py');
+  document.querySelector('.usar-tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-leng]'); if (b) usar(b.dataset.leng); });
+  const hoy = new Date(), orig = (M.fuente || '').split(/[,(;]/)[0].trim();
+  const fCons = `${hoy.getDate()} de ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][hoy.getMonth()]} de ${hoy.getFullYear()}`;
+  document.getElementById('cita').textContent = `${orig} (${hoy.getFullYear()}). ${M.nombre} [serie ${({D: 'diaria', M: 'mensual', T: 'trimestral'})[M.frecuencia] || ''}, ${M.unidad}]. Datos compilados por Colter Económico. Recuperado el ${fCons} de https://alejocolter.github.io/portal-economico/serie.html?id=${ID}`;
+  document.addEventListener('click', async ev => { const b = ev.target.closest('[data-copiar]'); if (!b) return;
+    const t = document.getElementById(b.dataset.copiar).textContent; try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = o, 1500); } catch (e) { prompt('Copiá:', t); } });
+}
 // Moneda (acciones, CEDEARs y bonos en dólares) y rendimiento de bonos
 if (M.par) {
   const box = document.getElementById('moneda-serie'); box.hidden = false;

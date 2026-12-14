@@ -20,6 +20,7 @@ secciones:
       - {slug: financieros, nombre: Financieros (MEP y CCL)}
       - {slug: informal, nombre: Informal}
       - {slug: brechas, nombre: Brechas}
+      - {slug: real, nombre: Tipo de cambio real}
 
   - slug: tasas
     nombre: Tasas de interés

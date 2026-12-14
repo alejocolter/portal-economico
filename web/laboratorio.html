@@ -73,7 +73,7 @@
     <div class="lab-atajos"><span>Ejemplos:</span><div id="atajos"></div></div>
   </div>
 
-    <div class="lab-tipos" id="tipos" role="group" aria-label="Tipo de gráfico"></div>
+    <div class="lab-tipos-fila"><div class="lab-tipos" id="tipos" role="group" aria-label="Tipo de gráfico"></div><span id="hitos-lab"></span></div>
   <p class="lab-aviso" id="aviso" hidden></p>
   <div class="lab-graf-cab"><h2 id="titulo">Elegí una o más series</h2>
     <div class="lab-acc">
@@ -100,6 +100,7 @@
 <script>
 armarCabecera();
 const $ = id => document.getElementById(id);
+document.getElementById('hitos-lab').innerHTML = botonHitos();
 const VAL = {k: ['lineas', 'area', 'columnas', 'apiladas', 'combinado', 'horizontal', 'torta', 'dispersion'], t: ['nivel', 'var', 'ia', 'acum', 'b100'], c: ['nom', 'real', 'mayorista', 'mep', 'ccl'], f: ['orig', 'M', 'T', 'A'], g: ['prom', 'ult', 'suma'], ma: ['0', '3', '6', '12']};
 const E = {s: [], k: 'lineas', t: 'nivel', c: 'nom', f: 'orig', g: 'prom', ma: '0', d: '', h: ''};
 const MAX = 6;

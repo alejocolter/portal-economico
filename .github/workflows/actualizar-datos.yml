@@ -62,6 +62,14 @@ jobs:
             python -m etl.run ${{ inputs.completo && '--completo' || '' }}
           fi
 
+      - name: Alertas y resumen semanal por Telegram
+        # Si no están cargados los secretos TELEGRAM_TOKEN y TELEGRAM_CHAT, sólo registra lo que habría enviado
+        continue-on-error: true
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+        run: python -m etl.alertas
+
       - name: Publicar la base actualizada
         run: |
           gh release view data-latest >/dev/null 2>&1 || \

@@ -201,3 +201,39 @@ function mosaicoHTML(items) {
     <div class="mos-desc">${esc(it.desc || '')}</div>
     <div class="mos-dato n">${it.dato || ''}</div></a>`).join('')}</div>`;
 }
+
+// ---------------------------------------------------------------- hitos en los gráficos
+let HITOS_ON = false;
+try { HITOS_ON = localStorage.getItem('colter_hitos') === '1'; } catch (e) { /* nada */ }
+function guardarHitos(v) { HITOS_ON = v; try { localStorage.setItem('colter_hitos', v ? '1' : '0'); } catch (e) { /* nada */ } }
+const COLOR_HITO = {politica: '#7A4FB0', cambiario: '#E8552D', deuda: '#2E8B6E', crisis: '#B4590F'};
+const pluginHitos = {id: 'hitos', afterDatasetsDraw(ch) {
+  if (!HITOS_ON || !P.hitos || !ch.scales.x || ch.scales.x.type !== 'linear') return;
+  const {ctx, chartArea: a, scales: {x}} = ch; let ultX = -1e9;
+  ctx.save(); ctx.font = '500 10px Inter, sans-serif';
+  for (const h of P.hitos) {
+    const t = Date.parse(h.f + 'T12:00:00'); if (t < x.min || t > x.max) continue;
+    const px = x.getPixelForValue(t), col = COLOR_HITO[h.k] || '#8C97AB';
+    ctx.strokeStyle = col; ctx.globalAlpha = .7; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+    if (px - ultX > 13) { ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.save(); ctx.translate(px + 3, a.top + 4); ctx.rotate(Math.PI / 2);
+      ctx.fillText(h.t.length > 28 ? h.t.slice(0, 27) + '…' : h.t, 0, 0); ctx.restore(); ultX = px; }
+  }
+  ctx.restore();
+}};
+if (window.Chart) Chart.register(pluginHitos);
+const botonHitos = () => `<button class="b-hitos ${HITOS_ON ? 'on' : ''}" data-hitos title="Marcar cambios de gobierno, devaluaciones, cepos y acuerdos de deuda">Hitos</button>`;
+document.addEventListener('click', ev => {
+  if (!ev.target.closest('[data-hitos]')) return;
+  guardarHitos(!HITOS_ON);
+  document.querySelectorAll('[data-hitos]').forEach(b => b.classList.toggle('on', HITOS_ON));
+  if (window.Chart) Object.values(Chart.instances).forEach(c => c.update('none'));
+});
+
+// ---------------------------------------------------------------- favoritos
+function favoritos() { try { return JSON.parse(localStorage.getItem('colter_favs') || '[]').filter(id => S[id]); } catch (e) { return []; } }
+function alternarFavorito(id) { const f = favoritos(), k = f.indexOf(id); if (k >= 0) f.splice(k, 1); else f.unshift(id);
+  try { localStorage.setItem('colter_favs', JSON.stringify(f.slice(0, 30))); } catch (e) { /* nada */ } return k < 0; }
+
+// ---------------------------------------------------------------- web instalable (funciona sin conexión con los últimos datos)
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

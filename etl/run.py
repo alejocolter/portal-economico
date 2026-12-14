@@ -26,6 +26,7 @@ from .sources.medios import CronistaIndice, Medios
 from .sources.a3 import A3
 from .sources.rem import Rem
 from .sources.yahoo import Yahoo
+from .sources.bcra_itcrm import BcraItcrm
 
 # Cuántos días hacia atrás se vuelve a pedir en cada corrida incremental,
 # para capturar datos revisados o cargados con demora por la fuente.
@@ -52,7 +53,8 @@ def main(argv=None) -> int:
     conectores = {"bcra": BCRA(http), "datos_gob": DatosGob(http), "argentinadatos": ArgentinaDatos(http),
                   "medios": Medios(Http()), "byma": Byma(Http()),
                   "byma_especie": BymaEspecie(Http()), "cronista_indice": CronistaIndice(Http()),
-                  "a3": A3(Http()), "rem": Rem(Http()), "yahoo": Yahoo(Http())}
+                  "a3": A3(Http()), "rem": Rem(Http()), "yahoo": Yahoo(Http()),
+                  "bcra_itcrm": BcraItcrm(Http())}
 
     con = db.conectar()
     # Si una serie cambió de fuente, se borra su historia para recargarla entera

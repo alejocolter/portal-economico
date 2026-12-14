@@ -1,0 +1,22 @@
+# Alertas por Telegram. Se evalúan al final de cada actualización de datos.
+# tipos:
+#   nuevo_dato: avisa cuando sale un dato nuevo de la serie (útil para mensuales: inflación, EMAE, REM)
+#   cruce:      avisa cuando la serie cruza alguno de los niveles (en cualquier dirección)
+#   salto:      avisa cuando la variación contra el dato anterior supera el porcentaje indicado (en valor absoluto)
+# Para agregar una alerta, copiá una línea y cambiá la serie (el id que figura en la dirección de cada serie).
+alertas:
+  - {serie: inflacion_mensual, tipo: nuevo_dato}
+  - {serie: rem_inflacion_12m, tipo: nuevo_dato}
+  - {serie: emae_desest, tipo: nuevo_dato}
+  - {serie: desempleo, tipo: nuevo_dato}
+  - {serie: pbi_desest, tipo: nuevo_dato}
+  - {serie: riesgo_pais, tipo: cruce, niveles: [500, 600, 700, 800, 900, 1000, 1200, 1500]}
+  - {serie: dolar_ccl, tipo: cruce, niveles: [1600, 1700, 1800, 1900, 2000, 2200, 2500]}
+  - {serie: dolar_mep, tipo: cruce, niveles: [1600, 1700, 1800, 1900, 2000, 2200, 2500]}
+  - {serie: dolar_ccl, tipo: salto, umbral: 3}
+  - {serie: tc_mayorista, tipo: salto, umbral: 2}
+  - {serie: idx_msci_merval, tipo: salto, umbral: 5}
+  - {serie: reservas, tipo: salto, umbral: 3}
+# Resumen semanal: se manda los lunes en la primera actualización del día.
+resumen_semanal:
+  series: [tc_mayorista, dolar_mep, dolar_ccl, dolar_blue, riesgo_pais, tamar, reservas, idx_merval_usd, com_soja_ros, com_brent]

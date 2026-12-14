@@ -52,6 +52,7 @@
 </section>
 
 <main class="por-main">
+  <div id="favs"></div>
   <div class="por-tit"><h2>Resumen del día</h2><span id="res-act"></span></div>
   <div class="resumen" id="resumen"></div>
   <div class="por-pie" id="por-pie"></div>
@@ -92,6 +93,9 @@ function itemHTML([id, et]) {
 }
 document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
   `<div class="r-col"><div class="r-tit">${t}</div>${items.map(itemHTML).join('')}</div>`).join('');
+{ const F = favoritos();
+  if (F.length) document.getElementById('favs').innerHTML = `<div class="por-tit"><h2>Tus favoritos</h2><span>Guardados en este navegador · se agregan con la estrella de cada serie</span></div>
+    <div class="resumen favs">${F.slice(0, 12).map(id => itemHTML([id, S[id].nombre.replace(/\s*\(.*\)$/, '')])).join('')}</div>`; }
 document.getElementById('res-act').textContent = `Actualizado ${P.actualizado} · la variación es contra el dato anterior`;
 document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>⇩ Base de Economía (Excel)</a>
   <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a>

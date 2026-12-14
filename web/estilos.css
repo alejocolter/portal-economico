@@ -358,3 +358,15 @@ section[hidden]{display:none!important}
 .herr-link{background:#FBFCFD;display:flex;flex-direction:column;gap:12px;justify-content:center}.herr-link a{align-self:flex-start;text-decoration:none!important}
 @media (max-width:960px){.herr{grid-template-columns:1fr}.herr-card .calc-res{grid-template-columns:1fr 1fr}.herr-card .calc-res div:nth-child(3n){border-right:1px solid #E3E8EF}.herr-card .calc-res div:nth-child(2n){border-right:0}
   .lab-tipos button span{display:none}.lab-tipos button{padding:8px 10px}}
+
+/* Hitos, favoritos, usar datos */
+.b-hitos{font:600 12px Inter,sans-serif;color:var(--gris2);background:#fff;border:1px dashed #C9D2E0;border-radius:4px;padding:6px 10px;cursor:pointer}
+.b-hitos.on{color:#fff;background:#7A4FB0;border:1px solid #7A4FB0}
+.b-fav.on{color:#B4590F;border-color:#E8B07A}
+.lab-tipos-fila{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.usar{margin-top:34px;padding-top:20px;border-top:1px solid #E3E8EF}
+.usar-tabs{margin:10px 0 8px;margin-left:0!important}
+.codigo{background:#0B1220;color:#E6EDF7;font:500 13px/1.6 'IBM Plex Mono',monospace;border-radius:6px;padding:14px 16px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:0}
+.usar-acc{display:flex;gap:12px;align-items:center;margin-top:8px;font-size:12px;color:var(--gris2);flex-wrap:wrap}
+.cita{font-size:14px;line-height:1.55;background:#F6F8FB;border-radius:6px;padding:12px 14px;margin:8px 0 0}
+.resumen.favs{margin-bottom:36px}

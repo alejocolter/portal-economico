@@ -69,6 +69,21 @@ series:
       Sirve para deflactar series nominales (pasar pesos corrientes a pesos constantes)
       y calcular inflación acumulada entre dos fechas cualesquiera.
 
+  - id: ipc_nucleo
+    nombre: IPC núcleo (índice)
+    categoria: Precios e inflación
+    subtema: inflacion
+    fuente: datos_gob
+    fuente_id: 148.3_INUCLEONAL_DICI_M_19
+    fuente_nombre: INDEC (IPC), vía datos.gob.ar
+    frecuencia: M
+    unidad: Índice dic-2016=100
+    max_dias: 75
+    descripcion: >
+      Índice de precios al consumidor núcleo, que excluye los bienes y servicios con
+      comportamiento estacional (frutas, verduras, turismo, ropa) y los regulados (tarifas,
+      combustibles, prepagas). Refleja la tendencia de fondo de la inflación.
+
   # ============ EXPECTATIVAS (REM DEL BCRA) ============
   # Mediana del Relevamiento de Expectativas de Mercado. Base histórica completa del BCRA (Excel).
   - id: rem_inflacion_12m
@@ -351,6 +366,45 @@ series:
       Cotización del dólar en el mercado informal (cuevas y arbolitos). No es un precio
       oficial; se releva de fuentes periodísticas. Se toma la cotización de venta como
       promedio de El Cronista y Ámbito Financiero.
+
+  - id: itcrm
+    nombre: Tipo de cambio real multilateral
+    categoria: Tipo de cambio
+    subtema: real
+    fuente: bcra_itcrm
+    fuente_id: "ITCRM"
+    fuente_nombre: BCRA (ITCRM, serie diaria)
+    frecuencia: D
+    unidad: Índice 17-dic-2015=100
+    max_dias: 90
+    descripcion: >
+      Índice de tipo de cambio real multilateral (ITCRM) del BCRA: el valor del peso frente a las monedas de los principales socios comerciales, ponderadas por el comercio y ajustadas por la inflación de cada país. Base 17-12-2015 = 100 (último día del cepo anterior). Un valor más alto significa un peso más barato en términos reales y más competitividad; uno más bajo, un peso apreciado.
+
+  - id: itcrb_eeuu
+    nombre: Tipo de cambio real con Estados Unidos
+    categoria: Tipo de cambio
+    subtema: real
+    fuente: bcra_itcrm
+    fuente_id: "ITCRB Estados Unidos"
+    fuente_nombre: BCRA (ITCRM, serie diaria)
+    frecuencia: D
+    unidad: Índice 17-dic-2015=100
+    max_dias: 90
+    descripcion: >
+      Tipo de cambio real bilateral con Estados Unidos (BCRA): el dólar ajustado por la inflación de ambos países. Base 17-12-2015 = 100. Un valor más alto significa un peso más barato frente al dólar en términos reales.
+
+  - id: itcrb_brasil
+    nombre: Tipo de cambio real con Brasil
+    categoria: Tipo de cambio
+    subtema: real
+    fuente: bcra_itcrm
+    fuente_id: "ITCRB Brasil"
+    fuente_nombre: BCRA (ITCRM, serie diaria)
+    frecuencia: D
+    unidad: Índice 17-dic-2015=100
+    max_dias: 90
+    descripcion: >
+      Tipo de cambio real bilateral con Brasil (BCRA): el real ajustado por la inflación de ambos países. Base 17-12-2015 = 100. Un valor más alto significa un peso más barato frente al real.
 
   # ============ TASAS DE INTERÉS ============
   - id: tamar
