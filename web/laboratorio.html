@@ -40,9 +40,12 @@
     <div>
       <div class="fecha">ARGENTINA · HERRAMIENTA</div>
       <h1>Laboratorio de series</h1>
-      <p class="lab-intro">Elegí series de Economía y Finanzas, transformalas y descargá el resultado. Todo lo que armes queda en la dirección de la página: guardala en favoritos o mandásela a alguien y abre igual.</p>
+      <p class="lab-intro">Armá gráficos con las series de Economía y Finanzas, o usá las calculadoras para hacer cuentas con datos actualizados.</p>
     </div>
   </div>
+  <div class="lab-apartados seg" role="tablist"><button data-apartado="graficos" class="on">Gráficos</button><button data-apartado="herramientas">Herramientas</button></div>
+
+  <div id="ap-graficos">
 
   <div class="lab-panel">
     <div class="lab-fila">
@@ -70,15 +73,23 @@
     <div class="lab-atajos"><span>Ejemplos:</span><div id="atajos"></div></div>
   </div>
 
+    <div class="lab-tipos" id="tipos" role="group" aria-label="Tipo de gráfico"></div>
   <p class="lab-aviso" id="aviso" hidden></p>
   <div class="lab-graf-cab"><h2 id="titulo">Elegí una o más series</h2>
     <div class="lab-acc">
       <button class="boton-sec" id="png">⇩ Imagen (PNG)</button><button class="boton-sec" id="csv">⇩ CSV</button>
       <button class="boton-sec" id="xls">⇩ Excel</button><button class="boton-sec" id="link">Copiar link</button></div></div>
+  <div class="lab-explica" id="explica" hidden></div>
   <div class="grafico lab-graf"><canvas id="lab-canvas" role="img" aria-label="Gráfico del laboratorio"></canvas></div>
   <div class="fuente" id="fuentes"></div>
   <div class="tabla-wrap"><table class="t lab-tabla" id="tabla"></table></div>
   <button class="boton-sec" id="mas" hidden>Mostrar todas las filas</button>
+  </div>
+
+  <div id="ap-herramientas" hidden>
+    <p class="lab-intro" style="margin-top:18px">Calculadoras para decisiones de todos los días. Los valores por defecto salen de los datos del portal (inflación esperada del REM, tasa de plazo fijo, dólar MEP) y se pueden cambiar.</p>
+    <div class="herr" id="herr"></div>
+  </div>
   <footer id="pie"></footer>
 </main>
 
@@ -89,8 +100,8 @@
 <script>
 armarCabecera();
 const $ = id => document.getElementById(id);
-const VAL = {t: ['nivel', 'var', 'ia', 'acum', 'b100'], c: ['nom', 'real', 'mayorista', 'mep', 'ccl'], f: ['orig', 'M', 'T', 'A'], g: ['prom', 'ult', 'suma'], ma: ['0', '3', '6', '12']};
-const E = {s: [], t: 'nivel', c: 'nom', f: 'orig', g: 'prom', ma: '0', d: '', h: ''};
+const VAL = {k: ['lineas', 'area', 'columnas', 'apiladas', 'combinado', 'horizontal', 'torta', 'dispersion'], t: ['nivel', 'var', 'ia', 'acum', 'b100'], c: ['nom', 'real', 'mayorista', 'mep', 'ccl'], f: ['orig', 'M', 'T', 'A'], g: ['prom', 'ult', 'suma'], ma: ['0', '3', '6', '12']};
+const E = {s: [], k: 'lineas', t: 'nivel', c: 'nom', f: 'orig', g: 'prom', ma: '0', d: '', h: ''};
 const MAX = 6;
 const nom = id => S[id].nombre + (S[id].par && S[id].moneda ? (S[id].moneda === 'USD' ? ' en US$' : ' en $') : '');
 const TXT_T = {nivel: '', var: 'variación vs. período anterior', ia: 'variación interanual', acum: 'variación acumulada en el año', b100: 'base 100'};
@@ -101,15 +112,15 @@ const FX = {mayorista: 'tc_mayorista', mep: 'dolar_mep', ccl: 'dolar_ccl'};
 function leerURL() {
   const q = new URLSearchParams(location.search);
   E.s = (q.get('s') || '').split(',').filter(id => S[id]).slice(0, MAX);
-  for (const k of ['t', 'c', 'f', 'g', 'ma']) if (VAL[k].includes(q.get(k))) E[k] = q.get(k);
+  for (const k of ['k', 't', 'c', 'f', 'g', 'ma']) if (VAL[k].includes(q.get(k))) E[k] = q.get(k);
   for (const k of ['d', 'h']) if (/^\d{4}-\d{2}$/.test(q.get(k) || '')) E[k] = q.get(k);
 }
 function escribirURL() {
   const q = new URLSearchParams();
   if (E.s.length) q.set('s', E.s.join(','));
-  for (const k of ['t', 'c', 'f', 'g', 'ma']) if (E[k] !== VAL[k][0]) q.set(k, E[k]);
+  for (const k of ['k', 't', 'c', 'f', 'g', 'ma']) if (E[k] !== VAL[k][0]) q.set(k, E[k]);
   for (const k of ['d', 'h']) if (E[k]) q.set(k, E[k]);
-  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
 }
 
 // ---------- utilidades de fechas
@@ -191,8 +202,8 @@ async function auxiliares() {
   return aux;
 }
 async function calcular() {
-  escribirURL(); pintarControles();
-  if (!E.s.length) { if (G) G.destroy(); G = null; $('tabla').innerHTML = ''; $('fuentes').innerHTML = ''; $('titulo').textContent = 'Elegí una o más series'; $('aviso').hidden = true; $('mas').hidden = true; return; }
+  escribirURL(); pintarControles(); pintarTipos();
+  if (!E.s.length) { if (G) G.destroy(); G = null; $('explica').hidden = true; $('tabla').innerHTML = ''; $('fuentes').innerHTML = ''; $('titulo').textContent = 'Elegí una o más series'; $('aviso').hidden = true; $('mas').hidden = true; return; }
   const aux = await auxiliares();
   R = await Promise.all(E.s.map(id => serieProcesada(id, aux)));
   if (E.t === 'b100') {
@@ -208,24 +219,138 @@ async function calcular() {
   $('aviso').hidden = !notas.length; $('aviso').innerHTML = notas.map(esc).join('<br>');
   const extra = [E.t === 'b100' && E.baseTxt ? `base 100 = ${E.baseTxt}` : TXT_T[E.t], TXT_C[E.c] && !R.every(r => r.nota) ? TXT_C[E.c] : '', +E.ma > 1 ? `promedio móvil de ${E.ma}` : ''].filter(Boolean).join(', ');
   $('titulo').textContent = (R.length === 1 ? S[R[0].id].nombre : R.map(r => nom(r.id).replace(/\s*\(.*\)$/, '')).join(' · ')) + (extra ? ` (${extra})` : '');
-  dibujar(); tabla();
+  const av = avisosTipo(); if (av.length) { $('aviso').hidden = false; $('aviso').innerHTML += ($('aviso').innerHTML ? '<br>' : '') + av.map(esc).join('<br>'); }
+  dibujar(); tabla(); explicar(aux);
   $('fuentes').innerHTML = '<b>Fuentes:</b> ' + esc([...new Set(R.map(r => S[r.id].fuente))].join(' · ')) + (E.c === 'real' ? ' · Deflactor: IPC (INDEC)' : FX[E.c] ? ` · Tipo de cambio: ${S[FX[E.c]].nombre}` : '');
 }
+const TIPOS = [['lineas', 'Líneas'], ['area', 'Área'], ['columnas', 'Columnas'], ['apiladas', 'Columnas apiladas'], ['combinado', 'Combinado'],
+  ['horizontal', 'Barras: último dato'], ['torta', 'Torta: último dato'], ['dispersion', 'Dispersión (X contra Y)']];
+const ICONOS = {lineas: '<path d="M2 14l5-6 4 3 7-8"/>', area: '<path d="M2 16V12l5-5 4 3 7-7v13z" fill="currentColor" opacity=".35"/><path d="M2 12l5-5 4 3 7-7"/>',
+  columnas: '<path d="M3 16V9M8 16V4M13 16v-6M18 16V7" stroke-width="3"/>', apiladas: '<path d="M4 16v-5M10 16v-8M16 16v-11" stroke-width="4"/><path d="M4 11V7M10 8V5M16 5V2" stroke-width="4" opacity=".4"/>',
+  combinado: '<path d="M4 16v-5M10 16v-8M16 16v-6" stroke-width="3" opacity=".45"/><path d="M2 9l6-5 5 4 6-6"/>', horizontal: '<path d="M2 4h12M2 9h16M2 14h8" stroke-width="3"/>',
+  torta: '<circle cx="10" cy="10" r="7"/><path d="M10 3v7h7"/>', dispersion: '<circle cx="5" cy="13" r="1.3" fill="currentColor"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="5" r="1.3" fill="currentColor"/><path d="M3 15L17 4" opacity=".5"/>'};
+function pintarTipos() {
+  $('tipos').innerHTML = TIPOS.map(([k, l]) => `<button data-tipo="${k}" class="${E.k === k ? 'on' : ''}" title="${l}"><svg viewBox="0 0 20 18" width="20" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${ICONOS[k]}</svg><span>${l}</span></button>`).join('');
+}
+const alfa = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
+function ultimos() { return R.filter(r => r.pts.length).map(r => ({r, p: r.pts[r.pts.length - 1]})); }
+function pareja() {
+  if (R.length < 2) return [];
+  const [a, b] = R, mb = new Map(b.pts.map(p => [p.x, p.y]));
+  return a.pts.filter(p => mb.has(p.x)).map(p => ({x: p.y, y: mb.get(p.x), f: p.x}));
+}
+function regresion(pts) {
+  const n = pts.length; if (n < 3) return null;
+  const mx = pts.reduce((s, p) => s + p.x, 0) / n, my = pts.reduce((s, p) => s + p.y, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0; for (const p of pts) { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; }
+  if (!sxx || !syy) return null; const b = sxy / sxx; return {b, a: my - b * mx, r: sxy / Math.sqrt(sxx * syy), n};
+}
 function dibujar() {
-  if (G) G.destroy();
+  if (G) G.destroy(); G = null;
   const unidades = [...new Set(R.map(r => r.unidad))];
-  const sets = R.map((r, k) => ({label: nom(r.id), data: r.pts, borderColor: COLORES[k], backgroundColor: COLORES[k], borderWidth: 2, pointRadius: r.pts.length < 40 ? 2 : 0,
-    pointHoverRadius: 4, tension: 0, unidad: r.unidad, frec: r.frec, yAxisID: unidades.length === 2 && r.unidad === unidades[1] ? 'y2' : 'y'}));
+  const fondo = {id: 'fondo', beforeDraw: c => { const x = c.ctx; x.save(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.restore(); }};
   const eje = (pos, u) => ({position: pos, grid: {color: pos === 'left' ? '#EEF1F5' : 'transparent'}, border: {display: false},
-    ticks: {color: '#8C97AB', font: {size: 11}, callback: v => fmtN(v, Math.abs(v) >= 10 ? 0 : 1)}, title: {display: true, text: u, color: '#8C97AB', font: {size: 11}}});
-  G = new Chart($('lab-canvas'), {type: 'line', data: {datasets: sets}, plugins: [{id: 'fondo', beforeDraw: c => { const x = c.ctx; x.save(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.restore(); }}],
-    options: {responsive: true, maintainAspectRatio: false, animation: false, normalized: true, interaction: {mode: 'nearest', axis: 'x', intersect: false},
-      plugins: {legend: {display: R.length > 1, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Inter', size: 12}}},
-        tooltip: {backgroundColor: '#0B1220', padding: 10, callbacks: {title: it => etiqueta(it[0].parsed.x, it[0].dataset.frec), label: it => ` ${it.dataset.label}: ${fmtN(it.parsed.y, 2)} ${it.dataset.unidad}`}}},
-      scales: {x: {type: 'linear', min: Math.min(...R.map(r => r.pts.length ? r.pts[0].x : Infinity)), max: Math.max(...R.map(r => r.pts.length ? r.pts[r.pts.length - 1].x : -Infinity)), grid: {display: false}, border: {color: '#C9D2E0'}, ticks: {color: '#8C97AB', font: {size: 11}, maxTicksLimit: 8, maxRotation: 0,
-          callback: v => { const d = new Date(v); return `${MESES[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`; }}},
-        y: eje('left', unidades.length > 2 ? 'Varias unidades' : unidades[0]), ...(unidades.length === 2 ? {y2: eje('right', unidades[1])} : {})}}});
-  if (unidades.length > 2) { $('aviso').hidden = false; $('aviso').innerHTML += (($('aviso').innerHTML ? '<br>' : '') + 'Hay más de dos unidades distintas en un mismo eje: conviene transformar (por ejemplo, base 100 o variación interanual).'); }
+    ticks: {color: '#8C97AB', font: {size: 11}, callback: v => fmtN(v, Math.abs(v) >= 10 ? 0 : 1)}, title: {display: !!u, text: u, color: '#8C97AB', font: {size: 11}}});
+  const leyenda = {display: true, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Inter', size: 12}}};
+  const tip = {backgroundColor: '#0B1220', padding: 10};
+  const base = {responsive: true, maintainAspectRatio: false, animation: false};
+  const k = E.k;
+  if (k === 'torta' || k === 'horizontal') {
+    const U = ultimos();
+    const pos = k === 'torta' ? U.filter(u => u.p.y > 0) : U;
+    G = new Chart($('lab-canvas'), {type: k === 'torta' ? 'doughnut' : 'bar', plugins: [fondo],
+      data: {labels: pos.map(u => nom(u.r.id)), datasets: [{data: pos.map(u => u.p.y), backgroundColor: pos.map(u => COLORES[R.indexOf(u.r)]), borderWidth: k === 'torta' ? 2 : 0, borderColor: '#fff'}]},
+      options: {...base, indexAxis: 'y', cutout: '55%', plugins: {legend: k === 'torta' ? {...leyenda, position: 'right'} : {display: false},
+        tooltip: {...tip, callbacks: {label: it => ` ${fmtN(it.raw, 2)} ${pos[it.dataIndex].r.unidad} · ${etiqueta(pos[it.dataIndex].p.x, pos[it.dataIndex].r.frec)}` +
+          (k === 'torta' ? ` · ${fmtN(it.raw / pos.reduce((s, u) => s + u.p.y, 0) * 100, 1)}%` : '')}}},
+        ...(k === 'horizontal' ? {scales: {x: eje('left', unidades.length === 1 ? unidades[0] : ''), y: {grid: {display: false}, ticks: {font: {size: 12}, color: '#0B1220'}}}} : {})}});
+    return;
+  }
+  if (k === 'dispersion') {
+    const pts = pareja(), reg = regresion(pts);
+    const sets = [{label: `${nom(R[0].id)} (X) contra ${nom(R[1].id)} (Y)`, data: pts, backgroundColor: alfa(COLORES[0], .55), pointRadius: pts.length > 300 ? 2 : 3.5, type: 'scatter'}];
+    if (reg) { const xs = pts.map(p => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
+      sets.push({label: 'Recta de tendencia', data: [{x: x0, y: reg.a + reg.b * x0}, {x: x1, y: reg.a + reg.b * x1}], type: 'line', borderColor: '#E8552D', borderWidth: 2, pointRadius: 0, borderDash: [6, 4]}); }
+    G = new Chart($('lab-canvas'), {type: 'scatter', data: {datasets: sets}, plugins: [fondo],
+      options: {...base, plugins: {legend: leyenda, tooltip: {...tip, callbacks: {label: it => it.raw.f ? ` ${etiqueta(it.raw.f, R[0].frec)}: X ${fmtN(it.raw.x, 2)} · Y ${fmtN(it.raw.y, 2)}` : ' tendencia'}}},
+        scales: {x: {...eje('left', `${nom(R[0].id)} [${R[0].unidad}]`), position: 'bottom', grid: {color: '#F3F5F8'}}, y: eje('left', `${nom(R[1].id)} [${R[1].unidad}]`)}}});
+    return;
+  }
+  const cat = ['columnas', 'apiladas', 'combinado'].includes(k);
+  const ejeDe = r => unidades.length === 2 && r.unidad === unidades[1] ? 'y2' : 'y';
+  let datos, labels = null;
+  if (cat) { const {xs, maps, frec} = matriz(); const asc = xs.slice().reverse(); labels = asc.map(x => etiqueta(x, frec)); datos = maps.map(m => asc.map(x => m.has(x) ? m.get(x) : null)); }
+  const sets = R.map((r, i) => {
+    const comun = {label: nom(r.id), borderColor: COLORES[i], backgroundColor: COLORES[i], unidad: r.unidad, frec: r.frec, yAxisID: k === 'apiladas' ? 'y' : ejeDe(r)};
+    if (cat) {
+      const comoLinea = k === 'combinado' && i > 0;
+      return {...comun, type: comoLinea ? 'line' : 'bar', data: datos[i], borderWidth: comoLinea ? 2 : 0, pointRadius: 0, spanGaps: true, order: comoLinea ? 0 : 1,
+        backgroundColor: comoLinea ? COLORES[i] : alfa(COLORES[i], .85), stack: k === 'apiladas' ? 'pila' : undefined};
+    }
+    return {...comun, data: r.pts, borderWidth: 2, pointRadius: r.pts.length < 40 ? 2 : 0, pointHoverRadius: 4, tension: 0,
+      fill: k === 'area' ? (R.length > 1 ? false : 'origin') : false, backgroundColor: k === 'area' ? alfa(COLORES[i], R.length > 1 ? .12 : .18) : COLORES[i],
+      ...(k === 'area' && R.length > 1 ? {fill: 'origin'} : {})};
+  });
+  const ejeX = cat ? {type: 'category', stacked: k === 'apiladas', grid: {display: false}, border: {color: '#C9D2E0'}, ticks: {color: '#8C97AB', font: {size: 11}, maxTicksLimit: 12, maxRotation: 0, autoSkip: true}}
+    : {type: 'linear', min: Math.min(...R.map(r => r.pts.length ? r.pts[0].x : Infinity)), max: Math.max(...R.map(r => r.pts.length ? r.pts[r.pts.length - 1].x : -Infinity)), grid: {display: false}, border: {color: '#C9D2E0'},
+       ticks: {color: '#8C97AB', font: {size: 11}, maxTicksLimit: 8, maxRotation: 0, callback: v => { const d = new Date(v); return `${MESES[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`; }}};
+  G = new Chart($('lab-canvas'), {type: cat ? 'bar' : 'line', data: {labels: labels || undefined, datasets: sets}, plugins: [fondo],
+    options: {...base, normalized: true, interaction: {mode: cat ? 'index' : 'nearest', axis: 'x', intersect: false},
+      plugins: {legend: {...leyenda, display: R.length > 1}, tooltip: {...tip, callbacks: {title: it => cat ? it[0].label : etiqueta(it[0].parsed.x, it[0].dataset.frec), label: it => it.parsed.y == null ? null : ` ${it.dataset.label}: ${fmtN(it.parsed.y, 2)} ${it.dataset.unidad}`}}},
+      scales: {x: ejeX, y: {...eje('left', unidades.length > 2 || (k === 'apiladas' && unidades.length > 1) ? 'Varias unidades' : unidades[0]), stacked: k === 'apiladas'},
+        ...(unidades.length === 2 && k !== 'apiladas' ? {y2: eje('right', unidades[1])} : {})}}});
+}
+function avisosTipo() {
+  const out = [], U = ultimos(), unidades = [...new Set(R.map(r => r.unidad))];
+  if ((E.k === 'lineas' || E.k === 'area' || E.k === 'combinado') && unidades.length > 2) out.push('Hay más de dos unidades distintas: conviene transformar (por ejemplo, base 100 o variación interanual) para compararlas en un mismo eje.');
+  if (['columnas', 'apiladas', 'combinado'].includes(E.k) && R.some(r => r.pts.length > 200)) out.push('Hay muchos datos para un gráfico de columnas: probá con frecuencia mensual o anual, o acortá el período.');
+  if (E.k === 'apiladas' && unidades.length > 1) out.push('Las columnas apiladas suman valores: sólo tienen sentido si todas las series están en la misma unidad.');
+  if ((E.k === 'torta' || E.k === 'horizontal') && unidades.length > 1) out.push('Las series tienen unidades distintas: la comparación del último dato no es directa.');
+  if (E.k === 'torta' && U.some(u => u.p.y <= 0)) out.push('La torta sólo muestra valores positivos; las series con valores negativos o cero quedaron afuera.');
+  if (E.k === 'dispersion' && R.length < 2) out.push('La dispersión necesita al menos dos series: la primera va en el eje X y la segunda en el eje Y.');
+  if (E.k === 'dispersion' && R.length >= 2 && pareja().length < 3) out.push('Las dos primeras series casi no tienen fechas en común: elegí frecuencia mensual para alinearlas.');
+  return out;
+}
+
+// ---------- explicación en palabras
+const fuenteCorta = id => S[id].fuente.split(/[,(]/)[0].trim();
+const FREC_TXT = {D: 'diaria', M: 'mensual', T: 'trimestral', A: 'anual'};
+function cambioTxt(r, a, b) {
+  if (a == null || b == null) return '';
+  if (/^(%|pp)$|%|puntos|pb/i.test(r.unidad) || E.t !== 'nivel' && E.t !== 'b100') { const d = b - a; return `${d >= 0 ? 'subió' : 'bajó'} ${fmtN(Math.abs(d), 1)} ${E.t === 'nivel' && /puntos|pb/i.test(r.unidad) ? 'puntos' : 'puntos porcentuales'}`; }
+  if (!a) return ''; const v = (b / a - 1) * 100; return `${v >= 0 ? 'aumentó' : 'cayó'} ${fmtN(Math.abs(v), 1)}%`;
+}
+function explicar(aux) {
+  if (!R.length) { $('explica').hidden = true; return; }
+  const n = R.length, lst = R.map(r => `<b>${esc(nom(r.id))}</b> (${esc(S[r.id].unidad)}, ${FREC_TXT[S[r.id].frecuencia]}, ${esc(fuenteCorta(r.id))})`);
+  const p = [];
+  p.push(n === 1 ? `Estás viendo ${lst[0]}.` : `Estás comparando ${n} series: ${lst.slice(0, -1).join(', ')} y ${lst[n - 1]}.`);
+  const pasos = [];
+  if (E.c === 'real') pasos.push(`cada valor en pesos se lleva a <b>pesos de ${aux.ipcMes}</b>: se multiplica por la inflación acumulada (IPC del INDEC) entre su fecha y ese mes, así se comparan montos de distintos momentos sin el efecto de la suba de precios`);
+  if (FX[E.c]) pasos.push(`cada valor en pesos se divide por el <b>${esc(S[FX[E.c]].nombre)}</b> de su fecha, para expresarlo en dólares`);
+  if (E.f !== 'orig') pasos.push(`las series se agrupan en frecuencia <b>${FREC_TXT[E.f]}</b> tomando ${({prom: 'el promedio', ult: 'el último dato', suma: 'la suma'})[E.g]} de cada período`);
+  if (E.t === 'var') pasos.push('se calcula la <b>variación contra el período anterior</b> (en puntos porcentuales para las tasas)');
+  if (E.t === 'ia') pasos.push('se calcula la <b>variación interanual</b>: cada dato contra el mismo período del año anterior, lo que elimina la estacionalidad');
+  if (E.t === 'acum') pasos.push('se calcula la <b>variación acumulada en el año</b>: cada dato contra el cierre del año anterior');
+  if (E.t === 'b100') pasos.push(`se pasan a <b>índice base 100</b> en ${E.baseTxt || 'la primera fecha en común'}: todas arrancan en 100, así se ve cuál creció más en proporción aunque tengan unidades distintas`);
+  if (+E.ma > 1) pasos.push(`se suaviza con un <b>promedio móvil de ${E.ma} períodos</b>, que filtra los movimientos de corto plazo`);
+  if (pasos.length) p.push('Para eso, ' + pasos.join('; después, ') + '.');
+  const res = R.filter(r => r.pts.length > 1).map(r => { const a = r.pts[0], b = r.pts[r.pts.length - 1];
+    return `${esc(nom(r.id))} pasó de ${fmtN(a.y, 2)} (${etiqueta(a.x, r.frec)}) a ${fmtN(b.y, 2)} (${etiqueta(b.x, r.frec)})${E.t === 'nivel' || E.t === 'b100' ? ', es decir que ' + cambioTxt(r, a.y, b.y) : ''}`; });
+  if (res.length) p.push('En el período elegido, ' + res.join('; ') + '.');
+  if (n >= 2 && (E.t === 'b100' || new Set(R.map(r => r.unidad)).size === 1) && R.every(r => r.pts.length)) {
+    const fin = R.map(r => ({r, y: r.pts[r.pts.length - 1].y})).sort((a, b) => b.y - a.y);
+    if (E.t === 'b100') p.push(`La que más creció en proporción es <b>${esc(nom(fin[0].r.id))}</b> y la que menos, <b>${esc(nom(fin[fin.length - 1].r.id))}</b>.`);
+    else if (n === 2 && fin[1].y > 0 && E.t === 'nivel') p.push(`Al último dato, ${esc(nom(fin[0].r.id))} es ${fmtN(fin[0].y / fin[1].y, 2)} veces ${esc(nom(fin[1].r.id))} (una diferencia de ${fmtN((fin[0].y / fin[1].y - 1) * 100, 1)}%).`);
+  }
+  if (n >= 2) { const reg = regresion(pareja());
+    if (reg) { const r = reg.r, f = Math.abs(r) > .8 ? 'muy fuerte' : Math.abs(r) > .6 ? 'fuerte' : Math.abs(r) > .3 ? 'moderada' : 'débil';
+      p.push(`La correlación entre las dos primeras series es de <b>${fmtN(r, 2)}</b> (${f} y ${r >= 0 ? 'positiva: tienden a moverse en la misma dirección' : 'negativa: cuando una sube, la otra tiende a bajar'}), calculada sobre ${reg.n} fechas en común. Que se muevan juntas no significa que una cause a la otra.` +
+        (E.k === 'dispersion' ? ` La recta de tendencia indica que, en promedio, cuando ${esc(nom(R[0].id))} sube 1, ${esc(nom(R[1].id))} cambia ${fmtN(reg.b, 3)}.` : '')); } }
+  if ((E.k === 'torta' || E.k === 'horizontal') && n) p.push(`El gráfico usa el último dato de cada serie${E.k === 'torta' ? ' y muestra qué parte del total representa cada una' : ''}.`);
+  if (!['torta', 'horizontal', 'dispersion', 'apiladas'].includes(E.k) && new Set(R.map(r => r.unidad)).size === 2) p.push(`Como hay dos unidades distintas, las series en ${esc(R.map(r => r.unidad).filter((u, i, a) => a.indexOf(u) === i)[1])} se leen en el eje derecho.`);
+  $('explica').innerHTML = `<div class="rotulo">QUÉ ESTÁS VIENDO</div><p>${p.join(' ')}</p>`;
+  $('explica').hidden = false;
 }
 const etiqueta = (x, f) => { const d = new Date(x), y = d.getUTCFullYear(), m = d.getUTCMonth();
   return f === 'A' ? `${y}` : f === 'T' ? `${['I', 'II', 'III', 'IV'][Math.floor(m / 3)]} trim ${y}` : f === 'M' ? `${MESES[m]} ${y}` : `${String(d.getUTCDate()).padStart(2, '0')}/${String(m + 1).padStart(2, '0')}/${y}`; };
@@ -262,8 +387,10 @@ const ATAJOS = [
   ['Soja: Rosario vs. Chicago', {s: ['com_soja_ros', 'com_soja_cbot'], f: 'M', d: '2019-01'}]];
 $('atajos').innerHTML = ATAJOS.filter(([, a]) => a.s.every(id => S[id])).map(([l], i) => `<button class="chip" data-atajo="${i}">${l}</button>`).join('');
 document.addEventListener('click', ev => {
+  const tp = ev.target.closest('[data-tipo]'); if (tp) { E.k = tp.dataset.tipo; return calcular(); }
+  const ap = ev.target.closest('[data-apartado]'); if (ap) { location.hash = ap.dataset.apartado === 'herramientas' ? 'herramientas' : ''; return; }
   const q = ev.target.closest('[data-quitar]'); if (q) { E.s = E.s.filter(x => x !== q.dataset.quitar); return calcular(); }
-  const a = ev.target.closest('[data-atajo]'); if (a) { Object.assign(E, {t: 'nivel', c: 'nom', f: 'orig', g: 'prom', ma: '0', d: '', h: ''}, ATAJOS[+a.dataset.atajo][1]); return calcular(); }
+  const a = ev.target.closest('[data-atajo]'); if (a) { Object.assign(E, {k: 'lineas', t: 'nivel', c: 'nom', f: 'orig', g: 'prom', ma: '0', d: '', h: ''}, ATAJOS[+a.dataset.atajo][1]); return calcular(); }
 });
 for (const k of ['t', 'c', 'f', 'g', 'ma', 'd', 'h']) $(k).addEventListener('change', () => { E[k] = $(k).value; calcular(); });
 $('add').addEventListener('change', ev => {
@@ -302,6 +429,140 @@ $('png').addEventListener('click', () => { if (!G) return;
 $('link').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('link').textContent = '¡Copiado!'; }
   catch (e) { prompt('Copiá este link:', location.href); } setTimeout(() => { $('link').textContent = 'Copiar link'; }, 1800); });
 $('pie').innerHTML = `<b>Colter Económico</b> · Los cálculos se hacen en tu navegador con las mismas series del portal. Pesos constantes: deflactado por el IPC nivel general del INDEC. Dólares: cada dato dividido por el tipo de cambio de su fecha (promedio del mes para series mensuales).`;
+// ================= HERRAMIENTAS =================
+const num = v => { const x = parseFloat(String(v).replace(/\./g, '').replace(',', '.')); return isNaN(x) ? 0 : x; };
+const campo = (id, l, v, dec = 0, extra = '') => `<label><span>${l}</span><input id="${id}" inputmode="decimal" value="${v == null ? '' : fmtN(v, dec)}" ${extra}></label>`;
+const res = filas => filas.map(([a, b, dest]) => `<div class="${dest ? 'dest' : ''}"><span>${a}</span><b class="n">${b}</b></div>`).join('');
+const pesos = v => '$ ' + fmtN(v, 0);
+// valores de referencia del portal
+const INF_M = S.rem_ipc_mes ? S.rem_ipc_mes.ultimo : 2;             // inflación mensual esperada (REM)
+const INF_12 = S.rem_inflacion_12m ? S.rem_inflacion_12m.ultimo : 25; // inflación 12 meses esperada (REM)
+const INF_M12 = (Math.pow(1 + INF_12 / 100, 1 / 12) - 1) * 100;       // promedio mensual implícito
+const TNA_PF = S.tasa_plazo_fijo_30d ? S.tasa_plazo_fijo_30d.ultimo : 25;
+const remTxt = S.rem_inflacion_12m ? `REM de ${MESES[+S.rem_inflacion_12m.fecha.slice(5, 7) - 1]}` : 'REM';
+const HOY = new Date(), mesHoy = `${HOY.getFullYear()}-${String(HOY.getMonth() + 1).padStart(2, '0')}`;
+
+const CALCS = [
+ {id: 'ic', t: 'Interés compuesto', d: 'Cuánto junta una inversión con interés que se reinvierte, con o sin aportes mensuales, y cuánto es eso descontando la inflación.',
+  html: () => campo('ic-cap', 'Capital inicial ($)', 1000000) + campo('ic-ap', 'Aporte mensual ($)', 0) + campo('ic-tasa', 'Tasa (%)', TNA_PF, 2) +
+    `<label><span>Tipo de tasa</span><select id="ic-tipo"><option value="tna">TNA (capitaliza cada mes)</option><option value="tea">TEA</option><option value="tem">TEM</option></select></label>` +
+    campo('ic-n', 'Plazo (meses)', 12) + campo('ic-inf', `Inflación mensual esperada (%) · ${remTxt}`, INF_M12, 2),
+  calc: () => {
+    const cap = num($('ic-cap').value), ap = num($('ic-ap').value), t = num($('ic-tasa').value) / 100, n = Math.round(num($('ic-n').value)), inf = num($('ic-inf').value) / 100, tipo = $('ic-tipo').value;
+    const tem = tipo === 'tem' ? t : tipo === 'tea' ? Math.pow(1 + t, 1 / 12) - 1 : t / 12;
+    let saldo = cap; const serie = [cap];
+    for (let i = 1; i <= n; i++) { saldo = saldo * (1 + tem) + ap; serie.push(saldo); }
+    const puesto = cap + ap * n, real = saldo / Math.pow(1 + inf, n);
+    const remReal = (Math.pow((1 + tem) / (1 + inf), 12) - 1) * 100;
+    return {r: res([['Monto final', pesos(saldo), 1], ['Total que pusiste', pesos(puesto)], ['Intereses ganados', pesos(saldo - puesto)],
+      ['Monto final en pesos de hoy', pesos(real), 1], ['Tasa efectiva mensual', fmtN(tem * 100, 2) + '%'], ['Rendimiento real anual', fmtN(remReal, 1) + '%']]),
+      txt: `A una tasa efectiva mensual de ${fmtN(tem * 100, 2)}%, en ${n} meses ${pesos(puesto)} se convierten en ${pesos(saldo)}. Si la inflación es de ${fmtN(inf * 100, 2)}% por mes, ese monto equivale a ${pesos(real)} de hoy: ${real >= puesto ? 'le ganás' : 'perdés contra'} la inflación ${real >= puesto ? 'por' : ''} ${pesos(Math.abs(real - puesto))}.`,
+      graf: {labels: serie.map((_, i) => 'Mes ' + i), sets: [['Monto nominal', serie], ['En pesos de hoy', serie.map((v, i) => v / Math.pow(1 + inf, i))]]}};
+  }},
+ {id: 'cc', t: '¿Cuotas o contado?', d: 'Compara el precio de contado con el valor de hoy de las cuotas, descontadas por la inflación esperada o por lo que rendiría la plata en un plazo fijo.',
+  html: () => campo('cc-cont', 'Precio de contado ($)', 100000) + campo('cc-n', 'Cantidad de cuotas', 6) + campo('cc-cuota', 'Valor de cada cuota ($)', 18000) +
+    `<label><span>Primera cuota</span><select id="cc-pri"><option value="1">El mes que viene</option><option value="0">Hoy</option></select></label>` +
+    `<label><span>Descontar con</span><select id="cc-tasa"><option value="inf">Inflación esperada (${remTxt})</option><option value="pf">Tasa de plazo fijo (${fmtN(TNA_PF, 1)}% TNA)</option><option value="otra">Otra tasa mensual</option></select></label>` +
+    campo('cc-otra', 'Otra tasa mensual (%)', INF_M12, 2),
+  calc: () => {
+    const cont = num($('cc-cont').value), n = Math.round(num($('cc-n').value)), cuota = num($('cc-cuota').value), pri = +$('cc-pri').value, modo = $('cc-tasa').value;
+    $('cc-otra').closest('label').style.opacity = modo === 'otra' ? 1 : .45;
+    const r = modo === 'inf' ? INF_M12 / 100 : modo === 'pf' ? TNA_PF / 100 / 12 : num($('cc-otra').value) / 100;
+    let vp = 0; for (let i = 0; i < n; i++) vp += cuota / Math.pow(1 + r, i + pri);
+    // tasa implícita de la financiación: la que iguala las cuotas al contado
+    let lo = -0.5, hi = 1; const vpr = x => { let s = 0; for (let i = 0; i < n; i++) s += cuota / Math.pow(1 + x, i + pri); return s; };
+    for (let k = 0; k < 100; k++) { const m = (lo + hi) / 2; vpr(m) > cont ? lo = m : hi = m; }
+    const impl = (lo + hi) / 2, conv = vp < cont;
+    return {r: res([['Total en cuotas', pesos(cuota * n)], ['Recargo nominal', fmtN((cuota * n / cont - 1) * 100, 1) + '%'], ['Las cuotas valen hoy', pesos(vp), 1],
+      ['Contado', pesos(cont)], ['Tasa implícita de la financiación', fmtN(impl * 100, 2) + '% mensual'], ['Tasa usada para descontar', fmtN(r * 100, 2) + '% mensual']]),
+      txt: `<b>${conv ? 'Conviene pagar en cuotas' : 'Conviene pagar de contado'}.</b> Pagadas en el tiempo, las ${n} cuotas de ${pesos(cuota)} equivalen hoy a ${pesos(vp)}, ${fmtN(Math.abs(vp / cont - 1) * 100, 1)}% ${conv ? 'menos' : 'más'} que el contado. ` +
+        `La financiación te cobra ${fmtN(impl * 100, 2)}% por mes; ${conv ? 'es menos' : 'es más'} que el ${fmtN(r * 100, 2)}% mensual con el que se descuenta. ${conv ? 'Ojo: sólo conviene si la plata que no gastás hoy la ponés a rendir o la cuidás de la inflación.' : ''}`};
+  }},
+ {id: 'ai', t: '¿Cuánto vale hoy?', d: 'Actualiza un monto de pesos de cualquier mes por la inflación del INDEC, y muestra a cuántos dólares equivalía entonces y ahora.',
+  html: () => campo('ai-monto', 'Monto ($)', 100000) + `<label><span>Mes de origen</span><input id="ai-desde" type="month" value="2021-01"></label>` +
+    `<label><span>Mes de destino</span><input id="ai-hasta" type="month" value="${S.ipc_nivel.fecha.slice(0, 7)}"></label>` +
+    `<label><span>Dólar para comparar</span><select id="ai-fx"><option value="dolar_mep">MEP</option><option value="dolar_ccl">CCL</option><option value="tc_mayorista">Oficial mayorista</option><option value="dolar_blue">Blue</option></select></label>`,
+  async: true,
+  calc: async () => {
+    const monto = num($('ai-monto').value), d = $('ai-desde').value, h = $('ai-hasta').value, fxId = $('ai-fx').value;
+    const ipc = await cargarSerie('ipc_nivel'), m = new Map(ipc.map(p => [p.f.slice(0, 7), p.y]));
+    const ult = ipc[ipc.length - 1].f.slice(0, 7), h2 = h > ult ? ult : h;
+    if (!m.has(d)) return {r: '', txt: `No hay IPC para ${d}: la serie arranca en ${ipc[0].f.slice(0, 7)}.`};
+    const f = m.get(h2) / m.get(d), act = monto * f;
+    const fx = promedioMensual((await cargarSerie(fxId)).map(p => ({x: p.x, y: p.y}))), bm = buscador(fx);
+    const tcD = bm(ts(+d.slice(0, 4), +d.slice(5) - 1)), tcH = bm(ts(+h2.slice(0, 4), +h2.slice(5) - 1));
+    const etM = x => `${MESES[+x.slice(5) - 1]} ${x.slice(0, 4)}`;
+    return {r: res([['Monto actualizado', pesos(act), 1], ['Inflación acumulada', fmtN((f - 1) * 100, 1) + '%'], ['Veces que aumentaron los precios', fmtN(f, 2) + ' veces'],
+      ['En dólares en el origen', tcD ? 'US$ ' + fmtN(monto / tcD, 0) : '–'], ['El monto actualizado en dólares hoy', tcH ? 'US$ ' + fmtN(act / tcH, 0) : '–'], [`Dólar ${etM(d)} → ${etM(h2)}`, tcD && tcH ? `$${fmtN(tcD, 0)} → $${fmtN(tcH, 0)}` : '–']]),
+      txt: `Con una inflación acumulada de ${fmtN((f - 1) * 100, 1)}% entre ${etM(d)} y ${etM(h2)}, ${pesos(monto)} de entonces equivalen a <b>${pesos(act)}</b> de ${etM(h2)}.` +
+        (tcD && tcH ? ` En dólares (${S[fxId].nombre.replace(/\s*\(.*\)/, '')}, promedio del mes), esa plata valía US$ ${fmtN(monto / tcD, 0)} y el monto actualizado vale US$ ${fmtN(act / tcH, 0)}: ${act / tcH > monto / tcD ? 'los precios en pesos subieron más que el dólar (el dólar se abarató en términos reales)' : 'el dólar subió más que los precios (se encareció en términos reales)'}.` : '') +
+        (!tcD ? ` No hay cotización de ese dólar para ${etM(d)}: probá con el oficial mayorista, que tiene más historia.` : '') +
+        (h > ult ? ` El último IPC publicado es de ${etM(ult)}.` : '')};
+  }},
+ {id: 'al', t: 'Ajuste de alquiler', d: 'Calcula cuánto debería valer hoy un alquiler según el índice del contrato y la frecuencia de ajuste.',
+  html: () => campo('al-monto', 'Alquiler inicial ($)', 500000) + `<label><span>Inicio del contrato</span><input id="al-ini" type="month" value="${new Date().getFullYear() - 1}-${String(new Date().getMonth() + 1).padStart(2, '0')}"></label>` +
+    `<label><span>Índice</span><select id="al-ind"><option value="ipc_nivel">IPC (INDEC)</option><option value="icl">ICL (BCRA)</option><option value="uva">UVA</option><option value="cer">CER</option></select></label>` +
+    `<label><span>Ajusta cada</span><select id="al-cada"><option value="3">3 meses</option><option value="4">4 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></label>`,
+  async: true,
+  calc: async () => {
+    const monto = num($('al-monto').value), ini = $('al-ini').value, ind = $('al-ind').value, cada = +$('al-cada').value;
+    const pts = await cargarSerie(ind), mensual = S[ind].frecuencia === 'M';
+    // valor del índice para un mes: IPC con dos meses de rezago (el último publicado al ajustar); diarios: día 1 del mes
+    const val = (y, mo) => { if (mensual) { const k = new Date(Date.UTC(y, mo - 2, 1)).toISOString().slice(0, 7); const p = pts.find(q => q.f.startsWith(k)); return p ? p.y : null; }
+      const b = buscador(pts); return b(ts(y, mo, 1)); };
+    let [y, mo] = ini.split('-').map(Number); mo -= 1; const base = val(y, mo); if (!base) return {r: '', txt: 'No hay datos del índice para esa fecha.'};
+    const filas = [], hoyT = Date.now(); let k = 1, vig = monto, prox = null;
+    while (k < 60) { const t = new Date(Date.UTC(y, mo + cada * k, 1)); if (t.getTime() > hoyT) { prox = t; break; }
+      const v = val(t.getUTCFullYear(), t.getUTCMonth()); if (!v) { prox = t; break; } vig = monto * v / base; filas.push([t, vig, v / base]); k++; }
+    const et = t => `${MESES[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
+    let estim = '';
+    if (prox) { const lastV = ind === 'ipc_nivel' ? Math.pow(1 + INF_M12 / 100, cada) : null; if (lastV) estim = `Con la inflación esperada del REM, el próximo ajuste (${et(prox)}) sería de alrededor de ${fmtN((lastV - 1) * 100, 1)}%: ${pesos(vig * lastV)}.`; }
+    return {r: res([['Alquiler vigente', pesos(vig), 1], ['Aumento acumulado', fmtN((vig / monto - 1) * 100, 1) + '%'], ['Ajustes aplicados', String(filas.length)], ['Próximo ajuste', prox ? et(prox) : '–']]),
+      extra: (filas.length ? `<div class="herr-tabla"><table class="t"><thead><tr><th>AJUSTE</th><th class="r">ALQUILER</th><th class="r">AUMENTO</th></tr></thead><tbody>${filas.map(([t, v], i) => `<tr><td>${et(t)}</td><td class="r n">${pesos(v)}</td><td class="r n">${fmtN((v / (i ? filas[i - 1][1] : monto) - 1) * 100, 1)}%</td></tr>`).join('')}</tbody></table></div>` : ''),
+      txt: `Con ajuste por ${S[ind].nombre.replace(/\s*\(.*\)/, '')} cada ${cada} meses desde ${et(new Date(Date.UTC(+ini.slice(0, 4), +ini.slice(5) - 1, 1)))}, el alquiler pasó de ${pesos(monto)} a <b>${pesos(vig)}</b>. ${estim} ` +
+        (mensual ? 'Se usa el IPC publicado dos meses antes de cada ajuste, como suele pasar en la práctica.' : 'Se toma el valor del índice del primer día de cada mes de ajuste.') + ' Revisá siempre lo que dice tu contrato.'};
+  }},
+ {id: 'pd', t: '¿Plazo fijo o dólar?', d: 'Calcula a cuánto tendría que estar el dólar al vencimiento para que un plazo fijo y comprar dólares den lo mismo, y lo compara con lo que espera el mercado.',
+  html: () => campo('pd-monto', 'Monto ($)', 1000000) + campo('pd-dias', 'Plazo (días)', 30) + campo('pd-tna', 'TNA del plazo fijo (%)', TNA_PF, 2) +
+    `<label><span>Dólar</span><select id="pd-fx"><option value="dolar_mep">MEP ($${fmtN(S.dolar_mep.ultimo, 0)})</option><option value="tc_minorista">Oficial minorista ($${fmtN(S.tc_minorista.ultimo, 0)})</option><option value="dolar_blue">Blue ($${fmtN(S.dolar_blue.ultimo, 0)})</option></select></label>`,
+  calc: () => {
+    const monto = num($('pd-monto').value), dias = num($('pd-dias').value), tna = num($('pd-tna').value) / 100, fx = S[$('pd-fx').value].ultimo;
+    const fin = monto * (1 + tna * dias / 365), eq = fx * (1 + tna * dias / 365);
+    const vto = new Date(Date.now() + dias * DIA), F = (P.futuros && P.futuros.filas) || [];
+    const fut = F.find(f => new Date(f.vto + 'T12:00:00') >= vto);
+    const may = S.tc_mayorista.ultimo, esperado = fut ? fx * fut.precio / may : null;
+    return {r: res([['Cobrás al vencimiento', pesos(fin), 1], ['Intereses', pesos(fin - monto)], ['Dólar de equilibrio', '$ ' + fmtN(eq, 2), 1],
+      ['Suba del dólar que empata', fmtN((eq / fx - 1) * 100, 2) + '%'], ['Dólares que comprás hoy', 'US$ ' + fmtN(monto / fx, 0)], ['Mercado de futuros espera', esperado ? '$ ' + fmtN(esperado, 2) : '–']]),
+      txt: `El plazo fijo te devuelve ${pesos(fin)} en ${fmtN(dias, 0)} días. Si al vencimiento el dólar está por debajo de <b>$${fmtN(eq, 2)}</b> (una suba de ${fmtN((eq / fx - 1) * 100, 2)}%), ganaste más con el plazo fijo; si está por encima, convenía el dólar.` +
+        (esperado ? ` Como referencia, el futuro de ${MESES[+fut.vto.slice(5, 7) - 1]} en A3 implica una suba de ${fmtN((fut.precio / may - 1) * 100, 2)}%, lo que llevaría este dólar a unos $${fmtN(esperado, 2)}: hoy el mercado ${esperado < eq ? 'paga más con el plazo fijo' : 'espera que el dólar le gane al plazo fijo'}.` : '') +
+        ' No es una recomendación: el dólar puede moverse mucho más de lo esperado.'};
+  }}];
+
+function herramientas() {
+  $('herr').innerHTML = CALCS.map(c => `<section class="herr-card" id="h-${c.id}"><h3>${c.t}</h3><p>${c.d}</p>
+    <div class="calc-form">${c.html()}</div><div class="calc-res" id="${c.id}-res"></div><p class="herr-txt" id="${c.id}-txt"></p><div id="${c.id}-extra"></div>
+    ${c.id === 'ic' ? '<div class="grafico" style="height:220px"><canvas id="ic-g"></canvas></div>' : ''}</section>`).join('') +
+    `<section class="herr-card herr-link"><h3>Bonos, letras y tasas</h3><p>La calculadora de TIR y precio de bonos y ONs, la de letras en pesos y el conversor de TNA, TEA y TEM están en Finanzas.</p>
+     <a class="boton-sec" href="finanzas.html#calculadora">Ir a la calculadora de Finanzas ›</a></section>`;
+  let gIc = null;
+  async function correr(c) {
+    const out = await c.calc(); $(c.id + '-res').innerHTML = out.r; $(c.id + '-txt').innerHTML = out.txt; $(c.id + '-extra').innerHTML = out.extra || '';
+    if (out.graf) { if (gIc) gIc.destroy(); gIc = new Chart($('ic-g'), {type: 'line', data: {labels: out.graf.labels, datasets: out.graf.sets.map(([l, d], i) => ({label: l, data: d, borderColor: COLORES[i], backgroundColor: COLORES[i], pointRadius: 0, borderWidth: 2}))},
+      options: {responsive: true, maintainAspectRatio: false, animation: false, plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10}}, tooltip: {callbacks: {label: it => ` ${it.dataset.label}: ${pesos(it.parsed.y)}`}}},
+        scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 8, color: '#8C97AB'}}, y: {grid: {color: '#EEF1F5'}, ticks: {color: '#8C97AB', callback: v => fmtN(v / 1e6, 1) + ' M'}}}}}); }
+  }
+  CALCS.forEach(c => { const box = $('h-' + c.id); box.addEventListener('change', () => correr(c)); box.addEventListener('input', ev => { if (ev.target.tagName === 'INPUT' && ev.target.type !== 'month') clearTimeout(box._t), box._t = setTimeout(() => correr(c), 400); }); correr(c); });
+}
+function mostrarApartado() {
+  const h = location.hash === '#herramientas';
+  $('ap-graficos').hidden = h; $('ap-herramientas').hidden = !h;
+  document.querySelectorAll('[data-apartado]').forEach(b => b.classList.toggle('on', (b.dataset.apartado === 'herramientas') === h));
+  if (h && !$('herr').innerHTML) herramientas();
+  window.dispatchEvent(new Event('resize'));
+}
+window.addEventListener('hashchange', mostrarApartado);
+mostrarApartado();
+
 leerURL();
 if (!E.s.length && !location.search) Object.assign(E, ATAJOS[0][1]);
 calcular();

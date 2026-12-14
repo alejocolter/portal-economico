@@ -336,3 +336,25 @@ section[hidden]{display:none!important}
 .a-lab{display:inline-block;margin:12px 10px 0 0;text-decoration:none!important}
 .lab .tabla-wrap{overflow-x:auto;max-width:100%}.lab-tabla th{white-space:normal;min-width:110px}
 .lab-panel{overflow:hidden}.lab input[type=month]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:40px}.lab .chip{white-space:normal;text-align:left}
+
+/* Laboratorio: apartados, tipos de gráfico, explicación y herramientas */
+.lab-apartados{margin:0 0 18px;display:inline-flex}.lab-apartados button{padding:9px 20px;font-size:14px}
+.lab-tipos{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.lab-tipos button{display:inline-flex;align-items:center;gap:7px;font:600 13px Inter,sans-serif;color:var(--gris2);background:#fff;border:1px solid #C9D2E0;border-radius:4px;padding:7px 11px;cursor:pointer}
+.lab-tipos button:hover{border-color:var(--azul);color:var(--azul)}
+.lab-tipos button.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.lab-explica{background:#F6F8FB;border-left:3px solid var(--azul);border-radius:0 6px 6px 0;padding:12px 16px;margin:12px 0 14px}
+.lab-explica .rotulo{margin:0 0 4px}.lab-explica p{margin:0;font-size:14px;line-height:1.6;color:#2A3447}
+.herr{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.herr-card{border:1px solid #DCE2EA;border-radius:8px;padding:20px 22px}
+.herr-card h3{font-family:'Inter Tight',sans-serif;font-size:21px;font-weight:800;margin:0 0 4px}
+.herr-card>p{color:var(--gris2);font-size:13px;line-height:1.5;margin:0 0 4px}
+.herr-card .calc-form{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:12px 0 14px}
+.herr-card .calc-res{grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+.herr-card .calc-res div:nth-child(4n){border-right:1px solid #E3E8EF}.herr-card .calc-res div:nth-child(3n){border-right:0}
+.herr-card .calc-res b{font-size:17px}.calc-res .dest b{color:var(--azul)}
+.herr-txt{font-size:14px;line-height:1.6;color:#2A3447;margin:8px 0 0}
+.herr-tabla{max-height:220px;overflow:auto;margin-top:10px}
+.herr-link{background:#FBFCFD;display:flex;flex-direction:column;gap:12px;justify-content:center}.herr-link a{align-self:flex-start;text-decoration:none!important}
+@media (max-width:960px){.herr{grid-template-columns:1fr}.herr-card .calc-res{grid-template-columns:1fr 1fr}.herr-card .calc-res div:nth-child(3n){border-right:1px solid #E3E8EF}.herr-card .calc-res div:nth-child(2n){border-right:0}
+  .lab-tipos button span{display:none}.lab-tipos button{padding:8px 10px}}
