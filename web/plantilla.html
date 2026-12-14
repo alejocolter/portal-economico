@@ -17,7 +17,8 @@
   <div class="barra">
     <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
     <nav class="region" aria-label="Región">
-      <a href="index.html" class="on">Argentina</a>
+      <a href="index.html">Inicio</a>
+      <a href="economia.html" class="on">Argentina</a>
       <span title="En preparación">Internacional<small>pronto</small></span>
     </nav>
     <label class="buscar">
@@ -27,8 +28,8 @@
   </div>
   <div class="cinta"><div id="cinta"></div></div>
   <nav class="subnav" aria-label="Argentina"><div>
-    <a class="on" aria-current="page" href="index.html">Economía</a>
-    <a href="mercados.html">Mercados</a>
+    <a class="on" aria-current="page" href="economia.html">Economía</a>
+    <a href="finanzas.html">Finanzas</a>
   </div></nav>
 </header>
 <datalist id="lista-series"></datalist>
@@ -36,7 +37,7 @@
 <div class="cuerpo">
   <aside class="indice">
     <nav aria-label="Índice">
-      <div class="rotulo">EN ESTA PÁGINA</div>
+      <div class="rotulo">SECCIONES</div>
       <div id="indice"></div>
       <div class="pie" id="pie-indice"></div>
       <div class="pie desc-todo"><a href="descargas/economia-completa.xlsx" download>⇩ Descargar toda la base (Excel)</a></div>
@@ -47,10 +48,12 @@
       <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie (ej.: UVA, reservas)" aria-label="Buscar una serie"></label>
       <div class="fecha" id="fecha"></div>
       <div class="titulo-moneda">
-        <h1>La economía argentina hoy</h1>
+        <h1>Economía argentina</h1>
         <a class="boton-desc" href="descargas/economia-completa.xlsx" download>⇩ Descargar toda la base (Excel)</a>
       </div>
       <div class="heroes" id="heroes"></div>
+      <div class="rotulo" style="margin-top:34px">SECCIONES DE ECONOMÍA</div>
+      <div id="mosaico"></div>
     </section>
     <div id="temas"></div>
     <footer id="pie"></footer>
@@ -76,7 +79,7 @@ document.getElementById('heroes').innerHTML = P.heroes.map(id => {
     <div class="v n">${v}<small> ${u}</small></div><div class="d n" style="color:${col}">${d}</div>
     <div class="fuente"><b>Fuente:</b> ${esc(fu)}</div></a>`;
 }).join('');
-document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Hoy</a>' +
+document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Resumen</a>' +
   P.secciones.map(s => `<a href="#${s.slug}" data-sec="${s.slug}">${s.num} · ${esc(s.nombre)}</a>`).join('');
 document.getElementById('pie-indice').innerHTML = `Datos al ${P.actualizado}<br>${P.estado.al_dia} de ${P.estado.total} series al día`;
 
@@ -169,14 +172,13 @@ document.addEventListener('click', ev => {
   const fila = ev.target.closest('tr.fila');
   if (fila && !ev.target.closest('a')) location.href = urlSerie(fila.dataset.id);
 });
-// Índice: resaltar el tema visible
-const obsI = new IntersectionObserver(ents => ents.forEach(en => {
-  if (en.isIntersecting) document.querySelectorAll('.indice a').forEach(a => {
-    a.classList.toggle('on', a.dataset.sec === en.target.id);
-    if (a.dataset.sec === en.target.id && window.innerWidth <= 960) { const c = document.getElementById('indice'); c.scrollTo({left: a.offsetLeft - c.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth'}); }
-  });
-}), {rootMargin: '-40% 0px -55% 0px'});
-['hoy', ...P.secciones.map(s => s.slug)].forEach(id => obsI.observe(document.getElementById(id)));
+// Resumen: mosaico de secciones y pestañas
+document.getElementById('mosaico').innerHTML = mosaicoHTML(P.secciones.map(sec => {
+  const id = sec.grafico[0], m = S[id], [v, u] = valor(id);
+  return {id: sec.slug, num: sec.num, nombre: sec.nombre, desc: sec.intro.split(/[.:]/)[0],
+          dato: `${esc(m.nombre)}: <b>${v}</b> <span class="u">${u}</span>`};
+}));
+pestanas();
 </script>
 </body>
 </html>

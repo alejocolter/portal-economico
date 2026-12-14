@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B1220">
-<title>Mercados · Colter Económico</title>
+<title>Finanzas · Colter Económico</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,8 @@
   <div class="barra">
     <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
     <nav class="region" aria-label="Región">
-      <a href="index.html" class="on">Argentina</a>
+      <a href="index.html">Inicio</a>
+      <a href="economia.html" class="on">Argentina</a>
       <span title="En preparación">Internacional<small>pronto</small></span>
     </nav>
     <label class="buscar">
@@ -26,8 +27,8 @@
   </div>
   <div class="cinta"><div id="cinta"></div></div>
   <nav class="subnav" aria-label="Argentina"><div>
-    <a href="index.html">Economía</a>
-    <a class="on" aria-current="page" href="mercados.html">Mercados</a>
+    <a href="economia.html">Economía</a>
+    <a class="on" aria-current="page" href="finanzas.html">Finanzas</a>
   </div></nav>
 </header>
 <datalist id="lista-series"></datalist>
@@ -35,7 +36,7 @@
 <div class="cuerpo">
   <aside class="indice">
     <nav aria-label="Índice">
-      <div class="rotulo">EN ESTA PÁGINA</div>
+      <div class="rotulo">SECCIONES</div>
       <div id="indice"></div>
       <div class="pie" id="pie-indice"></div>
       <div class="pie desc-todo" id="desc-todo"></div>
@@ -46,12 +47,14 @@
       <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie, acción o bono" aria-label="Buscar"></label>
       <div class="fecha" id="fecha"></div>
       <div class="titulo-moneda">
-        <h1>Mercados</h1>
+        <h1>Finanzas</h1>
         <div class="moneda" role="group" aria-label="Moneda de acciones, CEDEARs y bonos">
           <span>VER PRECIOS EN</span><button data-mon="USD">Dólares</button><button data-mon="ARS">Pesos</button>
         </div>
       </div>
       <div class="heroes" id="heroes"></div>
+      <div class="rotulo" style="margin-top:34px">SECCIONES DE FINANZAS</div>
+      <div id="mosaico"></div>
     </section>
 
     <section class="tema" id="indices">
@@ -130,7 +133,7 @@
     </section>
 
     <section class="tema" id="proximamente">
-      <div class="tema-cab"><span class="num"></span><h2>Próximamente</h2><span class="intro">Espacio reservado para las próximas secciones de Mercados.</span></div>
+      <div class="tema-cab"><span class="num"></span><h2>Próximamente</h2><span class="intro">Espacio reservado para las próximas secciones de Finanzas.</span></div>
       <p class="vacio">Por ahora no hay secciones en preparación.</p>
     </section>
     <footer id="pie"></footer>
@@ -177,7 +180,7 @@ document.getElementById('frase-indice').innerHTML = `El MSCI Merval cerró en <b
   Medido en dólares CCL vale <b>${fmtN(S.idx_merval_usd.ultimo, 1)}</b>, ${pct(S.idx_merval_usd.var.mes)} en el último mes.`;
 const CORTOS = {indices: 'Índice', dolar: 'Dólar y futuros', acciones: 'Acciones', cedears: 'CEDEARs', soberanos: 'Soberanos', cer: 'Bonos CER',
   letras: 'Letras', ons: 'ONs', commodities: 'Granos y commodities', calculadora: 'Calculadora', proximamente: 'Próximamente'};
-const SECS = [['hoy', 'Hoy']];
+const SECS = [['hoy', 'Resumen']];
 document.getElementById('pie-indice').innerHTML = `Precios al ${P.actualizado}<br>BYMA, con 20 minutos de demora`;
 
 // ---------- dólar
@@ -276,7 +279,7 @@ document.querySelectorAll('[data-desc]').forEach(d => {
   const k = d.dataset.desc;
   if (DESC[k]) d.innerHTML = enlaces(DESC[k], k === 'futuros' ? 'Descargar futuros (curva e historia)' : 'Descargar las series de esta sección');
 });
-document.getElementById('desc-todo').innerHTML = `<a href="descargas/mercados-completa.xlsx" download>⇩ Descargar todo Mercados (Excel)</a>`;
+document.getElementById('desc-todo').innerHTML = `<a href="descargas/mercados-completa.xlsx" download>⇩ Descargar todo Finanzas (Excel)</a>`;
 for (const slug of ['acciones', 'cedears']) {
   tabla(slug, [
     {k: 'nombre', l: 'ESPECIE', w: '32%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span>`},
@@ -597,13 +600,27 @@ document.addEventListener('click', ev => {
   const fila = ev.target.closest('tr.fila');
   if (fila && !ev.target.closest('a')) location.href = urlSerie(enMoneda(fila.dataset.id));
 });
-const obsI = new IntersectionObserver(ents => ents.forEach(en => {
-  if (en.isIntersecting) document.querySelectorAll('.indice a').forEach(a => {
-    a.classList.toggle('on', a.dataset.sec === en.target.id);
-    if (a.dataset.sec === en.target.id && window.innerWidth <= 960) { const c = document.getElementById('indice'); c.scrollTo({left: a.offsetLeft - c.clientWidth / 2 + a.clientWidth / 2, behavior: 'smooth'}); }
-  });
-}), {rootMargin: '-40% 0px -55% 0px'});
-SECS.forEach(([id]) => obsI.observe(document.getElementById(id)));
+// Resumen: mosaico de secciones y pestañas
+const DATO_FIN = {
+  indices: () => `MSCI Merval: <b>${fmtN(S.idx_msci_merval.ultimo, 0)}</b> pts`,
+  dolar: () => `Futuro más cercano: <b>$${fmtN(S.fut_dlr_1.ultimo, 2)}</b>`,
+  acciones: () => `Subieron <b>${accU.filter(id => S[enMoneda(id)].var.dia > 0).length}</b> de ${accU.length} en la última rueda`,
+  cedears: () => `${G.cedears.series.length} especies`,
+  soberanos: () => S.sob_GD30 && S.sob_GD30.rf ? `GD30: TIR <b>${fmtN(S.sob_GD30.rf.tir, 1)}%</b>` : '',
+  cer: () => `${G.cer.series.length} bonos`,
+  letras: () => L.length ? `TEM de <b>${fmtN(Math.min(...L.filter(l => l.dias > 7).map(l => l.tem)), 2)}%</b> a <b>${fmtN(Math.max(...L.filter(l => l.dias > 7).map(l => l.tem)), 2)}%</b>` : '',
+  ons: () => `${G.ons.series.length} obligaciones negociables`,
+  commodities: () => `Soja Rosario: <b>US$ ${fmtN(S.com_soja_ros.ultimo, 1)}</b>/tn`,
+  calculadora: () => 'TIR, precio, letras y tasas',
+  proximamente: () => 'Espacio reservado'};
+const DESC_FIN = {indices: 'MSCI Merval en pesos y en dólares', dolar: 'Cotizaciones y curva de futuros de A3', acciones: 'Panel líder, mapa de calor y tabla',
+  cedears: 'Acciones y fondos del exterior', soberanos: 'Globales y Bonares, curva de TIR', cer: 'Bonos que ajustan por inflación',
+  letras: 'LECAP, BONCAP: curva de tasas', ons: 'Deuda en dólares de empresas', commodities: 'Rosario, Chicago y petróleo',
+  calculadora: 'Bonos, letras y conversor de tasas', proximamente: 'Nuevas secciones'};
+document.getElementById('mosaico').innerHTML = mosaicoHTML([...document.querySelectorAll('main section.tema')].map(sec => ({
+  id: sec.id, num: sec.querySelector('.num').textContent, nombre: CORTOS[sec.id] || sec.querySelector('h2').textContent,
+  desc: DESC_FIN[sec.id] || '', dato: DATO_FIN[sec.id] ? DATO_FIN[sec.id]() : ''})));
+pestanas();
 </script>
 </body>
 </html>

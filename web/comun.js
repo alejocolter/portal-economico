@@ -140,7 +140,8 @@ function crearGrafico(canvas, series, {tr = 'Nivel', desde, barras = false, prev
 function armarCabecera() {
   const NOM = {tc_mayorista: 'MAYORISTA', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'BLUE', riesgo_pais: 'RIESGO PAÍS', tamar: 'TAMAR'};
   const hora = (P.actualizado || '').split(' ')[1] || '';
-  document.getElementById('cinta').innerHTML = (hora ? `<span class="hora">ACT. ${hora}</span>` : '') + P.ticker.map(id => {
+  const cinta = document.getElementById('cinta');
+  if (cinta) cinta.innerHTML = (hora ? `<span class="hora">ACT. ${hora}</span>` : '') + P.ticker.map(id => {
     const m = S[id], [v] = valor(id), va = m.var_ant;
     const cls = id === 'riesgo_pais' ? (va > 0 ? 'baja' : 'sube') : 'sube';
     return `<a href="${urlSerie(id)}">${NOM[id] || m.nombre} <b>${v}${id === 'tamar' ? '%' : ''}</b> <span class="${cls}">${id === 'tamar' ? '' : variacion(va, m)}</span></a>`;
@@ -159,3 +160,44 @@ let MONEDA = 'USD';
 try { MONEDA = localStorage.getItem('colter_moneda') || 'USD'; } catch (e) { /* sin almacenamiento */ }
 function guardarMoneda(m) { MONEDA = m; try { localStorage.setItem('colter_moneda', m); } catch (e) { /* nada */ } }
 const enMoneda = id => (S[id] && S[id].moneda && S[id].moneda !== MONEDA && S[id].par) ? S[id].par : id;
+
+// Pestañas: cada sección de la página se muestra sola; el índice lateral (o la barra en el
+// celular) funciona como lista de pestañas y la dirección (#seccion) permite volver y compartir.
+function pestanas() {
+  const secs = [...document.querySelectorAll('main section#hoy, main section.tema')];
+  const ids = secs.map(s => s.id);
+  const nombre = id => { const a = document.querySelector(`.indice a[data-sec="${id}"]`); return a ? a.textContent.replace(/^\d+\s·\s/, '') : id; };
+  const pie = document.createElement('nav');
+  pie.className = 'pie-pestana';
+  pie.setAttribute('aria-label', 'Pestañas anterior y siguiente');
+  document.querySelector('main').insertBefore(pie, document.getElementById('pie'));
+  document.querySelectorAll('.indice a[data-sec]').forEach(a => a.setAttribute('href', '#' + a.dataset.sec));
+  function mostrar(destino, desplazar) {
+    let id = ids.includes(destino) ? destino : null, interno = null;
+    if (!id && destino) { const el = document.getElementById(destino); const sec = el && el.closest('section#hoy, section.tema'); if (sec) { id = sec.id; interno = el; } }
+    id = id || ids[0];
+    secs.forEach(s => { s.hidden = s.id !== id; });
+    document.querySelectorAll('.indice a[data-sec]').forEach(a => {
+      const on = a.dataset.sec === id; a.classList.toggle('on', on);
+      if (on) { a.setAttribute('aria-current', 'page'); if (window.innerWidth <= 960) { const c = document.getElementById('indice'); c.scrollTo({left: a.offsetLeft - c.clientWidth / 2 + a.clientWidth / 2}); } }
+      else a.removeAttribute('aria-current');
+    });
+    const k = ids.indexOf(id), ant = ids[k - 1], sig = ids[k + 1];
+    pie.innerHTML = `<span>${ant ? `<a href="#${ant}">← ${esc(nombre(ant))}</a>` : ''}</span>
+      <a class="volver" href="index.html">Volver a la portada</a>
+      <span>${sig ? `<a href="#${sig}">${esc(nombre(sig))} →</a>` : ''}</span>`;
+    window.dispatchEvent(new Event('resize'));
+    if (interno) setTimeout(() => interno.scrollIntoView(), 0); else if (desplazar !== null) setTimeout(() => window.scrollTo(0, 0), 0);
+  }
+  window.addEventListener('hashchange', () => mostrar(location.hash.slice(1), true));
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  mostrar(location.hash.slice(1), true);
+}
+
+// Mosaico de secciones para la pestaña Resumen
+function mosaicoHTML(items) {
+  return `<div class="mosaico">${items.map(it => `<a class="mos" href="#${it.id}">
+    <div class="mos-cab"><span class="num">${it.num}</span><b>${esc(it.nombre)}</b></div>
+    <div class="mos-desc">${esc(it.desc || '')}</div>
+    <div class="mos-dato n">${it.dato || ''}</div></a>`).join('')}</div>`;
+}

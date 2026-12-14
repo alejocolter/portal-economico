@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<title>Colter Económico · Estadísticas de la economía y los mercados</title>
+<meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body class="portada">
+<header class="top">
+  <div class="barra">
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
+    <nav class="region" aria-label="Región">
+      <a href="index.html" class="on">Inicio</a>
+      <a href="economia.html">Argentina</a>
+      <span title="En preparación">Internacional<small>pronto</small></span>
+    </nav>
+    <label class="buscar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input data-buscar list="lista-series" placeholder="Buscar una serie, acción o bono" aria-label="Buscar una serie, acción o bono">
+    </label>
+  </div>
+</header>
+<datalist id="lista-series"></datalist>
+
+<section class="por-hero">
+  <div class="por-in">
+    <div class="por-fecha" id="fecha"></div>
+    <h1>Estadísticas para entender la economía y los mercados.</h1>
+    <p>Series oficiales que se actualizan solas, con su fuente, para consultar, comparar y descargar.</p>
+    <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie, acción o bono" aria-label="Buscar"></label>
+    <div class="puertas">
+      <a class="puerta arg" href="economia.html">
+        <div class="p-cab"><span class="p-tit">Argentina</span><span class="p-fl" aria-hidden="true">→</span></div>
+        <div class="p-desc" id="p-desc"></div>
+        <div class="p-sub"><span onclick="event.preventDefault();location.href='economia.html'">Economía</span><span onclick="event.preventDefault();location.href='finanzas.html'">Finanzas</span></div>
+        <div id="p-datos"></div>
+      </a>
+      <div class="puerta int" aria-disabled="true">
+        <div class="p-cab"><span class="p-tit">Internacional</span><span class="p-pronto">pronto</span></div>
+        <div class="p-desc">Estados Unidos, Brasil, tasas, monedas y mercados globales.</div>
+        <div><div class="p-fila"><span>Tasa de la Fed</span><b>–</b></div><div class="p-fila"><span>S&amp;P 500</span><b>–</b></div><div class="p-fila"><span>Real brasileño</span><b>–</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="por-main">
+  <div class="por-tit"><h2>Resumen del día</h2><span id="res-act"></span></div>
+  <div class="resumen" id="resumen"></div>
+  <div class="por-pie" id="por-pie"></div>
+</main>
+
+<script>const P = /*__PORTAL__*/null;</script>
+<script src="comun.js"></script>
+<script>
+armarCabecera();
+document.getElementById('fecha').textContent = P.fecha_txt.toUpperCase();
+document.getElementById('p-desc').textContent = `Economía y finanzas: ${P.estado.total} series del BCRA, INDEC, Ministerio de Economía, BYMA, A3 Mercados y otras fuentes.`;
+const fila = (l, id, txt) => S[id] ? `<div class="p-fila"><span>${l}</span><b class="n">${txt || valor(id).join(' ').replace(' ARS por USD', '')}</b></div>` : '';
+document.getElementById('p-datos').innerHTML = fila('Dólar mayorista', 'tc_mayorista', '$' + fmtN(S.tc_mayorista.ultimo, 2)) +
+  fila(`Inflación de ${MESES[+S.inflacion_mensual.fecha.slice(5, 7) - 1]}`, 'inflacion_mensual', fmtN(S.inflacion_mensual.ultimo, 1) + '%') +
+  fila('Riesgo país', 'riesgo_pais', fmtN(S.riesgo_pais.ultimo, 0) + ' pb');
+
+// ---------- Resumen del día: variables clave agrupadas
+const GRUPOS = [
+  ['Dólar', [['tc_mayorista', 'Mayorista'], ['dolar_mep', 'MEP'], ['dolar_ccl', 'CCL'], ['dolar_blue', 'Blue'], ['brecha_ccl', 'Brecha CCL'], ['fut_dlr_1', 'Futuro más cercano']]],
+  ['Tasas y riesgo', [['tamar', 'TAMAR'], ['badlar', 'BADLAR'], ['riesgo_pais', 'Riesgo país'], ['tir_sob_GD30', 'TIR GD30'], ['tir_sob_AL30', 'TIR AL30'], ['reservas', 'Reservas']]],
+  ['Precios y actividad', [['inflacion_mensual', 'Inflación mensual'], ['inflacion_interanual', 'Inflación interanual'], ['rem_inflacion_12m', 'Inflación esperada 12 m'], ['uva', 'UVA'], ['emae_desest', 'EMAE (var. i.a.)'], ['desempleo', 'Desocupación']]],
+  ['Mercados y commodities', [['idx_msci_merval', 'MSCI Merval'], ['idx_merval_usd', 'Merval en dólares'], ['com_soja_ros', 'Soja Rosario'], ['com_soja_cbot', 'Soja Chicago'], ['com_brent', 'Petróleo Brent'], ['com_wti', 'Petróleo WTI']]]];
+const IA = new Set(['emae_desest']);
+const SUBE_MAL = new Set(['riesgo_pais', 'brecha_ccl', 'inflacion_mensual', 'inflacion_interanual', 'rem_inflacion_12m', 'desempleo', 'tir_sob_GD30', 'tir_sob_AL30']);
+function itemHTML([id, et]) {
+  const m = S[id]; if (!m || m.ultimo == null) return '';
+  let v, u, c;
+  if (IA.has(id)) { v = variacion(m.var_ia, m); u = ''; c = m.var_ia; }
+  else { [v, u] = valor(id); c = m.var_ant; }
+  if (id === 'reservas') { v = fmtN(m.ultimo, 0); u = 'M US$'; }
+  if (id.startsWith('tir_')) { v = fmtN(m.ultimo, 2) + '%'; u = ''; }
+  if (m.unidad.startsWith('USD por')) u = m.unidad.includes('barril') ? 'US$/barril' : 'US$/tn';
+  const ch = IA.has(id) ? '' : variacion(c, m);
+  const signo = c == null || Math.abs(c) < 1e-9 ? 'igual' : ((c > 0) !== SUBE_MAL.has(id) ? 'bien' : 'mal');
+  return `<a class="r-item" href="${urlSerie(id)}" title="${esc(m.descripcion || '')}">
+    <span class="r-nom">${et}</span><span class="r-val n">${v}<small> ${u}</small></span>
+    <span class="r-var n ${signo}">${ch}</span><span class="r-fe">${fechaTxt(m.fecha, m.frecuencia)}</span></a>`;
+}
+document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
+  `<div class="r-col"><div class="r-tit">${t}</div>${items.map(itemHTML).join('')}</div>`).join('');
+document.getElementById('res-act').textContent = `Actualizado ${P.actualizado} · la variación es contra el dato anterior`;
+document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>⇩ Base de Economía (Excel)</a>
+  <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a>
+  <span style="flex:1"></span><span>${P.estado.al_dia} de ${P.estado.total} series al día · uso informativo</span>`;
+</script>
+</body>
+</html>

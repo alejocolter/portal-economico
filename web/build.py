@@ -335,12 +335,16 @@ def construir(db: Path, salida: Path) -> None:
         "series": meta,
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
-    for origen, destino in (("plantilla.html", "index.html"), ("serie.html", "serie.html"), ("mercados.html", "mercados.html")):
+    for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
+                            ("mercados.html", "finanzas.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
         (salida / destino).write_text(html, encoding="utf-8")
     for estatico in ("estilos.css", "comun.js"):
         shutil.copy(ROOT / "web" / estatico, salida / estatico)
     (salida / ".nojekyll").write_text("")
+    # La vieja página de Mercados ahora es Finanzas: redirige conservando la sección (#...)
+    (salida / "mercados.html").write_text('<!doctype html><meta charset="utf-8"><title>Finanzas</title>'
+        '<script>location.replace("finanzas.html" + location.hash)</script><a href="finanzas.html">Finanzas</a>', encoding="utf-8")
     con.close()
     print(f"Sitio generado en {salida}: {len(datos)} series, {len(secciones)} temas")
 
