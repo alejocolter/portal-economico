@@ -336,7 +336,7 @@ def construir(db: Path, salida: Path) -> None:
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
     for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
-                            ("mercados.html", "finanzas.html")):
+                            ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
         (salida / destino).write_text(html, encoding="utf-8")
     for estatico in ("estilos.css", "comun.js"):

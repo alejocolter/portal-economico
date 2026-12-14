@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<title>Laboratorio de series · Colter Económico</title>
+<meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="top">
+  <div class="barra">
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
+    <nav class="region" aria-label="Región">
+      <a href="index.html">Inicio</a>
+      <a href="economia.html" class="on">Argentina</a>
+      <span title="En preparación">Internacional<small>pronto</small></span>
+    </nav>
+    <label class="buscar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input data-buscar list="lista-series" placeholder="Buscar una serie (ej.: UVA, reservas)" aria-label="Buscar una serie">
+    </label>
+  </div>
+  <div class="cinta"><div id="cinta"></div></div>
+  <nav class="subnav" aria-label="Argentina"><div>
+    <a href="economia.html">Economía</a>
+    <a href="finanzas.html">Finanzas</a>
+    <a class="on" aria-current="page" href="laboratorio.html">Laboratorio</a>
+  </div></nav>
+</header>
+<datalist id="lista-series"></datalist>
+
+<main class="lab">
+  <div class="lab-cab">
+    <div>
+      <div class="fecha">ARGENTINA · HERRAMIENTA</div>
+      <h1>Laboratorio de series</h1>
+      <p class="lab-intro">Elegí series de Economía y Finanzas, transformalas y descargá el resultado. Todo lo que armes queda en la dirección de la página: guardala en favoritos o mandásela a alguien y abre igual.</p>
+    </div>
+  </div>
+
+  <div class="lab-panel">
+    <div class="lab-fila">
+      <label class="lab-add"><span>Agregar serie</span>
+        <input id="add" list="lista-series" placeholder="Escribí: CCL, salario, depósitos, GD30…" autocomplete="off"></label>
+      <div class="lab-chips" id="chips"></div>
+    </div>
+    <div class="lab-grid">
+      <label><span>Transformación</span><select id="t">
+        <option value="nivel">Nivel (sin transformar)</option><option value="var">Variación vs. período anterior</option>
+        <option value="ia">Variación interanual</option><option value="acum">Variación acumulada en el año</option>
+        <option value="b100">Índice base 100 (inicio del período)</option></select></label>
+      <label><span>Expresar en</span><select id="c">
+        <option value="nom">Valores nominales</option><option value="real">Pesos constantes (deflactado por IPC)</option>
+        <option value="mayorista">Dólares, oficial mayorista</option><option value="mep">Dólares MEP</option><option value="ccl">Dólares CCL</option></select></label>
+      <label><span>Frecuencia</span><select id="f">
+        <option value="orig">Original de cada serie</option><option value="M">Mensual</option><option value="T">Trimestral</option><option value="A">Anual</option></select></label>
+      <label><span>Al agrupar, tomar</span><select id="g">
+        <option value="prom">Promedio del período</option><option value="ult">Último dato del período</option><option value="suma">Suma del período</option></select></label>
+      <label><span>Promedio móvil</span><select id="ma">
+        <option value="0">Sin suavizar</option><option value="3">3 períodos</option><option value="6">6 períodos</option><option value="12">12 períodos</option></select></label>
+      <label><span>Desde</span><input id="d" type="month"></label>
+      <label><span>Hasta</span><input id="h" type="month"></label>
+    </div>
+    <div class="lab-atajos"><span>Ejemplos:</span><div id="atajos"></div></div>
+  </div>
+
+  <p class="lab-aviso" id="aviso" hidden></p>
+  <div class="lab-graf-cab"><h2 id="titulo">Elegí una o más series</h2>
+    <div class="lab-acc">
+      <button class="boton-sec" id="png">⇩ Imagen (PNG)</button><button class="boton-sec" id="csv">⇩ CSV</button>
+      <button class="boton-sec" id="xls">⇩ Excel</button><button class="boton-sec" id="link">Copiar link</button></div></div>
+  <div class="grafico lab-graf"><canvas id="lab-canvas" role="img" aria-label="Gráfico del laboratorio"></canvas></div>
+  <div class="fuente" id="fuentes"></div>
+  <div class="tabla-wrap"><table class="t lab-tabla" id="tabla"></table></div>
+  <button class="boton-sec" id="mas" hidden>Mostrar todas las filas</button>
+  <footer id="pie"></footer>
+</main>
+
+<script>const P = /*__PORTAL__*/null;</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="comun.js"></script>
+<script>
+armarCabecera();
+const $ = id => document.getElementById(id);
+const VAL = {t: ['nivel', 'var', 'ia', 'acum', 'b100'], c: ['nom', 'real', 'mayorista', 'mep', 'ccl'], f: ['orig', 'M', 'T', 'A'], g: ['prom', 'ult', 'suma'], ma: ['0', '3', '6', '12']};
+const E = {s: [], t: 'nivel', c: 'nom', f: 'orig', g: 'prom', ma: '0', d: '', h: ''};
+const MAX = 6;
+const nom = id => S[id].nombre + (S[id].par && S[id].moneda ? (S[id].moneda === 'USD' ? ' en US$' : ' en $') : '');
+const TXT_T = {nivel: '', var: 'variación vs. período anterior', ia: 'variación interanual', acum: 'variación acumulada en el año', b100: 'base 100'};
+const TXT_C = {nom: '', real: `en pesos constantes`, mayorista: 'en dólares (oficial mayorista)', mep: 'en dólares MEP', ccl: 'en dólares CCL'};
+const FX = {mayorista: 'tc_mayorista', mep: 'dolar_mep', ccl: 'dolar_ccl'};
+
+// ---------- estado <-> dirección
+function leerURL() {
+  const q = new URLSearchParams(location.search);
+  E.s = (q.get('s') || '').split(',').filter(id => S[id]).slice(0, MAX);
+  for (const k of ['t', 'c', 'f', 'g', 'ma']) if (VAL[k].includes(q.get(k))) E[k] = q.get(k);
+  for (const k of ['d', 'h']) if (/^\d{4}-\d{2}$/.test(q.get(k) || '')) E[k] = q.get(k);
+}
+function escribirURL() {
+  const q = new URLSearchParams();
+  if (E.s.length) q.set('s', E.s.join(','));
+  for (const k of ['t', 'c', 'f', 'g', 'ma']) if (E[k] !== VAL[k][0]) q.set(k, E[k]);
+  for (const k of ['d', 'h']) if (E[k]) q.set(k, E[k]);
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+}
+
+// ---------- utilidades de fechas
+const ts = (y, m, d = 1) => Date.UTC(y, m, d, 12);
+const per = (x, f) => { const d = new Date(x), y = d.getUTCFullYear(), m = d.getUTCMonth();
+  return f === 'M' ? ts(y, m) : f === 'T' ? ts(y, m - m % 3) : f === 'A' ? ts(y, 0) : x; };
+const frecDe = (id, f) => f === 'orig' ? S[id].frecuencia : f;
+const enPesos = m => /^(ARS|Millones de ARS)/.test(m.unidad) && !/2004/.test(m.unidad);
+const esPrecioUSD = m => /^ARS por USD/.test(m.unidad);
+const tasa = m => esTasa(m) || /%|puntos/i.test(m.unidad);
+
+// Mapa fecha->valor con arrastre del último dato (para deflactor y tipo de cambio)
+function buscador(pts) { const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  return x => { let lo = 0, hi = xs.length - 1; if (x < xs[0]) return null; if (x >= xs[hi]) return ys[hi];
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (xs[mid] <= x) lo = mid; else hi = mid - 1; } return ys[lo]; }; }
+function promedioMensual(pts) { const acc = new Map(); for (const p of pts) { const k = per(p.x, 'M'); const a = acc.get(k) || [0, 0]; a[0] += p.y; a[1]++; acc.set(k, a); }
+  return [...acc].sort((a, b) => a[0] - b[0]).map(([x, [s, n]]) => ({x, y: s / n})); }
+
+// ---------- cálculo
+async function serieProcesada(id, aux) {
+  const m = S[id]; let pts = (await cargarSerie(id)).map(p => ({x: p.x, y: p.y}));
+  let unidad = m.unidad, nota = null;
+  // 1. moneda
+  if (E.c !== 'nom') {
+    if (!enPesos(m) && !(E.c === 'real' && esPrecioUSD(m))) nota = 'no se convierte (no está en pesos)';
+    else if (E.c === 'real') {
+      const ipc = aux.ipc, base = aux.ipcUlt;
+      pts = pts.map(p => { const v = ipc(p.x); return v ? {x: p.x, y: p.y * base / v} : null; }).filter(Boolean);
+      unidad = `${unidad} de ${aux.ipcMes}`;
+    } else {
+      const fx = m.frecuencia === 'D' ? aux.fx : aux.fxM;
+      pts = pts.map(p => { const v = fx(p.x); return v ? {x: p.x, y: p.y / v} : null; }).filter(Boolean);
+      unidad = unidad.replace(/^Millones de ARS/, 'Millones de USD').replace(/^ARS.*/, 'USD');
+    }
+  }
+  // 2. frecuencia
+  const fr = frecDe(id, E.f), orden = {D: 0, M: 1, T: 2, A: 3};
+  if (E.f !== 'orig' && orden[fr] > orden[m.frecuencia]) {
+    const acc = new Map();
+    for (const p of pts) { const k = per(p.x, fr); const a = acc.get(k) || {s: 0, n: 0, u: null}; a.s += p.y; a.n++; a.u = p.y; acc.set(k, a); }
+    const hoyPer = per(Date.now(), fr);
+    pts = [...acc].sort((a, b) => a[0] - b[0]).map(([x, a]) => ({x, y: E.g === 'suma' ? a.s : E.g === 'ult' ? a.u : a.s / a.n, parcial: x === hoyPer}));
+  } else if (E.f !== 'orig' && orden[fr] < orden[m.frecuencia]) nota = nota || `ya es ${({M: 'mensual', T: 'trimestral'})[m.frecuencia]}: se deja como está`;
+  const frec = E.f !== 'orig' && orden[fr] > orden[m.frecuencia] ? fr : m.frecuencia;
+  // 3. transformación
+  const esT = tasa({...m, unidad}) && E.c === 'nom';
+  const dif = (a, b) => b == null || a == null ? null : esT ? a - b : (b === 0 ? null : (a / b - 1) * 100);
+  if (E.t === 'var') { pts = pts.map((p, i) => ({x: p.x, y: i ? dif(p.y, pts[i - 1].y) : null})); unidad = esT ? 'pp' : '%'; }
+  if (E.t === 'ia') {
+    const lag = {M: 12, T: 4, A: 1}[frec];
+    if (lag) pts = pts.map((p, i) => { const q = pts[i - lag]; const ok = q && Math.abs(new Date(p.x).getUTCFullYear() - new Date(q.x).getUTCFullYear() - 1) < 0.01; return {x: p.x, y: ok ? dif(p.y, q.y) : null}; });
+    else { const b = buscador(pts); pts = pts.map(p => ({x: p.x, y: dif(p.y, b(p.x - 365 * DIA))})); }
+    unidad = esT ? 'pp' : '%';
+  }
+  if (E.t === 'acum') {
+    const finAnio = new Map();
+    for (const p of pts) finAnio.set(new Date(p.x).getUTCFullYear(), p.y);
+    pts = pts.map(p => ({x: p.x, y: dif(p.y, finAnio.get(new Date(p.x).getUTCFullYear() - 1))}));
+    unidad = esT ? 'pp' : '%';
+  }
+  pts = pts.filter(p => p.y != null && isFinite(p.y));
+  // 4. promedio móvil
+  const n = +E.ma;
+  if (n > 1) pts = pts.map((p, i) => i >= n - 1 ? {x: p.x, y: pts.slice(i - n + 1, i + 1).reduce((s, q) => s + q.y, 0) / n} : null).filter(Boolean);
+  // 5. período
+  const d0 = E.d ? ts(+E.d.slice(0, 4), +E.d.slice(5) - 1) : -Infinity, d1 = E.h ? ts(+E.h.slice(0, 4), +E.h.slice(5), 0) : Infinity;
+  pts = pts.filter(p => p.x >= d0 && p.x <= d1);
+  if (E.t === 'b100') unidad = 'Base 100';
+  return {id, pts, unidad, frec, nota};
+}
+
+let G = null, R = [], TODAS = false;
+async function auxiliares() {
+  const aux = {};
+  if (E.c === 'real') { const ipc = await cargarSerie('ipc_nivel'); aux.ipc = buscador(ipc.map(p => ({x: per(p.x, 'M'), y: p.y})));
+    aux.ipcUlt = ipc[ipc.length - 1].y; const f = ipc[ipc.length - 1].f; aux.ipcMes = `${MESES[+f.slice(5, 7) - 1]}-${f.slice(2, 4)}`; }
+  if (FX[E.c]) { const fx = (await cargarSerie(FX[E.c])).map(p => ({x: p.x, y: p.y})); aux.fx = buscador(fx);
+    const fm = promedioMensual(fx); const bm = buscador(fm); aux.fxM = x => bm(per(x, 'M')); }
+  return aux;
+}
+async function calcular() {
+  escribirURL(); pintarControles();
+  if (!E.s.length) { if (G) G.destroy(); G = null; $('tabla').innerHTML = ''; $('fuentes').innerHTML = ''; $('titulo').textContent = 'Elegí una o más series'; $('aviso').hidden = true; $('mas').hidden = true; return; }
+  const aux = await auxiliares();
+  R = await Promise.all(E.s.map(id => serieProcesada(id, aux)));
+  if (E.t === 'b100') {
+    // Base común: la primera fecha en la que todas las series tienen dato
+    const ini = Math.max(...R.map(r => r.pts.length ? r.pts[0].x : Infinity));
+    R.forEach(r => { const desde = r.pts.filter(p => p.x >= ini); const b = desde.length ? desde[0].y : null;
+      r.pts = b ? desde.map(p => ({x: p.x, y: p.y / b * 100})) : []; });
+    if (isFinite(ini)) E.baseTxt = etiqueta(ini, R[0].frec);
+  }
+  const notas = R.filter(r => r.nota).map(r => `${nom(r.id)}: ${r.nota}.`);
+  if (E.c === 'real') notas.push(`Pesos constantes de ${aux.ipcMes} (IPC nivel general, INDEC); los meses sin IPC publicado usan el último disponible.`);
+  if (R.some(r => r.pts.some(p => p.parcial))) notas.push('El último período agrupado está incompleto (en curso).');
+  $('aviso').hidden = !notas.length; $('aviso').innerHTML = notas.map(esc).join('<br>');
+  const extra = [E.t === 'b100' && E.baseTxt ? `base 100 = ${E.baseTxt}` : TXT_T[E.t], TXT_C[E.c] && !R.every(r => r.nota) ? TXT_C[E.c] : '', +E.ma > 1 ? `promedio móvil de ${E.ma}` : ''].filter(Boolean).join(', ');
+  $('titulo').textContent = (R.length === 1 ? S[R[0].id].nombre : R.map(r => nom(r.id).replace(/\s*\(.*\)$/, '')).join(' · ')) + (extra ? ` (${extra})` : '');
+  dibujar(); tabla();
+  $('fuentes').innerHTML = '<b>Fuentes:</b> ' + esc([...new Set(R.map(r => S[r.id].fuente))].join(' · ')) + (E.c === 'real' ? ' · Deflactor: IPC (INDEC)' : FX[E.c] ? ` · Tipo de cambio: ${S[FX[E.c]].nombre}` : '');
+}
+function dibujar() {
+  if (G) G.destroy();
+  const unidades = [...new Set(R.map(r => r.unidad))];
+  const sets = R.map((r, k) => ({label: nom(r.id), data: r.pts, borderColor: COLORES[k], backgroundColor: COLORES[k], borderWidth: 2, pointRadius: r.pts.length < 40 ? 2 : 0,
+    pointHoverRadius: 4, tension: 0, unidad: r.unidad, frec: r.frec, yAxisID: unidades.length === 2 && r.unidad === unidades[1] ? 'y2' : 'y'}));
+  const eje = (pos, u) => ({position: pos, grid: {color: pos === 'left' ? '#EEF1F5' : 'transparent'}, border: {display: false},
+    ticks: {color: '#8C97AB', font: {size: 11}, callback: v => fmtN(v, Math.abs(v) >= 10 ? 0 : 1)}, title: {display: true, text: u, color: '#8C97AB', font: {size: 11}}});
+  G = new Chart($('lab-canvas'), {type: 'line', data: {datasets: sets}, plugins: [{id: 'fondo', beforeDraw: c => { const x = c.ctx; x.save(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.restore(); }}],
+    options: {responsive: true, maintainAspectRatio: false, animation: false, normalized: true, interaction: {mode: 'nearest', axis: 'x', intersect: false},
+      plugins: {legend: {display: R.length > 1, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Inter', size: 12}}},
+        tooltip: {backgroundColor: '#0B1220', padding: 10, callbacks: {title: it => etiqueta(it[0].parsed.x, it[0].dataset.frec), label: it => ` ${it.dataset.label}: ${fmtN(it.parsed.y, 2)} ${it.dataset.unidad}`}}},
+      scales: {x: {type: 'linear', min: Math.min(...R.map(r => r.pts.length ? r.pts[0].x : Infinity)), max: Math.max(...R.map(r => r.pts.length ? r.pts[r.pts.length - 1].x : -Infinity)), grid: {display: false}, border: {color: '#C9D2E0'}, ticks: {color: '#8C97AB', font: {size: 11}, maxTicksLimit: 8, maxRotation: 0,
+          callback: v => { const d = new Date(v); return `${MESES[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`; }}},
+        y: eje('left', unidades.length > 2 ? 'Varias unidades' : unidades[0]), ...(unidades.length === 2 ? {y2: eje('right', unidades[1])} : {})}}});
+  if (unidades.length > 2) { $('aviso').hidden = false; $('aviso').innerHTML += (($('aviso').innerHTML ? '<br>' : '') + 'Hay más de dos unidades distintas en un mismo eje: conviene transformar (por ejemplo, base 100 o variación interanual).'); }
+}
+const etiqueta = (x, f) => { const d = new Date(x), y = d.getUTCFullYear(), m = d.getUTCMonth();
+  return f === 'A' ? `${y}` : f === 'T' ? `${['I', 'II', 'III', 'IV'][Math.floor(m / 3)]} trim ${y}` : f === 'M' ? `${MESES[m]} ${y}` : `${String(d.getUTCDate()).padStart(2, '0')}/${String(m + 1).padStart(2, '0')}/${y}`; };
+function matriz() {
+  const xs = [...new Set(R.flatMap(r => r.pts.map(p => p.x)))].sort((a, b) => b - a);
+  const maps = R.map(r => new Map(r.pts.map(p => [p.x, p.y])));
+  const frec = R.reduce((f, r) => ({D: 0, M: 1, T: 2, A: 3}[r.frec] < {D: 0, M: 1, T: 2, A: 3}[f] ? r.frec : f), 'A');
+  return {xs, maps, frec};
+}
+function tabla() {
+  const {xs, maps, frec} = matriz(), filas = TODAS ? xs : xs.slice(0, 60);
+  $('tabla').innerHTML = `<thead><tr><th>FECHA</th>${R.map((r, k) => `<th class="r"><i class="pt" style="background:${COLORES[k]}"></i>${esc(nom(r.id))}<small>${esc(r.unidad)}</small></th>`).join('')}</tr></thead>
+    <tbody>${filas.map(x => `<tr><td>${etiqueta(x, frec)}</td>${maps.map(m => `<td class="r n">${m.has(x) ? fmtN(m.get(x), 2) : ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('mas').hidden = TODAS || xs.length <= 60; $('mas').textContent = `Mostrar las ${xs.length} filas`;
+}
+function filasExport() { const {xs, maps, frec} = matriz(); const asc = xs.slice().reverse();
+  return [['fecha', ...R.map(r => `${nom(r.id)} [${r.unidad}]`)], ...asc.map(x => [new Date(x).toISOString().slice(0, 10), ...maps.map(m => m.has(x) ? m.get(x) : null)])]; }
+function bajar(blob, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); }
+const nombreArchivo = ext => 'colter-laboratorio-' + new Date().toISOString().slice(0, 10) + '.' + ext;
+
+// ---------- controles
+function pintarControles() {
+  for (const k of ['t', 'c', 'f', 'g', 'ma']) $(k).value = E[k];
+  $('d').value = E.d; $('h').value = E.h;
+  $('g').disabled = E.f === 'orig';
+  $('chips').innerHTML = E.s.map((id, k) => `<span class="lab-chip"><i style="background:${COLORES[k]}"></i><a href="${urlSerie(id)}">${esc(nom(id))}</a><button data-quitar="${id}" aria-label="Quitar ${esc(nom(id))}">×</button></span>`).join('') +
+    (E.s.length ? '' : '<span class="lab-vacio">Todavía no elegiste series.</span>');
+}
+const ATAJOS = [
+  ['Dólar oficial y CCL a precios de hoy', {s: ['tc_mayorista', 'dolar_ccl'], c: 'real', f: 'M', g: 'prom', d: '2017-01'}],
+  ['Depósitos y préstamos reales, interanual', {s: ['depositos_totales', 'prestamos_privados'], c: 'real', t: 'ia', f: 'M', d: '2019-01'}],
+  ['Inflación esperada vs. observada', {s: ['inflacion_interanual', 'rem_inflacion_12m'], d: '2020-01'}],
+  ['Bancos en dólares CCL: Galicia, Macro y BBVA', {s: ['acc_GGAL_usd', 'acc_BMA_usd', 'acc_BBAR_usd'], t: 'b100', d: '2025-01'}],
+  ['Soja: Rosario vs. Chicago', {s: ['com_soja_ros', 'com_soja_cbot'], f: 'M', d: '2019-01'}]];
+$('atajos').innerHTML = ATAJOS.filter(([, a]) => a.s.every(id => S[id])).map(([l], i) => `<button class="chip" data-atajo="${i}">${l}</button>`).join('');
+document.addEventListener('click', ev => {
+  const q = ev.target.closest('[data-quitar]'); if (q) { E.s = E.s.filter(x => x !== q.dataset.quitar); return calcular(); }
+  const a = ev.target.closest('[data-atajo]'); if (a) { Object.assign(E, {t: 'nivel', c: 'nom', f: 'orig', g: 'prom', ma: '0', d: '', h: ''}, ATAJOS[+a.dataset.atajo][1]); return calcular(); }
+});
+for (const k of ['t', 'c', 'f', 'g', 'ma', 'd', 'h']) $(k).addEventListener('change', () => { E[k] = $(k).value; calcular(); });
+$('add').addEventListener('change', ev => {
+  const q = ev.target.value.trim().toLowerCase(); if (!q) return;
+  const id = Object.keys(S).find(k => !S[k].alt && S[k].nombre.toLowerCase() === q) || Object.keys(S).find(k => !S[k].alt && S[k].nombre.toLowerCase().includes(q));
+  ev.target.value = '';
+  if (!id) return; if (E.s.includes(id)) return; if (E.s.length >= MAX) { alertaSuave(`Hasta ${MAX} series a la vez.`); return; }
+  E.s.push(id); calcular();
+});
+function alertaSuave(t) { $('aviso').hidden = false; $('aviso').textContent = t; }
+$('mas').addEventListener('click', () => { TODAS = true; tabla(); });
+$('csv').addEventListener('click', () => { if (!R.length) return;
+  const txt = filasExport().map(f => f.map((v, i) => v == null ? '' : typeof v === 'number' ? String(+v.toPrecision(10)).replace('.', ',') : `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  bajar(new Blob(['﻿' + txt], {type: 'text/csv;charset=utf-8'}), nombreArchivo('csv')); });
+$('xls').addEventListener('click', () => { if (!R.length || !window.XLSX) return;
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(filasExport());
+  ws['!cols'] = [{wch: 12}, ...R.map(() => ({wch: 22}))];
+  const info = [['Colter Económico · Laboratorio de series'], [$('titulo').textContent], ['Link para reproducirlo:', location.href], [], ['Serie', 'Unidad', 'Fuente'], ...R.map(r => [nom(r.id), r.unidad, S[r.id].fuente])];
+  XLSX.utils.book_append_sheet(wb, ws, 'Datos'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), 'Info');
+  XLSX.writeFile(wb, nombreArchivo('xlsx')); });
+$('png').addEventListener('click', () => { if (!G) return;
+  const src = G.canvas, esc2 = window.devicePixelRatio || 2, W = src.width, pad = 28 * esc2, tituloH = 64 * esc2, pieH = 64 * esc2;
+  const c = document.createElement('canvas'); c.width = W + pad * 2; c.height = src.height + tituloH + pieH; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#0B1220'; x.font = `800 ${20 * esc2}px "Inter Tight", Inter, sans-serif`; x.fillText($('titulo').textContent.slice(0, 110), pad, 38 * esc2);
+  x.drawImage(src, pad, tituloH);
+  x.fillStyle = '#6B7689'; x.font = `500 ${11 * esc2}px Inter, sans-serif`;
+  const palabras = ('Fuentes: ' + [...new Set(R.map(r => S[r.id].fuente))].join(' · ')).split(' '), lineas = [''];
+  const anchoMax = c.width - pad * 2 - 190 * esc2;
+  for (const w of palabras) { const prueba = (lineas[lineas.length - 1] + ' ' + w).trim(); if (x.measureText(prueba).width > anchoMax && lineas.length < 3) lineas.push(w); else lineas[lineas.length - 1] = prueba; }
+  lineas.forEach((l, i) => x.fillText(l, pad, tituloH + src.height + (22 + 15 * i) * esc2));
+  x.fillStyle = '#0B1220'; x.font = `800 ${13 * esc2}px "Inter Tight", Inter, sans-serif`; const marca = 'colter económico';
+  const w = x.measureText(marca).width; x.fillText(marca, c.width - pad - w - 10 * esc2, tituloH + src.height + 42 * esc2);
+  x.fillStyle = '#E8552D'; x.fillRect(c.width - pad - 7 * esc2, tituloH + src.height + 35 * esc2, 6 * esc2, 6 * esc2);
+  c.toBlob(b => bajar(b, nombreArchivo('png')), 'image/png'); });
+$('link').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); $('link').textContent = '¡Copiado!'; }
+  catch (e) { prompt('Copiá este link:', location.href); } setTimeout(() => { $('link').textContent = 'Copiar link'; }, 1800); });
+$('pie').innerHTML = `<b>Colter Económico</b> · Los cálculos se hacen en tu navegador con las mismas series del portal. Pesos constantes: deflactado por el IPC nivel general del INDEC. Dólares: cada dato dividido por el tipo de cambio de su fecha (promedio del mes para series mensuales).`;
+leerURL();
+if (!E.s.length && !location.search) Object.assign(E, ATAJOS[0][1]);
+calcular();
+</script>
+</body>
+</html>

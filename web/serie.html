@@ -29,6 +29,7 @@
   <nav class="subnav" aria-label="Argentina"><div>
     <a class="on" aria-current="page" href="economia.html">Economía</a>
     <a href="finanzas.html">Finanzas</a>
+    <a href="laboratorio.html">Laboratorio</a>
   </div></nav>
 </header>
 <datalist id="lista-series"></datalist>
@@ -40,6 +41,7 @@
       <h1 id="titulo"></h1>
       <div class="serie-valor"><span class="v n" id="valor"></span><span class="u" id="unidad"></span></div>
       <div class="serie-fecha" id="fecha-dato"></div>
+      <a class="boton-sec a-lab" id="a-lab" href="laboratorio.html">Abrir en el laboratorio ›</a>
       <div class="moneda" id="moneda-serie" role="group" aria-label="Moneda" hidden><span>VER EN</span><button data-mon="USD">Dólares</button><button data-mon="ARS">Pesos</button></div>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -117,6 +119,7 @@ document.getElementById('unidad').textContent = uu;
 document.getElementById('fecha-dato').textContent = `Último dato: ${fechaTxt(M.fecha, M.frecuencia)}`;
 document.getElementById('descripcion').textContent = M.descripcion;
 
+document.getElementById('a-lab').href = 'laboratorio.html?s=' + ID;
 // Moneda (acciones, CEDEARs y bonos en dólares) y rendimiento de bonos
 if (M.par) {
   const box = document.getElementById('moneda-serie'); box.hidden = false;

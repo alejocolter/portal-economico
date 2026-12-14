@@ -94,7 +94,7 @@ document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
   `<div class="r-col"><div class="r-tit">${t}</div>${items.map(itemHTML).join('')}</div>`).join('');
 document.getElementById('res-act').textContent = `Actualizado ${P.actualizado} · la variación es contra el dato anterior`;
 document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>⇩ Base de Economía (Excel)</a>
-  <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a>
+  <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a>
   <span style="flex:1"></span><span>${P.estado.al_dia} de ${P.estado.total} series al día · uso informativo</span>`;
 </script>
 </body>
