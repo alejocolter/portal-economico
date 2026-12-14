@@ -19,6 +19,10 @@ on:
         description: "Recargar toda la historia"
         type: boolean
         default: false
+      intradia:
+        description: "Sólo tipo de cambio y Finanzas (lo que usa el disparador externo durante la rueda)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -55,7 +59,7 @@ jobs:
 
       - name: Correr ETL
         run: |
-          if [ "${{ github.event.schedule }}" = "7,27,47 13-21 * * 1-5" ]; then
+          if [ "${{ github.event.schedule }}" = "7,27,47 13-21 * * 1-5" ] || [ "${{ inputs.intradia }}" = "true" ]; then
             # Corrida horaria: solo las cotizaciones que cambian durante el día
             python -m etl.run --solo tc_mayorista tc_minorista dolar_mep dolar_ccl dolar_blue --categoria Mercados
           else
@@ -91,7 +95,7 @@ jobs:
 
       - name: Guardar reporte semanal en el repo (mantiene activo el workflow)
         # En repos públicos GitHub pausa los workflows programados tras 60 días sin commits
-        if: always() && (github.event.schedule == '23 13 * * 6' || github.event_name == 'workflow_dispatch')
+        if: always() && (github.event.schedule == '23 13 * * 6' || (github.event_name == 'workflow_dispatch' && !inputs.intradia))
         run: |
           [ -f estado.md ] || exit 0
           cp estado.md ESTADO.md
