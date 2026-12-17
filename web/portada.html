@@ -121,7 +121,7 @@ document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
 document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span class="res-act">Actualizado ${P.actualizado} · variación contra el dato anterior</span>`);
 // ---------- Noticias del día (carrusel)
 (() => {
-  const N = P.noticias || {items: []}, IT = N.items || [], CANT = 8;
+  const N = P.noticias || {items: []}, IT = N.items || [], CANT = 12;
   const sec = document.getElementById('noticias');
   if (!IT.length) { sec.hidden = true; return; }
   const COL = {macro: '#0A3A82', mercados: '#0E8A5F', sectores: '#B7791F', internacional: '#6B46C1', oficial: '#4A5568'};
@@ -130,10 +130,9 @@ document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span clas
     return `ayer ${f.slice(11, 16)}`; };
   const tema = n => `<span class="not-tema" style="--c:${COL[n.tema] || '#4A5568'}">${esc(N.temas[n.tema] || 'Oficial')}</span>`;
   const otros = n => n.otros.length ? `<div class="not-otros">También en ${n.otros.map(o => `<a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.medio)}</a>`).join(', ')}</div>` : '';
-  const tarjeta = (n, i) => `<article class="not-t" data-i="${i}">
-      <div class="not-cab">${tema(n)}${n.idioma === 'en' ? '<span class="not-en">EN</span>' : ''}</div>
-      <a class="not-tit" href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titulo)}</a>
-      <div class="not-meta"><b>${esc(n.medio)}</b> · ${hace(n.fecha)}${n.n_medios > 1 ? ` · <span class="not-n">${n.n_medios} medios</span>` : ''}</div>${otros(n)}</article>`;
+  const tarjeta = (n, i) => `<a class="not-t" data-i="${i}" href="${esc(n.link)}" target="_blank" rel="noopener" style="--c:${COL[n.tema] || '#4A5568'}">
+      <span class="not-tit">${esc(n.titulo)}</span>
+      <span class="not-meta">${esc(n.medio)}${n.n_medios > 1 ? ` y ${n.n_medios - 1} más` : ''} · ${hace(n.fecha)}</span></a>`;
   const pista = document.getElementById('not-pista'), puntos = document.getElementById('not-puntos');
   pista.innerHTML = IT.slice(0, CANT).map(tarjeta).join('');
   const tarjetas = [...pista.children];
@@ -141,9 +140,10 @@ document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span clas
   document.getElementById('not-act').textContent = `${IT.length} noticias seleccionadas de ${new Set(IT.flatMap(n => [n.medio, ...n.otros.map(o => o.medio)])).size} medios · actualizado ${N.act.slice(11)} h`;
   let idx = 0;
   const visibles = () => Math.max(1, Math.round(pista.clientWidth / tarjetas[0].getBoundingClientRect().width));
-  const ir = i => { const max = tarjetas.length - visibles(); idx = i > max ? 0 : i < 0 ? max : i;
+  const ir = i => { const max = Math.max(tarjetas.length - visibles(), 0); idx = Math.min(Math.max(i, 0), max);
     pista.scrollTo({left: tarjetas[idx].offsetLeft - pista.offsetLeft, behavior: 'smooth'}); marcar(); };
-  const marcar = () => [...puntos.children].forEach((b, i) => b.classList.toggle('on', i >= idx && i < idx + visibles()));
+  const flechas = () => { sec.querySelector('.izq').disabled = idx <= 0; sec.querySelector('.der').disabled = idx >= tarjetas.length - visibles(); };
+  const marcar = () => { [...puntos.children].forEach((b, i) => b.classList.toggle('on', i >= idx && i < idx + visibles())); flechas(); };
   pista.addEventListener('scroll', () => { clearTimeout(pista._t); pista._t = setTimeout(() => {
     const x = pista.scrollLeft; idx = tarjetas.reduce((m, t, i) => Math.abs(t.offsetLeft - pista.offsetLeft - x) < Math.abs(tarjetas[m].offsetLeft - pista.offsetLeft - x) ? i : m, 0); marcar(); }, 120); });
   sec.querySelector('.izq').onclick = () => { ir(idx - 1); pausa(); };
@@ -153,7 +153,6 @@ document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span clas
   const pausa = () => { quieto = true; clearTimeout(reanudar); reanudar = setTimeout(() => { quieto = false; }, 20000); };
   ['mouseenter', 'focusin', 'touchstart'].forEach(e => sec.querySelector('.not-car').addEventListener(e, () => { quieto = true; }, {passive: true}));
   sec.querySelector('.not-car').addEventListener('mouseleave', () => { if (!reanudar) quieto = false; });
-  setInterval(() => { if (!quieto && !document.hidden) ir(idx + 1); }, 6500);
   marcar();
   // lista completa con filtro por tema
   const btn = document.getElementById('not-todas'), lista = document.getElementById('not-lista');
