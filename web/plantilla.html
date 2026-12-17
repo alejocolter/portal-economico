@@ -9,7 +9,7 @@
 <meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -149,7 +149,7 @@ if (P.rem_sendero && document.getElementById('g-sendero')) {
       {label: 'IPC general', data: R.ipc.map(x => x[1]), backgroundColor: COLORES[0]},
       {label: 'IPC núcleo', data: R.nucleo.map(x => x[1]), backgroundColor: COLORES[1]}]},
     options: {maintainAspectRatio: false, animation: false,
-      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Inter', size: 12}}},
+      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Schibsted Grotesk', size: 12}}},
         tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 2)}%`}}},
       scales: {x: {grid: {display: false}}, y: {grid: {color: '#EEF1F5'}, ticks: {callback: v => fmtN(v, 1) + '%'}}}}});
 }
@@ -260,8 +260,8 @@ async function calcular() {
 function color(v, min, max, div) {
   if (v == null) return '#E3E8EF';
   if (div) { const a = Math.min(Math.abs(v) / Math.max(Math.abs(min), Math.abs(max), 1e-9), 1);
-    return v >= 0 ? `rgba(10,58,130,${0.15 + a * 0.8})` : `rgba(232,85,45,${0.15 + a * 0.8})`; }
-  const a = max > min ? (v - min) / (max - min) : 0.5; return `rgba(10,58,130,${0.12 + Math.sqrt(a) * 0.83})`;
+    return v >= 0 ? `rgba(${RGB_P},${0.15 + a * 0.8})` : `rgba(${RGB_N},${0.15 + a * 0.8})`; }
+  const a = max > min ? (v - min) / (max - min) : 0.5; return `rgba(${RGB_P},${0.12 + Math.sqrt(a) * 0.83})`;
 }
 async function pintar() {
   $('pv-ind').innerHTML = Object.entries(IND).map(([k, v]) => `<button data-ind="${k}" class="${k === E.ind ? 'on' : ''}">${v.l}</button>`).join('');
@@ -277,15 +277,15 @@ async function pintar() {
     `<g data-iso="AR-C" class="caba ${E.sel === 'AR-C' ? 'sel' : ''}"><line x1="${MAPA.caba[0]}" y1="${MAPA.caba[1]}" x2="${MAPA.caba[0] + 34}" y2="${MAPA.caba[1] - 22}" stroke="#8C97AB" stroke-width=".8"/>
      <circle cx="${MAPA.caba[0] + 42}" cy="${MAPA.caba[1] - 28}" r="9" fill="${color(out['AR-C'], min, max, div)}" stroke="#fff" stroke-width="1.5"><title>CABA: ${fmt(out['AR-C'])}</title></circle>
      <text x="${MAPA.caba[0] + 54}" y="${MAPA.caba[1] - 25}" font-size="10" fill="#4A5568">CABA</text></g>`;
-  $('pv-leyenda').innerHTML = div ? `<span><i style="background:rgba(232,85,45,.9)"></i>${fmt(min)}</span><span><i style="background:#E3E8EF"></i>0</span><span><i style="background:rgba(10,58,130,.95)"></i>${fmt(max)}</span>`
-    : `<span><i style="background:rgba(10,58,130,.15)"></i>${fmt(min)}</span><span><i style="background:rgba(10,58,130,.95)"></i>${fmt(max)}</span>`;
+  $('pv-leyenda').innerHTML = div ? `<span><i style="background:rgba(${RGB_N},.9)"></i>${fmt(min)}</span><span><i style="background:#E3E8EF"></i>0</span><span><i style="background:rgba(${RGB_P},.95)"></i>${fmt(max)}</span>`
+    : `<span><i style="background:rgba(${RGB_P},.15)"></i>${fmt(min)}</span><span><i style="background:rgba(${RGB_P},.95)"></i>${fmt(max)}</span>`;
   // ranking
   const orden = PR.filter(p => out[p.iso] != null).sort((a, b) => out[b.iso] - out[a.iso]);
   const maxAbs = Math.max(...vals.map(Math.abs), 1e-9);
   $('pv-rank').innerHTML = `<thead><tr><th>#</th><th>PROVINCIA</th><th class="r">${IND[E.ind].med.find(m => m[0] === E.med)[1].toUpperCase()}</th><th style="width:34%"></th></tr></thead><tbody>` +
     orden.map((p, i) => { const v = out[p.iso], w = Math.abs(v) / maxAbs * 100;
       return `<tr class="pv-fila ${E.sel === p.iso ? 'sel' : ''}" data-iso="${p.iso}"><td class="n">${i + 1}</td><td>${p.nombre}${E.ind === 'ipc' ? ` <span class="tk">${p.region}</span>` : ''}</td><td class="r n">${fmt(v)}</td>
-        <td><div class="barra-h"><i style="width:${w}%;background:${v < 0 ? '#E8552D' : '#0A3A82'}"></i></div></td></tr>`; }).join('') + '</tbody>';
+        <td><div class="barra-h"><i style="width:${w}%;background:${v < 0 ? C_NEG : COLORES[0]}"></i></div></td></tr>`; }).join('') + '</tbody>';
   const per = E.ind === 'expo' ? meta.fecha.slice(0, 4) : MES3(meta.fecha);
   $('pv-fuente').innerHTML = `<b>Fuente:</b> ${esc(meta.fuente)}. Último dato: ${per}.`;
   const top = orden[0], bot = orden[orden.length - 1], lab = IND[E.ind].med.find(m => m[0] === E.med)[1].toLowerCase();

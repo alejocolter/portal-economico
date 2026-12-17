@@ -1,7 +1,13 @@
 // Funciones compartidas por la página de inicio y las páginas de cada serie.
 // Requiere que la página defina antes la constante P (datos de resumen del portal).
 const S = P.series;
-const COLORES = ['#0A3A82', '#49A6E9', '#B4590F', '#2E8B6E', '#7A4FB0', '#C2185B'];
+// Estilo visual elegido (cálido por defecto o azul); cambia la paleta de los gráficos
+const ESTILO = document.documentElement.dataset.estilo === 'azul' ? 'azul' : 'calido';
+const COLORES = ESTILO === 'azul' ? ['#0A3A82', '#49A6E9', '#B4590F', '#2E8B6E', '#7A4FB0', '#C2185B']
+  : ['#E8552D', '#0F5C6E', '#D69A1E', '#2F8F5B', '#6B4FA0', '#8C5A3C'];
+const RGB_P = ESTILO === 'azul' ? '10,58,130' : '232,85,45', RGB_N = ESTILO === 'azul' ? '232,85,45' : '15,92,110';
+const C_NEG = `rgb(${RGB_N})`;
+if (window.Chart) Chart.defaults.font.family = "'Schibsted Grotesk', system-ui, sans-serif";
 const PERIODOS = {'6M': 183, '1A': 366, '2A': 731, '5A': 1827, '10A': 3653, 'Todo': 99999};
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const DIA = 864e5;
@@ -143,7 +149,10 @@ function armarCabecera() {
     [['calendario.html', 'Calendario'], ['glosario.html', 'Glosario']].map(([h, l]) => `<a href="${h}" class="${pag === h ? 'on' : ''}">${l}</a>`).join(''));
   const barra = document.querySelector('header.top .barra');
   if (barra && !document.getElementById('tema')) {
-    barra.insertAdjacentHTML('beforeend', '<button id="tema" class="btn-tema" type="button" aria-label="Cambiar entre modo claro y oscuro"></button>');
+    barra.insertAdjacentHTML('beforeend', '<button id="estilo" class="btn-tema btn-estilo" type="button"></button><button id="tema" class="btn-tema" type="button" aria-label="Cambiar entre modo claro y oscuro"></button>');
+    const be = document.getElementById('estilo'), otro = ESTILO === 'azul' ? 'cálido' : 'azul';
+    be.innerHTML = '<i class="e1"></i><i class="e2"></i>'; be.title = `Cambiar al estilo ${otro}`; be.setAttribute('aria-label', `Cambiar al estilo ${otro}`);
+    be.addEventListener('click', () => { try { localStorage.setItem('colter_estilo', ESTILO === 'azul' ? 'calido' : 'azul'); } catch (e) { /* nada */ } location.reload(); });
     const pintarTema = () => { const o = document.documentElement.dataset.tema === 'oscuro'; const b = document.getElementById('tema'); b.textContent = o ? '☀' : '☾'; b.title = o ? 'Modo claro' : 'Modo oscuro'; };
     document.getElementById('tema').addEventListener('click', () => {
       const t = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
@@ -223,7 +232,7 @@ const COLOR_HITO = {politica: '#7A4FB0', cambiario: '#E8552D', deuda: '#2E8B6E',
 const pluginHitos = {id: 'hitos', afterDatasetsDraw(ch) {
   if (!HITOS_ON || !P.hitos || !ch.scales.x || ch.scales.x.type !== 'linear') return;
   const {ctx, chartArea: a, scales: {x}} = ch; let ultX = -1e9;
-  ctx.save(); ctx.font = '500 10px Inter, sans-serif';
+  ctx.save(); ctx.font = "500 10px 'Schibsted Grotesk', sans-serif";
   for (const h of P.hitos) {
     const t = Date.parse(h.f + 'T12:00:00'); if (t < x.min || t > x.max) continue;
     const px = x.getPixelForValue(t), col = COLOR_HITO[h.k] || '#8C97AB';

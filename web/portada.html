@@ -9,7 +9,7 @@
 <meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body class="portada">
@@ -32,8 +32,8 @@
 <section class="por-hero">
   <div class="por-in">
     <div class="por-fecha" id="fecha"></div>
-    <h1>Estadísticas para entender la economía y los mercados.</h1>
-    <p>Series oficiales que se actualizan solas, con su fuente, para consultar, comparar y descargar.</p>
+    <h1>Lo que miro todos los días de la economía argentina.</h1>
+    <p><span id="n-series">Cientos de</span> series oficiales que se actualizan solas, para consultar, comparar y descargar. Lo armo yo, Alejo Colter, economista.</p>
     <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie, acción o bono" aria-label="Buscar"></label>
     <div class="puertas">
       <a class="puerta arg" href="economia.html">
@@ -124,7 +124,7 @@ document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span clas
   const N = P.noticias || {items: []}, IT = N.items || [], CANT = 12;
   const sec = document.getElementById('noticias');
   if (!IT.length) { sec.hidden = true; return; }
-  const COL = {macro: '#0A3A82', mercados: '#0E8A5F', sectores: '#B7791F', internacional: '#6B46C1', oficial: '#4A5568'};
+  const COL = {macro: COLORES[0], mercados: COLORES[1], sectores: '#B7791F', internacional: '#6B46C1', oficial: '#4A5568'};
   const hace = f => { const d = new Date(f), m = Math.round((Date.now() - d) / 6e4);
     if (m < 60) return `hace ${Math.max(m, 1)} min`; if (m < 24 * 60 && d.getDate() === new Date().getDate()) return `hace ${Math.round(m / 60)} h`;
     return `ayer ${f.slice(11, 16)}`; };
@@ -171,7 +171,8 @@ document.getElementById('por-cal').innerHTML = P.calendario.slice(0, 6).map(c =>
   return `<a href="${urlSerie(c.id)}"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}</b><span>${esc(c.nombre.replace(/ \(.*\)$/, ''))}</span><small>${esc(c.periodo)} · ${esc(c.org)}</small></a>`; }).join('');
 document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>⇩ Base de Economía (Excel)</a>
   <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a><a href="economia.html#provincias">Provincias</a><a href="glosario.html">Glosario</a>
-  <span style="flex:1"></span><span>${P.estado.al_dia} de ${P.estado.total} series al día · uso informativo</span>`;
+  <span style="flex:1"></span><span>Hecho a mano en Buenos Aires · ${P.estado.al_dia} de ${P.estado.total} series al día · uso informativo</span>`;
+document.getElementById('n-series').textContent = P.estado.total;
 </script>
 </body>
 </html>

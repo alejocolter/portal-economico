@@ -9,7 +9,7 @@
 <meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -252,7 +252,7 @@ function dibujar() {
   const fondo = {id: 'fondo', beforeDraw: c => { const x = c.ctx; x.save(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.restore(); }};
   const eje = (pos, u) => ({position: pos, grid: {color: pos === 'left' ? '#EEF1F5' : 'transparent'}, border: {display: false},
     ticks: {color: '#8C97AB', font: {size: 11}, callback: v => fmtN(v, Math.abs(v) >= 10 ? 0 : 1)}, title: {display: !!u, text: u, color: '#8C97AB', font: {size: 11}}});
-  const leyenda = {display: true, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Inter', size: 12}}};
+  const leyenda = {display: true, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Schibsted Grotesk', size: 12}}};
   const tip = {backgroundColor: '#0B1220', padding: 10};
   const base = {responsive: true, maintainAspectRatio: false, animation: false};
   const k = E.k;
@@ -416,14 +416,14 @@ $('png').addEventListener('click', () => { if (!G) return;
   const src = G.canvas, esc2 = window.devicePixelRatio || 2, W = src.width, pad = 28 * esc2, tituloH = 64 * esc2, pieH = 64 * esc2;
   const c = document.createElement('canvas'); c.width = W + pad * 2; c.height = src.height + tituloH + pieH; const x = c.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-  x.fillStyle = '#0B1220'; x.font = `800 ${20 * esc2}px "Inter Tight", Inter, sans-serif`; x.fillText($('titulo').textContent.slice(0, 110), pad, 38 * esc2);
+  x.fillStyle = '#0B1220'; x.font = `800 ${20 * esc2}px "Bricolage Grotesque", 'Schibsted Grotesk', sans-serif`; x.fillText($('titulo').textContent.slice(0, 110), pad, 38 * esc2);
   x.drawImage(src, pad, tituloH);
-  x.fillStyle = '#6B7689'; x.font = `500 ${11 * esc2}px Inter, sans-serif`;
+  x.fillStyle = '#6B7689'; x.font = `500 ${11 * esc2}px 'Schibsted Grotesk', sans-serif`;
   const palabras = ('Fuentes: ' + [...new Set(R.map(r => S[r.id].fuente))].join(' · ')).split(' '), lineas = [''];
   const anchoMax = c.width - pad * 2 - 190 * esc2;
   for (const w of palabras) { const prueba = (lineas[lineas.length - 1] + ' ' + w).trim(); if (x.measureText(prueba).width > anchoMax && lineas.length < 3) lineas.push(w); else lineas[lineas.length - 1] = prueba; }
   lineas.forEach((l, i) => x.fillText(l, pad, tituloH + src.height + (22 + 15 * i) * esc2));
-  x.fillStyle = '#0B1220'; x.font = `800 ${13 * esc2}px "Inter Tight", Inter, sans-serif`; const marca = 'colter económico';
+  x.fillStyle = '#0B1220'; x.font = `800 ${13 * esc2}px "Bricolage Grotesque", 'Schibsted Grotesk', sans-serif`; const marca = 'colter económico';
   const w = x.measureText(marca).width; x.fillText(marca, c.width - pad - w - 10 * esc2, tituloH + src.height + 42 * esc2);
   x.fillStyle = '#E8552D'; x.fillRect(c.width - pad - 7 * esc2, tituloH + src.height + 35 * esc2, 6 * esc2, 6 * esc2);
   c.toBlob(b => bajar(b, nombreArchivo('png')), 'image/png'); });

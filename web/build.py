@@ -409,6 +409,7 @@ def construir(db: Path, salida: Path) -> None:
         html = html.replace("</head>", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
                             '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
                             '<meta name="apple-mobile-web-app-title" content="Colter">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n'
+                            '<script>try{document.documentElement.dataset.estilo=localStorage.getItem("colter_estilo")||"calido"}catch(e){document.documentElement.dataset.estilo="calido"}</script>\n'
                             '<script>try{var t=localStorage.getItem("colter_tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro");document.documentElement.dataset.tema=t}catch(e){}</script>\n</head>', 1)
         (salida / destino).write_text(html, encoding="utf-8")
     for estatico in ("estilos.css", "comun.js"):
