@@ -143,7 +143,7 @@ document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Datos al
 if (P.rem_sendero && document.getElementById('g-sendero')) {
   const R = P.rem_sendero, M3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const et = f => `${M3[+f.slice(5, 7) - 1]}-${f.slice(2, 4)}`;
-  document.getElementById('rem-fecha').textContent = 'DE ' + et(R.fecha).toUpperCase();
+  document.getElementById('rem-fecha').textContent = 'de ' + et(R.fecha);
   new Chart(document.getElementById('g-sendero'), {type: 'bar',
     data: {labels: R.ipc.map(x => et(x[0])), datasets: [
       {label: 'IPC general', data: R.ipc.map(x => x[1]), backgroundColor: COLORES[0]},
@@ -302,7 +302,7 @@ async function ficha(iso) {
   const totEmp = PR.reduce((s, q) => s + (S[`prov_empleo_${q.slug}`]?.ultimo || 0), 0), totEx = PR.reduce((s, q) => s + (S[`prov_expo_total_${q.slug}`]?.ultimo || 0), 0);
   const kpi = (l, v, d, id) => `<a class="cot" href="${id ? urlSerie(id) : '#'}"><div class="l">${l}</div><div class="v n">${v}</div><div class="vs n">${d}</div></a>`;
   $('pv-ficha').hidden = false;
-  $('pv-ficha').innerHTML = `<div class="ficha-cab"><div><div class="fecha">${esc(REG[p.region] || p.region).toUpperCase()}</div><h2>${p.nombre}</h2></div>
+  $('pv-ficha').innerHTML = `<div class="ficha-cab"><div><div class="fecha">${esc(REG[p.region] || p.region)}</div><h2>${p.nombre}</h2></div>
       <a class="boton-sec" href="laboratorio.html?s=prov_empleo_${p.slug},prov_expo_total_${p.slug}&f=A&g=prom" style="text-decoration:none">Abrir en el laboratorio ›</a></div>
     <div class="cotiz">${kpi('Asalariados privados registrados', emp ? fmtN(emp.ultimo, 1) + ' mil' : '–', emp ? `${pct(empO ? empO.var_ia : emp.var_ia)} interanual · ${MES3(emp.fecha)}` : '', emp && `prov_empleo_${p.slug}`)}
       ${kpi('Participación en el empleo privado', emp ? fmtN(emp.ultimo / totEmp * 100, 1) + '%' : '–', 'del total del país', null)}

@@ -326,7 +326,7 @@ document.getElementById('intro-soberanos').textContent = G.soberanos.intro;
 
 // Gráfico de curva genérico (dispersión con rótulos)
 const rotulos = {id: 'rotulos', afterDatasetsDraw(ch) {
-  const ctx = ch.ctx; ctx.save(); ctx.font = '500 11px "IBM Plex Mono", monospace'; ctx.fillStyle = '#4A5568'; ctx.textAlign = 'left';
+  const ctx = ch.ctx; ctx.save(); ctx.font = "500 11px 'Schibsted Grotesk', sans-serif"; ctx.fillStyle = '#4A5568'; ctx.textAlign = 'left';
   ch.data.datasets.forEach((ds, i) => { if (!ch.isDatasetVisible(i)) return;
     ch.getDatasetMeta(i).data.forEach((pt, j) => ctx.fillText(ds.data[j].t, pt.x + 6, pt.y - 6)); });
   ctx.restore(); }};

@@ -160,10 +160,10 @@ function armarCabecera() {
     });
     pintarTema();
   }
-  const NOM = {tc_mayorista: 'MAYORISTA', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'BLUE', riesgo_pais: 'RIESGO PAÍS', tamar: 'TAMAR'};
+  const NOM = {tc_mayorista: 'Mayorista', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'Blue', riesgo_pais: 'Riesgo país', tamar: 'TAMAR'};
   const hora = (P.actualizado || '').split(' ')[1] || '';
   const cinta = document.getElementById('cinta');
-  if (cinta) cinta.innerHTML = (hora ? `<span class="hora">ACT. ${hora}</span>` : '') + P.ticker.map(id => {
+  if (cinta) cinta.innerHTML = (hora ? `<span class="hora">Actualizado ${hora} h</span>` : '') + P.ticker.map(id => {
     const m = S[id], [v] = valor(id), va = m.var_ant;
     const cls = id === 'riesgo_pais' ? (va > 0 ? 'baja' : 'sube') : 'sube';
     return `<a href="${urlSerie(id)}">${NOM[id] || m.nombre} <b>${v}${id === 'tamar' ? '%' : ''}</b> <span class="${cls}">${id === 'tamar' ? '' : variacion(va, m)}</span></a>`;

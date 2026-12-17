@@ -76,7 +76,7 @@
 <script src="comun.js"></script>
 <script>
 armarCabecera();
-document.getElementById('fecha').textContent = P.fecha_txt.toUpperCase();
+document.getElementById('fecha').textContent = P.fecha_txt.charAt(0).toUpperCase() + P.fecha_txt.slice(1);
 document.getElementById('p-desc').textContent = `Economía y finanzas: ${P.estado.total} series del BCRA, INDEC, Ministerio de Economía, BYMA, A3 Mercados y otras fuentes.`;
 const fila = (l, id, txt) => S[id] ? `<div class="p-fila"><span>${l}</span><b class="n">${txt || valor(id).join(' ').replace(' ARS por USD', '')}</b></div>` : '';
 document.getElementById('p-datos').innerHTML = fila('Dólar mayorista', 'tc_mayorista', '$' + fmtN(S.tc_mayorista.ultimo, 2)) +

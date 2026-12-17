@@ -381,7 +381,7 @@ def construir(db: Path, salida: Path) -> None:
     ahora = datetime.now(AR)
     portal = {
         "generado": ahora.strftime("%Y-%m-%d %H:%M"),
-        "fecha_txt": f"{DIAS[ahora.weekday()]} {ahora.day} de {MESES[ahora.month - 1]} de {ahora.year}",
+        "fecha_txt": f"{DIAS[ahora.weekday()].capitalize()} {ahora.day} de {MESES[ahora.month - 1]} de {ahora.year}",
         "actualizado": (ult.replace(tzinfo=timezone.utc).astimezone(AR).strftime("%d/%m/%Y %H:%M") if ult else ""),
         "estado": {"al_dia": al_dia, "total": total},
         "heroes": ["tc_mayorista", "inflacion_mensual", "riesgo_pais", "reservas"],
