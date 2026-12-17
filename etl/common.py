@@ -6,6 +6,7 @@ from datetime import date
 import logging
 import os
 import time
+from urllib.parse import urlparse
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -85,8 +86,13 @@ class Http:
             "Accept-Encoding": "gzip",
         })
         self.reintentos, self.pausa, self.timeout = reintentos, pausa, timeout
+        self.fallas = {}  # host -> pedidos seguidos que fallaron todos sus reintentos
 
     def get_json(self, url: str, params: dict | None = None):
+        host = urlparse(url).netloc
+        if self.fallas.get(host, 0) >= 2:
+            # Si un sitio está caído, no insistir con cada serie: se reintenta en la próxima corrida.
+            raise RuntimeError(f"{host} no responde en esta corrida; se saltea")
         ultimo_error = None
         for intento in range(self.reintentos):
             try:
@@ -97,7 +103,9 @@ class Http:
                     raise requests.HTTPError(f"HTTP {r.status_code}", response=r)
                 r.raise_for_status()
                 time.sleep(self.pausa)
-                return r.json()
+                datos = r.json()
+                self.fallas[host] = 0
+                return datos
             except requests.HTTPError as e:
                 if e.response is not None and e.response.status_code == 404:
                     raise
@@ -108,4 +116,5 @@ class Http:
             log.warning("Error en %s (intento %d): %s. Reintento en %ss",
                         url, intento + 1, ultimo_error, espera)
             time.sleep(espera)
+        self.fallas[host] = self.fallas.get(host, 0) + 1
         raise RuntimeError(f"Falló {url} tras {self.reintentos} intentos: {ultimo_error}")
