@@ -3,8 +3,10 @@
     python -m etl.estado            # imprime el reporte
     python -m etl.estado --md out.md  # además lo guarda en markdown
 
-Sale con código 1 si hay series con error o atrasadas (el workflow lo usa
-para abrir un issue de alerta en GitHub).
+Sale con código 1 si hay series atrasadas o sin datos, o con error y además
+fuera de su tolerancia (el workflow lo usa para abrir un issue de alerta en GitHub).
+Un error puntual de una fuente cuyo último dato sigue al día se informa como aviso
+pero no marca la corrida como fallida: se reintenta sola en la próxima.
 """
 from __future__ import annotations
 
@@ -27,8 +29,11 @@ def main(argv=None) -> int:
     con.close()
 
     problemas = df[df["estado"] != "ok"]
+    al_dia = df["dias_sin_dato"].notna() & (df["dias_sin_dato"] <= df["tolerancia_dias"])
+    graves = problemas[~(problemas["estado"].isin(["error", "parcial"]) & al_dia[problemas.index])]
     lineas = [f"# Estado de los datos\n",
-              f"Series: {len(df)} · OK: {(df['estado'] == 'ok').sum()} · Con problemas: {len(problemas)}\n"]
+              f"Series: {len(df)} · OK: {(df['estado'] == 'ok').sum()} · Con problemas: {len(problemas)}"
+              f" (graves: {len(graves)}; el resto son errores puntuales con el dato todavía al día)\n"]
     if len(problemas):
         lineas.append("| Serie | Fuente | Último dato | Días sin dato | Estado | Detalle |")
         lineas.append("|---|---|---|---|---|---|")
@@ -44,7 +49,7 @@ def main(argv=None) -> int:
     if args.md:
         with open(args.md, "w", encoding="utf-8") as f:
             f.write(texto)
-    return 1 if len(problemas) else 0
+    return 1 if len(graves) else 0
 
 
 if __name__ == "__main__":
