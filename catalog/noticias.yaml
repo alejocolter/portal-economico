@@ -72,7 +72,7 @@ temas:
 # Si el título tiene alguna de estas (o algo que empiece así), la noticia no entra.
 excluir: [fútbol, Boca, River, Mundial, quiniela, horóscopo, receta, famosos, espectáculos, policiales, asesinato, crimen,
           "a cuánto cotiza", "a cuánto cerró", "dólar hoy", "minuto a minuto", "en vivo", "EN VIVO", "cotización del dólar",
-          "cuánto cobr", "cuándo cobr", "cuándo pag", "cuánto pag", "cuándo se pag", "cuándo me pag", "fecha confirmada", "qué hacer si", "cuánto se cobr", "cómo calcular", "el cálculo", "calendario de pago", "fecha de cobro", "banco por banco",
+          "cuánto cobr", "cuándo cobr", "cuándo pag", "cuánto pag", "cuándo se pag", "cuándo se cobr", "cuándo me pag", "fecha de pago", "a quiénes les corresponde", "fecha confirmada", "qué hacer si", "cuánto se cobr", "cómo calcular", "el cálculo", "calendario de pago", "fecha de cobro", "banco por banco",
           "qué marcas", "esta acción", "potencial", "cuánto cuesta", "cuánto sale", "cuánto gana", "qué hacer con", "conviene", "sorteo", "loto", "lotería",
           "cómo sacar", "paso a paso", "tutorial", "trámite", "oferta de empleo", "busca empleados", "vacantes", "horóscopo",
           "clima", "pronóstico", "Black Friday", "Hot Sale", "descuentos", "promociones"]
