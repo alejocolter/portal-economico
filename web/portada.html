@@ -55,6 +55,8 @@
   <div id="favs"></div>
   <div class="por-tit"><h2>Resumen del día</h2><span id="res-act"></span></div>
   <div class="resumen" id="resumen"></div>
+  <div class="por-tit"><h2>Próximas publicaciones</h2><a href="calendario.html">Calendario completo ›</a></div>
+  <div class="por-cal" id="por-cal"></div>
   <div class="por-pie" id="por-pie"></div>
 </main>
 
@@ -97,8 +99,10 @@ document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
   if (F.length) document.getElementById('favs').innerHTML = `<div class="por-tit"><h2>Tus favoritos</h2><span>Guardados en este navegador · se agregan con la estrella de cada serie</span></div>
     <div class="resumen favs">${F.slice(0, 12).map(id => itemHTML([id, S[id].nombre.replace(/\s*\(.*\)$/, '')])).join('')}</div>`; }
 document.getElementById('res-act').textContent = `Actualizado ${P.actualizado} · la variación es contra el dato anterior`;
+document.getElementById('por-cal').innerHTML = P.calendario.slice(0, 6).map(c => { const d = new Date(c.fecha + 'T12:00:00');
+  return `<a href="${urlSerie(c.id)}"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}</b><span>${esc(c.nombre.replace(/ \(.*\)$/, ''))}</span><small>${esc(c.periodo)} · ${esc(c.org)}</small></a>`; }).join('');
 document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>⇩ Base de Economía (Excel)</a>
-  <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a>
+  <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a><a href="provincias.html">Provincias</a><a href="glosario.html">Glosario</a>
   <span style="flex:1"></span><span>${P.estado.al_dia} de ${P.estado.total} series al día · uso informativo</span>`;
 </script>
 </body>

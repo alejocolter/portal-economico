@@ -138,6 +138,19 @@ function crearGrafico(canvas, series, {tr = 'Nivel', desde, barras = false, prev
 
 // ---------------------------------------------------------------- encabezado y buscador
 function armarCabecera() {
+  const sub = document.querySelector('.subnav div'), pag = location.pathname.split('/').pop();
+  if (sub && !sub.querySelector('.der')) sub.insertAdjacentHTML('beforeend', `<span class="der"></span>` +
+    [['calendario.html', 'Calendario'], ['glosario.html', 'Glosario']].map(([h, l]) => `<a href="${h}" class="${pag === h ? 'on' : ''}">${l}</a>`).join(''));
+  const barra = document.querySelector('header.top .barra');
+  if (barra && !document.getElementById('tema')) {
+    barra.insertAdjacentHTML('beforeend', '<button id="tema" class="tema" type="button" aria-label="Cambiar entre modo claro y oscuro"></button>');
+    const pintarTema = () => { const o = document.documentElement.dataset.tema === 'oscuro'; const b = document.getElementById('tema'); b.textContent = o ? '☀' : '☾'; b.title = o ? 'Modo claro' : 'Modo oscuro'; };
+    document.getElementById('tema').addEventListener('click', () => {
+      const t = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+      document.documentElement.dataset.tema = t; try { localStorage.setItem('colter_tema', t); } catch (e) { /* nada */ } pintarTema();
+    });
+    pintarTema();
+  }
   const NOM = {tc_mayorista: 'MAYORISTA', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'BLUE', riesgo_pais: 'RIESGO PAÍS', tamar: 'TAMAR'};
   const hora = (P.actualizado || '').split(' ')[1] || '';
   const cinta = document.getElementById('cinta');

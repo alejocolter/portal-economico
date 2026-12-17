@@ -1,0 +1,24 @@
+# Reglas para estimar la próxima publicación de cada dato.
+# rezago: meses entre el último mes del período y el mes de publicación.
+# dia: día del mes (se corre al siguiente día hábil) o habil: n-ésimo día hábil del mes.
+# Son fechas estimadas a partir del patrón habitual de cada organismo; el calendario oficial puede moverlas unos días.
+publicaciones:
+  - {serie: inflacion_mensual, nombre: "Índice de precios al consumidor (IPC)", organismo: INDEC, frecuencia: M, rezago: 1, dia: 12,
+     incluye: "Inflación general, núcleo, regulados, estacionales y por región"}
+  - {serie: rem_inflacion_12m, nombre: "Relevamiento de Expectativas de Mercado (REM)", organismo: BCRA, frecuencia: M, rezago: 1, habil: 5,
+     incluye: "Expectativas de inflación, dólar, tasa y crecimiento"}
+  - {serie: exportaciones, nombre: "Intercambio comercial argentino (ICA)", organismo: INDEC, frecuencia: M, rezago: 1, dia: 19,
+     incluye: "Exportaciones, importaciones y saldo comercial"}
+  - {serie: resultado_primario, nombre: "Resultado fiscal del Sector Público Nacional", organismo: Ministerio de Economía, frecuencia: M, rezago: 1, dia: 16,
+     incluye: "Resultado primario y financiero"}
+  - {serie: recaudacion, nombre: "Recaudación tributaria", organismo: ARCA, frecuencia: M, rezago: 1, habil: 1,
+     incluye: "Recaudación total e impuestos principales"}
+  - {serie: emae, nombre: "Estimador mensual de actividad económica (EMAE)", organismo: INDEC, frecuencia: M, rezago: 2, dia: 22,
+     incluye: "Actividad mensual, original y desestacionalizada"}
+  - {serie: salarios, nombre: "Índice de salarios", organismo: INDEC, frecuencia: M, rezago: 2, dia: 10,
+     incluye: "Salarios registrados y no registrados; salario real en el portal"}
+  - {serie: pbi_real, nombre: "Informe de avance del nivel de actividad (PBI trimestral)", organismo: INDEC, frecuencia: T, rezago: 3, dia: 17,
+     incluye: "PBI a precios constantes y desestacionalizado"}
+  - {serie: desempleo, nombre: "Mercado de trabajo (EPH)", organismo: INDEC, frecuencia: T, rezago: 3, dia: 22,
+     incluye: "Tasas de desocupación, empleo y actividad"}
+feriados_fijos: ["01-01", "03-24", "04-02", "05-01", "05-25", "06-20", "07-09", "12-08", "12-25"]

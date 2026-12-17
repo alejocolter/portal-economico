@@ -1,0 +1,51 @@
+# Glosario del portal. "ver" enlaza series del portal relacionadas.
+terminos:
+  - {t: "Inflación", c: Precios, d: "Aumento sostenido y generalizado de los precios. En Argentina se mide con el IPC del INDEC; el dato mensual compara el nivel de precios promedio de un mes contra el del mes anterior.", ver: [inflacion_mensual, inflacion_interanual]}
+  - {t: "IPC", c: Precios, d: "Índice de Precios al Consumidor. Sigue el costo de una canasta fija de bienes y servicios que consumen los hogares urbanos. Base diciembre 2016 = 100.", ver: [ipc_nivel]}
+  - {t: "Inflación núcleo", c: Precios, d: "Parte del IPC que excluye los bienes estacionales (frutas, verduras, ropa, turismo) y los regulados (tarifas, combustibles, prepagas). Es la mejor medida de la tendencia de fondo de los precios.", ver: [ipc_nucleo, nucleo_mensual]}
+  - {t: "Inflación interanual", c: Precios, d: "Variación de los precios en los últimos doce meses: compara el índice de un mes con el del mismo mes del año anterior.", ver: [inflacion_interanual]}
+  - {t: "Inflación anualizada", c: Precios, d: "Lleva una tasa de corto plazo a un año suponiendo que se repite: (1 + tasa mensual)^12 − 1. Sirve para comparar ritmos, no es una predicción.", ver: [nucleo_3m_anual]}
+  - {t: "REM", c: Precios, d: "Relevamiento de Expectativas de Mercado del BCRA. Encuesta mensual a consultoras y bancos sobre inflación, dólar, tasas y crecimiento esperados. Se toma la mediana.", ver: [rem_inflacion_12m]}
+  - {t: "CER", c: Precios, d: "Coeficiente de Estabilización de Referencia. Índice diario que replica la inflación pasada (con unos 45 días de rezago) y ajusta el capital de bonos y préstamos.", ver: [cer]}
+  - {t: "UVA", c: Precios, d: "Unidad de Valor Adquisitivo. Unidad de cuenta que se actualiza diariamente por CER; se usa en créditos hipotecarios y plazos fijos ajustables.", ver: [uva]}
+  - {t: "Tipo de cambio mayorista", c: Dólar, d: "Precio del dólar entre bancos y grandes operadores (Comunicación A 3500 del BCRA). Es la referencia para el comercio exterior.", ver: [tc_mayorista]}
+  - {t: "Dólar MEP", c: Dólar, d: "Dólar que surge de comprar un bono o acción en pesos y venderlo en dólares dentro del país (Mercado Electrónico de Pagos). Es legal y se liquida en una cuenta local.", ver: [dolar_mep]}
+  - {t: "Contado con liquidación (CCL)", c: Dólar, d: "Como el MEP, pero los dólares se acreditan en una cuenta del exterior. Es el tipo de cambio implícito en acciones y CEDEARs.", ver: [dolar_ccl]}
+  - {t: "Dólar blue", c: Dólar, d: "Cotización del mercado informal. El portal usa el promedio entre los valores publicados por Ámbito y El Cronista.", ver: [dolar_blue]}
+  - {t: "Brecha cambiaria", c: Dólar, d: "Diferencia porcentual entre un dólar financiero o informal y el mayorista oficial.", ver: [brecha_ccl]}
+  - {t: "Tipo de cambio real multilateral (ITCRM)", c: Dólar, d: "Mide el precio relativo de los bienes argentinos frente a los de los socios comerciales, ponderando por comercio y ajustando por inflaciones. Si sube, el peso se abarata (más competitividad).", ver: [itcrm]}
+  - {t: "Dólar futuro", c: Dólar, d: "Contrato que fija hoy el precio al que se comprará o venderá dólares en una fecha futura. Se negocia en A3 Mercados y refleja la devaluación esperada más una tasa.", ver: [fut_dlr_1]}
+  - {t: "Reservas internacionales", c: Dinero y bancos, d: "Activos externos del BCRA (divisas, oro, DEG). Las reservas brutas incluyen encajes en dólares, swaps y préstamos; las netas los descuentan.", ver: [reservas]}
+  - {t: "Base monetaria", c: Dinero y bancos, d: "Dinero emitido por el BCRA: billetes y monedas en circulación más los depósitos de los bancos en el Central.", ver: [base_monetaria]}
+  - {t: "TAMAR", c: Tasas, d: "Tasa promedio que pagan los bancos grandes por plazos fijos de más de mil millones de pesos. Reemplazó a la BADLAR como referencia de muchos instrumentos.", ver: [tamar]}
+  - {t: "BADLAR", c: Tasas, d: "Tasa promedio por plazos fijos de más de un millón de pesos a 30–35 días en bancos privados.", ver: [badlar]}
+  - {t: "TNA", c: Tasas, d: "Tasa nominal anual: la tasa del período multiplicada por la cantidad de períodos del año, sin capitalizar. Es como se anuncian los plazos fijos."}
+  - {t: "TEA", c: Tasas, d: "Tasa efectiva anual: la que resulta de reinvertir los intereses. Con capitalización mensual, TEA = (1 + TNA/12)^12 − 1."}
+  - {t: "TEM", c: Tasas, d: "Tasa efectiva mensual. Es la forma habitual de cotizar las LECAP y de comparar con la inflación mensual."}
+  - {t: "Tasa real", c: Tasas, d: "Rendimiento descontada la inflación: (1 + tasa nominal) / (1 + inflación) − 1. Si es negativa, el ahorro pierde poder de compra.", ver: [tasa_real_plazo_fijo]}
+  - {t: "Riesgo país", c: Deuda, d: "Diferencia de rendimiento entre los bonos soberanos argentinos en dólares y los del Tesoro de Estados Unidos (índice EMBI de JP Morgan), en puntos básicos.", ver: [riesgo_pais]}
+  - {t: "Punto básico", c: Deuda, d: "Una centésima de punto porcentual (0,01%). 100 puntos básicos = 1%."}
+  - {t: "TIR", c: Deuda, d: "Tasa interna de retorno: la tasa que iguala el precio del bono con el valor presente de todos sus pagos futuros. El portal la muestra efectiva anual."}
+  - {t: "Duration modificada", c: Deuda, d: "Sensibilidad del precio de un bono a la tasa: cuánto cae (en %) si la TIR sube un punto."}
+  - {t: "Paridad", c: Deuda, d: "Precio del bono dividido por su valor técnico (capital residual más intereses corridos). Paridad 80% significa que cotiza 20% por debajo de su valor técnico."}
+  - {t: "Cupón corrido", c: Deuda, d: "Intereses devengados desde el último pago y que el comprador le paga al vendedor. El precio sucio es el limpio más el cupón corrido."}
+  - {t: "Bonares y Globales", c: Deuda, d: "Bonos soberanos en dólares de la reestructuración 2020. Los Bonares (AL, AE) son ley argentina y los Globales (GD), ley Nueva York; tienen cupones crecientes (step-up) y amortizan en cuotas."}
+  - {t: "LECAP", c: Deuda, d: "Letra capitalizable del Tesoro en pesos a tasa fija: paga capital más intereses al vencimiento. Su rendimiento se expresa como TEM."}
+  - {t: "Bono CER", c: Deuda, d: "Bono en pesos cuyo capital se ajusta por CER; rinde la inflación más una tasa real (la TIR que muestra el portal)."}
+  - {t: "Obligación negociable (ON)", c: Deuda, d: "Bono emitido por una empresa. Las de este portal son en dólares (hard dollar) de emisores como YPF, Pampa, TGS o Vista."}
+  - {t: "Especie D y C", c: Mercados, d: "Sufijos de los tickers en BYMA: D es la cotización en dólares MEP y C en dólares cable (CCL). Sin sufijo, el precio es en pesos."}
+  - {t: "Merval", c: Mercados, d: "Índice S&P MERVAL: canasta de las acciones más negociadas de BYMA. Se expresa en pesos; el portal también lo muestra en dólares CCL.", ver: [merval]}
+  - {t: "CEDEAR", c: Mercados, d: "Certificado que representa acciones del exterior (Apple, Tesla, etc.) y cotiza en BYMA en pesos o dólares. Cada CEDEAR equivale a una fracción de la acción (ratio)."}
+  - {t: "BYMA", c: Mercados, d: "Bolsas y Mercados Argentinos, el mercado de acciones, bonos y CEDEARs del país."}
+  - {t: "A3 Mercados", c: Mercados, d: "Mercado de futuros y opciones surgido de la fusión de Matba Rofex y MAE. Allí se negocian el dólar futuro y los contratos de granos."}
+  - {t: "PBI", c: Actividad, d: "Producto Bruto Interno: valor de todos los bienes y servicios finales producidos en el país en un período. El INDEC lo publica trimestralmente a precios de 2004.", ver: [pbi_real, pbi_desest]}
+  - {t: "EMAE", c: Actividad, d: "Estimador Mensual de Actividad Económica del INDEC. Anticipa la evolución del PBI mes a mes.", ver: [emae, emae_desest]}
+  - {t: "Desestacionalizado", c: Actividad, d: "Serie a la que se le quitaron los efectos que se repiten todos los años (cosecha, vacaciones, aguinaldo), para comparar un período con el inmediato anterior."}
+  - {t: "Variación interanual", c: Actividad, d: "Cambio porcentual contra el mismo período del año anterior. Evita el problema de la estacionalidad sin necesidad de desestacionalizar."}
+  - {t: "Tasa de desocupación", c: Empleo, d: "Desocupados como porcentaje de la población económicamente activa, según la Encuesta Permanente de Hogares (EPH) del INDEC.", ver: [desempleo]}
+  - {t: "SIPA", c: Empleo, d: "Sistema Integrado Previsional Argentino. Sus registros permiten contar los asalariados formales del sector privado, por provincia y rama."}
+  - {t: "Salario real", c: Empleo, d: "Salario dividido por el nivel de precios: mide el poder de compra. El portal lo calcula con el índice de salarios y el IPC del INDEC.", ver: [salario_real]}
+  - {t: "Resultado primario", c: Fiscal, d: "Ingresos menos gastos del Estado sin contar los intereses de la deuda. Si se suman los intereses se obtiene el resultado financiero.", ver: [resultado_primario]}
+  - {t: "MOA y MOI", c: Comercio, d: "Rubros de exportación del INDEC: manufacturas de origen agropecuario (harinas, aceites, carnes) y de origen industrial (autos, químicos, metales). Los otros dos son productos primarios y combustibles y energía."}
+  - {t: "Balanza comercial", c: Comercio, d: "Exportaciones menos importaciones de bienes en un período.", ver: [exportaciones, importaciones]}
+  - {t: "FOB", c: Comercio, d: "Free on board: valor de la mercadería puesta en el barco, sin flete ni seguro. Es como se miden las exportaciones y los precios de los granos en puerto."}

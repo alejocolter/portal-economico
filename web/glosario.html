@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<title>Glosario · Colter Económico</title>
+<meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="top">
+  <div class="barra">
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
+    <nav class="region" aria-label="Región">
+      <a href="index.html">Inicio</a>
+      <a href="economia.html" class="on">Argentina</a>
+      <span title="En preparación">Internacional<small>pronto</small></span>
+    </nav>
+    <label class="buscar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input data-buscar list="lista-series" placeholder="Buscar una serie (ej.: UVA, reservas)" aria-label="Buscar una serie">
+    </label>
+  </div>
+  <div class="cinta"><div id="cinta"></div></div>
+  <nav class="subnav" aria-label="Argentina"><div>
+    <a href="economia.html">Economía</a>
+    <a href="finanzas.html">Finanzas</a>
+    <a href="provincias.html">Provincias</a>
+    <a href="laboratorio.html">Laboratorio</a>
+  </div></nav>
+</header>
+<datalist id="lista-series"></datalist>
+
+<main class="prov pag-texto">
+  <div class="fecha">ARGENTINA · GLOSARIO</div>
+  <h1>Glosario</h1>
+  <p class="lab-intro">Términos de economía y finanzas que aparecen en el portal, y la lista completa de series con lo que mide cada una.</p>
+  <div class="glo-ctrl"><input id="q" type="search" placeholder="Buscar un término o una serie (ej.: TIR, núcleo, CCL)" aria-label="Buscar en el glosario">
+    <div class="seg" id="vista" style="margin:0"><button data-v="t" class="on">Términos</button><button data-v="s">Series del portal</button></div></div>
+  <div id="cats" class="glo-cats"></div>
+  <div id="lista"></div>
+  <footer id="pie"></footer>
+</main>
+<script>const P = /*__PORTAL__*/null;</script>
+<script src="comun.js"></script>
+<script>
+armarCabecera();
+const $ = id => document.getElementById(id);
+const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let V = 't', CAT = '';
+function pintar() {
+  const q = norm($('q').value);
+  if (V === 't') {
+    const cats = [...new Set(P.glosario.map(t => t.c))];
+    $('cats').innerHTML = ['', ...cats].map(c => `<button data-c="${c}" class="${c === CAT ? 'on' : ''}">${c || 'Todos'}</button>`).join('');
+    const L = P.glosario.filter(t => (!CAT || t.c === CAT) && (!q || norm(t.t + ' ' + t.d).includes(q))).sort((a, b) => a.t.localeCompare(b.t, 'es'));
+    $('lista').innerHTML = L.map(t => `<div class="glo-t" id="${norm(t.t).replace(/[^a-z0-9]+/g, '-')}"><h3>${esc(t.t)} <span class="tk">${esc(t.c)}</span></h3><p>${esc(t.d)}</p>
+      ${t.ver.length ? `<div class="glo-ver">Ver: ${t.ver.map(id => `<a href="${urlSerie(id)}">${esc(S[id].nombre)}</a>`).join(' · ')}</div>` : ''}</div>`).join('') || '<p class="frase">No hay términos con esa búsqueda.</p>';
+  } else {
+    $('cats').innerHTML = '';
+    const L = Object.entries(S).filter(([, m]) => !m.alt && (!q || norm(m.nombre + ' ' + m.descripcion + ' ' + m.seccion).includes(q)));
+    $('lista').innerHTML = `<p class="frase">${L.length} series</p><div class="tabla-wrap"><table class="t"><thead><tr><th>SERIE</th><th>SECCIÓN</th><th>QUÉ MIDE</th><th>FUENTE</th></tr></thead><tbody>` +
+      L.slice(0, 400).map(([id, m]) => `<tr><td><a href="${urlSerie(id)}">${esc(m.nombre)}</a></td><td>${esc(m.seccion || '')}</td><td class="glo-d">${esc(m.descripcion || '')}</td><td>${esc(m.fuente || '')}</td></tr>`).join('') + '</tbody></table></div>';
+  }
+}
+$('q').addEventListener('input', pintar);
+document.addEventListener('click', ev => {
+  const v = ev.target.closest('[data-v]'); if (v) { V = v.dataset.v; document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b === v)); return pintar(); }
+  const c = ev.target.closest('[data-c]'); if (c) { CAT = c.dataset.c; pintar(); }
+});
+pintar();
+if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+$('pie').innerHTML = '<b>Colter Económico</b> · Definiciones propias, pensadas para uso informativo.';
+</script>
+</body>
+</html>

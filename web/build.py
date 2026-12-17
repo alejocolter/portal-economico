@@ -391,17 +391,22 @@ def construir(db: Path, salida: Path) -> None:
         "hitos": [{"f": str(h["fecha"]), "t": h["titulo"], "k": h.get("tipo", "")}
                   for h in yaml.safe_load((ROOT / "catalog" / "hitos.yaml").read_text(encoding="utf-8"))["hitos"]],
         "futuros": futuros,
+        "calendario": calendario(meta, ahora.date()),
+        "glosario": [dict(t, ver=[v for v in t.get("ver", []) if v in meta])
+                     for t in yaml.safe_load((ROOT / "catalog" / "glosario.yaml").read_text(encoding="utf-8"))["terminos"]],
         "rem_sendero": sendero or None,
         "descargas": descargas,
         "series": meta,
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
     for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
-                            ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html"), ("provincias.html", "provincias.html")):
+                            ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html"), ("provincias.html", "provincias.html"),
+                            ("calendario.html", "calendario.html"), ("glosario.html", "glosario.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
         html = html.replace("</head>", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
                             '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
-                            '<meta name="apple-mobile-web-app-title" content="Colter">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n</head>', 1)
+                            '<meta name="apple-mobile-web-app-title" content="Colter">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n'
+                            '<script>try{var t=localStorage.getItem("colter_tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro");document.documentElement.dataset.tema=t}catch(e){}</script>\n</head>', 1)
         (salida / destino).write_text(html, encoding="utf-8")
     for estatico in ("estilos.css", "comun.js"):
         shutil.copy(ROOT / "web" / estatico, salida / estatico)
@@ -461,6 +466,50 @@ def _xlsx(hojas: dict, ruta: Path) -> None:
             ws.column_dimensions["A"].width = 12 if indice else 22
             for col in list(ws.columns)[1:]:
                 ws.column_dimensions[col[0].column_letter].width = 18
+
+
+def calendario(meta, hoy):
+    """Próximas publicaciones estimadas a partir de reglas por organismo (catalog/calendario.yaml)."""
+    from datetime import date as D, timedelta as TD
+    cfg = yaml.safe_load((ROOT / "catalog" / "calendario.yaml").read_text(encoding="utf-8"))
+    feriados = set(cfg.get("feriados_fijos", []))
+    habil = lambda d: d.weekday() < 5 and d.strftime("%m-%d") not in feriados
+
+    def fecha_pub(anio, mes, r):
+        mes += r["rezago"]; anio += (mes - 1) // 12; mes = (mes - 1) % 12 + 1
+        if "habil" in r:
+            d, n = D(anio, mes, 1), 0
+            while True:
+                if habil(d):
+                    n += 1
+                    if n == r["habil"]:
+                        return d
+                d += TD(days=1)
+        d = D(anio, mes, min(r["dia"], 28))
+        while not habil(d):
+            d += TD(days=1)
+        return d
+
+    out = []
+    for r in cfg["publicaciones"]:
+        m = meta.get(r["serie"])
+        if not m or not m.get("fecha"):
+            continue
+        anio, mes = int(m["fecha"][:4]), int(m["fecha"][5:7])
+        paso = 3 if r["frecuencia"] == "T" else 1
+        pendientes = []
+        for _ in range(12):
+            mes += paso; anio += (mes - 1) // 12; mes = (mes - 1) % 12 + 1
+            fin = mes + (paso - 1)
+            pub = fecha_pub(anio + (fin - 1) // 12, (fin - 1) % 12 + 1, r)
+            per = (f"{(mes - 1) // 3 + 1}º trimestre {anio}" if paso == 3 else f"{MESES[mes - 1]} {anio}")
+            if pub < hoy:
+                pendientes.append(per)
+                continue
+            out.append({"id": r["serie"], "nombre": r["nombre"], "org": r["organismo"], "incluye": r.get("incluye", ""),
+                        "periodo": per, "fecha": pub.isoformat(), "pendientes": pendientes})
+            break
+    return sorted(out, key=lambda x: x["fecha"])
 
 
 def escribir_descargas(salida, datos, meta, secciones, grupos_merc, letras, futuros) -> dict:
