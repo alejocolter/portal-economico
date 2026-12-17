@@ -30,7 +30,6 @@
   <nav class="subnav" aria-label="Argentina"><div>
     <a class="on" aria-current="page" href="economia.html">Economía</a>
     <a href="finanzas.html">Finanzas</a>
-    <a href="provincias.html">Provincias</a>
     <a href="laboratorio.html">Laboratorio</a>
   </div></nav>
 </header>
@@ -58,6 +57,23 @@
       <div id="mosaico"></div>
     </section>
     <div id="temas"></div>
+    <section class="tema" id="provincias">
+    <div class="tema-cab"><span class="num">10</span><h2>Provincias y regiones</h2><span class="intro">Empleo privado registrado, exportaciones e inflación por provincia. Tocá una provincia en el mapa o en la tabla para ver su ficha.</span></div>
+<div class="prov-ctrl">
+    <div class="seg" id="pv-ind" style="margin-left:0"></div>
+    <div class="seg" id="pv-med" style="margin-left:0"></div>
+    <label class="prov-desde" id="pv-desde-box" hidden><span>Desde</span><input type="month" id="pv-desde"></label>
+    <a class="boton-sec" id="pv-desc-prov" href="descargas/provincias.xlsx" download style="margin-left:auto;text-decoration:none">⇩ Excel con todas las provincias</a>
+  </div>
+  <p class="frase" id="pv-frase"></p>
+
+  <div class="prov-grid">
+    <div class="prov-mapa"><svg id="pv-mapa" role="img" aria-label="Mapa de Argentina por provincia"></svg><div class="prov-leyenda" id="pv-leyenda"></div></div>
+    <div class="prov-rank"><div class="tabla-wrap"><table class="t prov-tabla" id="pv-rank"></table></div><div class="fuente" id="pv-fuente"></div></div>
+  </div>
+
+  <section class="prov-ficha" id="pv-ficha" hidden></section>
+  </section>
     <footer id="pie"></footer>
   </main>
 </div>
@@ -82,7 +98,8 @@ document.getElementById('heroes').innerHTML = P.heroes.map(id => {
     <div class="fuente"><b>Fuente:</b> ${esc(fu)}</div></a>`;
 }).join('');
 document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Resumen</a>' +
-  P.secciones.map(s => `<a href="#${s.slug}" data-sec="${s.slug}">${s.num} · ${esc(s.nombre)}</a>`).join('');
+  P.secciones.map(s => `<a href="#${s.slug}" data-sec="${s.slug}">${s.num} · ${esc(s.nombre)}</a>`).join('') +
+  '<a href="#provincias" data-sec="provincias">10 · Provincias y regiones</a>';
 document.getElementById('pie-indice').innerHTML = `Datos al ${P.actualizado}<br>${P.estado.al_dia} de ${P.estado.total} series al día`;
 
 // ---------- temas
@@ -94,6 +111,7 @@ function filaHTML(id) {
     <td class="r n">${variacion(m.var_ia, m)}</td><td class="r fe oc">${fechaTxt(m.fecha, m.frecuencia)}</td>
     <td class="r mas">Ver serie ›</td></tr>`;
 }
+const PR_N = () => P.provincias.provincias.filter(p => S[`prov_empleo_${p.slug}`]).length;
 document.getElementById('temas').innerHTML = P.secciones.map(s => {
   estado[s.slug] = {sel: s.grafico.slice(), per: s.tipo === 'barras' ? '2A' : (S[s.grafico[0]].frecuencia === 'D' ? '1A' : '5A'), tr: 'Nivel'};
   return `<section class="tema" id="${s.slug}">
@@ -180,8 +198,141 @@ document.getElementById('mosaico').innerHTML = mosaicoHTML(P.secciones.map(sec =
   const id = sec.grafico[0], m = S[id], [v, u] = valor(id);
   return {id: sec.slug, num: sec.num, nombre: sec.nombre, desc: sec.intro.split(/[.:]/)[0],
           dato: `${esc(m.nombre)}: <b>${v}</b> <span class="u">${u}</span>`};
-}));
+}).concat([{id: 'provincias', num: '10', nombre: 'Provincias y regiones', desc: 'Empleo, exportaciones e inflación de cada provincia, en mapa y ranking',
+  dato: `Empleo privado registrado: <b>${PR_N()}</b> provincias con datos`}]));
 pestanas();
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const PR = P.provincias.provincias, MAPA = P.provincias.mapa, REG = P.provincias.regiones;
+const REG_IPC = {GBA: 'ipc_reg_gba', Pampeana: 'ipc_reg_pampeana', Noroeste: 'ipc_reg_noroeste', Noreste: 'ipc_reg_noreste', Cuyo: 'ipc_reg_cuyo', Patagonia: 'ipc_reg_patagonia'};
+const IND = {
+  empleo: {l: 'Empleo privado registrado', med: [['ia', 'Var. interanual'], ['desde', 'Var. desde…'], ['nivel', 'Asalariados (miles)'], ['part', 'Participación']]},
+  expo: {l: 'Exportaciones', med: [['total', 'Total (US$ M)'], ['var', 'Var. anual'], ['part', 'Participación'], ['pp', 'Primarios'], ['moa', 'MOA'], ['moi', 'MOI'], ['cye', 'Combustibles']]},
+  ipc: {l: 'Inflación por región', med: [['mes', 'Mensual'], ['ia', 'Interanual'], ['acum', 'Acumulada en el año']]}};
+const E = {ind: 'empleo', med: 'ia', desde: '2023-11', sel: null};
+const DATA = {};
+const pct = v => v == null || !isFinite(v) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmtN(Math.abs(v), 1) + '%';
+const MES3 = f => `${MESES[+f.slice(5, 7) - 1]}-${f.slice(2, 4)}`;
+
+async function serie(id) { if (!DATA[id]) DATA[id] = await cargarSerie(id); return DATA[id]; }
+const valorEn = (pts, f) => { const p = pts.find(q => q.f.slice(0, 7) === f); return p ? p.y : null; };
+
+async function calcular() {
+  const out = {}; let meta = {u: '', fecha: '', fuente: '', esPct: true};
+  if (E.ind === 'empleo') {
+    const ids = PR.map(p => `prov_empleo_${p.slug}`), orig = PR.map(p => `prov_empleo_orig_${p.slug}`);
+    const tot = PR.reduce((s, p) => s + (S[`prov_empleo_${p.slug}`]?.ultimo || 0), 0);
+    for (const [i, p] of PR.entries()) {
+      const m = S[ids[i]], mo = S[orig[i]]; if (!m) continue;
+      if (E.med === 'nivel') out[p.iso] = m.ultimo;
+      else if (E.med === 'part') out[p.iso] = m.ultimo / tot * 100;
+      else if (E.med === 'ia') out[p.iso] = mo ? mo.var_ia : m.var_ia;
+      else { const pts = await serie(ids[i]); const a = valorEn(pts, E.desde); out[p.iso] = a ? (m.ultimo / a - 1) * 100 : null; }
+    }
+    const m0 = S[ids[0]];
+    meta = {u: E.med === 'nivel' ? 'miles' : '%', fecha: m0.fecha, esPct: E.med !== 'nivel', fuente: 'Secretaría de Trabajo, SIPA (asalariados registrados del sector privado, serie sin estacionalidad; la variación interanual usa la serie original)',
+      txt: E.med === 'desde' ? `desde ${MES3(E.desde + '-01')}` : ''};
+  } else if (E.ind === 'expo') {
+    const tot = PR.reduce((s, p) => s + (S[`prov_expo_total_${p.slug}`]?.ultimo || 0), 0);
+    for (const p of PR) {
+      const t = S[`prov_expo_total_${p.slug}`]; if (!t) continue;
+      if (E.med === 'total') out[p.iso] = t.ultimo;
+      else if (E.med === 'var') out[p.iso] = t.var_ant;
+      else if (E.med === 'part') out[p.iso] = t.ultimo / tot * 100;
+      else { const r = S[`prov_expo_${E.med}_${p.slug}`]; out[p.iso] = r && t.ultimo ? r.ultimo / t.ultimo * 100 : null; }
+    }
+    const t0 = S.prov_expo_total_cordoba;
+    meta = {u: E.med === 'total' ? 'US$ M' : '%', fecha: t0.fecha, esPct: E.med !== 'total', fuente: 'INDEC, Origen Provincial de las Exportaciones (anual). No incluye exportaciones de origen extranjero, indeterminado ni de la plataforma continental.',
+      txt: ['pp', 'moa', 'moi', 'cye'].includes(E.med) ? 'como porcentaje de las exportaciones de cada provincia' : ''};
+  } else {
+    for (const p of PR) {
+      const id = REG_IPC[p.region], m = S[id]; if (!m) continue;
+      if (E.med === 'mes') out[p.iso] = m.var_ant;
+      else if (E.med === 'ia') out[p.iso] = m.var_ia;
+      else { const pts = await serie(id), ult = pts[pts.length - 1], dic = valorEn(pts, `${+ult.f.slice(0, 4) - 1}-12`); out[p.iso] = dic ? (ult.y / dic - 1) * 100 : null; }
+    }
+    meta = {u: '%', fecha: S.ipc_reg_gba.fecha, esPct: true, fuente: 'INDEC, IPC por región. Cada provincia toma el índice de su región.', txt: ''};
+  }
+  return {out, meta};
+}
+function color(v, min, max, div) {
+  if (v == null) return '#E3E8EF';
+  if (div) { const a = Math.min(Math.abs(v) / Math.max(Math.abs(min), Math.abs(max), 1e-9), 1);
+    return v >= 0 ? `rgba(10,58,130,${0.15 + a * 0.8})` : `rgba(232,85,45,${0.15 + a * 0.8})`; }
+  const a = max > min ? (v - min) / (max - min) : 0.5; return `rgba(10,58,130,${0.12 + Math.sqrt(a) * 0.83})`;
+}
+async function pintar() {
+  $('pv-ind').innerHTML = Object.entries(IND).map(([k, v]) => `<button data-ind="${k}" class="${k === E.ind ? 'on' : ''}">${v.l}</button>`).join('');
+  $('pv-med').innerHTML = IND[E.ind].med.map(([k, l]) => `<button data-med="${k}" class="${k === E.med ? 'on' : ''}">${l}</button>`).join('');
+  $('pv-desde-box').hidden = !(E.ind === 'empleo' && E.med === 'desde'); $('pv-desde').value = E.desde;
+  const {out, meta} = await calcular();
+  const vals = Object.values(out).filter(v => v != null && isFinite(v)), min = Math.min(...vals), max = Math.max(...vals);
+  const div = meta.esPct && ['ia', 'desde', 'var', 'mes', 'acum'].includes(E.med) && min < 0;
+  const fmt = v => v == null ? '–' : meta.u === '%' ? (['part', 'pp', 'moa', 'moi', 'cye'].includes(E.med) ? fmtN(v, 1) + '%' : pct(v)) : fmtN(v, v >= 100 ? 0 : 1);
+  // mapa
+  const svg = $('pv-mapa'); svg.setAttribute('viewBox', `0 0 ${MAPA.w} ${MAPA.h}`);
+  svg.innerHTML = PR.map(p => `<path d="${MAPA.p[p.iso] || ''}" data-iso="${p.iso}" fill="${color(out[p.iso], min, max, div)}" class="${E.sel === p.iso ? 'sel' : ''}"><title>${p.nombre}: ${fmt(out[p.iso])}</title></path>`).join('') +
+    `<g data-iso="AR-C" class="caba ${E.sel === 'AR-C' ? 'sel' : ''}"><line x1="${MAPA.caba[0]}" y1="${MAPA.caba[1]}" x2="${MAPA.caba[0] + 34}" y2="${MAPA.caba[1] - 22}" stroke="#8C97AB" stroke-width=".8"/>
+     <circle cx="${MAPA.caba[0] + 42}" cy="${MAPA.caba[1] - 28}" r="9" fill="${color(out['AR-C'], min, max, div)}" stroke="#fff" stroke-width="1.5"><title>CABA: ${fmt(out['AR-C'])}</title></circle>
+     <text x="${MAPA.caba[0] + 54}" y="${MAPA.caba[1] - 25}" font-size="10" fill="#4A5568">CABA</text></g>`;
+  $('pv-leyenda').innerHTML = div ? `<span><i style="background:rgba(232,85,45,.9)"></i>${fmt(min)}</span><span><i style="background:#E3E8EF"></i>0</span><span><i style="background:rgba(10,58,130,.95)"></i>${fmt(max)}</span>`
+    : `<span><i style="background:rgba(10,58,130,.15)"></i>${fmt(min)}</span><span><i style="background:rgba(10,58,130,.95)"></i>${fmt(max)}</span>`;
+  // ranking
+  const orden = PR.filter(p => out[p.iso] != null).sort((a, b) => out[b.iso] - out[a.iso]);
+  const maxAbs = Math.max(...vals.map(Math.abs), 1e-9);
+  $('pv-rank').innerHTML = `<thead><tr><th>#</th><th>PROVINCIA</th><th class="r">${IND[E.ind].med.find(m => m[0] === E.med)[1].toUpperCase()}</th><th style="width:34%"></th></tr></thead><tbody>` +
+    orden.map((p, i) => { const v = out[p.iso], w = Math.abs(v) / maxAbs * 100;
+      return `<tr class="pv-fila ${E.sel === p.iso ? 'sel' : ''}" data-iso="${p.iso}"><td class="n">${i + 1}</td><td>${p.nombre}${E.ind === 'ipc' ? ` <span class="tk">${p.region}</span>` : ''}</td><td class="r n">${fmt(v)}</td>
+        <td><div class="barra-h"><i style="width:${w}%;background:${v < 0 ? '#E8552D' : '#0A3A82'}"></i></div></td></tr>`; }).join('') + '</tbody>';
+  const per = E.ind === 'expo' ? meta.fecha.slice(0, 4) : MES3(meta.fecha);
+  $('pv-fuente').innerHTML = `<b>Fuente:</b> ${esc(meta.fuente)}. Último dato: ${per}.`;
+  const top = orden[0], bot = orden[orden.length - 1], lab = IND[E.ind].med.find(m => m[0] === E.med)[1].toLowerCase();
+  if (E.ind === 'ipc' && top) { const regs = [...new Map(orden.map(p => [p.region, out[p.iso]]))];
+    $('pv-frase').innerHTML = `Inflación ${lab} por región (${per}): la más alta fue la de <b>${REG[regs[0][0]]}</b> (${fmt(regs[0][1])}) y la más baja, la de <b>${REG[regs[regs.length - 1][0]]}</b> (${fmt(regs[regs.length - 1][1])}). Las provincias de una misma región comparten el índice del INDEC.`;
+  } else $('pv-frase').innerHTML = top ? `${IND[E.ind].l} (${lab}${meta.txt ? ', ' + meta.txt : ''}, ${per}): el valor más alto es el de <b>${top.nombre}</b> (${fmt(out[top.iso])}) y el más bajo, <b>${bot.nombre}</b> (${fmt(out[bot.iso])}).` : '';
+  if (E.sel) ficha(E.sel);
+}
+// ---------- ficha de una provincia
+let gF = [];
+async function ficha(iso) {
+  const p = PR.find(x => x.iso === iso); if (!p) return;
+  const emp = S[`prov_empleo_${p.slug}`], empO = S[`prov_empleo_orig_${p.slug}`], ex = S[`prov_expo_total_${p.slug}`], ipc = S[REG_IPC[p.region]];
+  const totEmp = PR.reduce((s, q) => s + (S[`prov_empleo_${q.slug}`]?.ultimo || 0), 0), totEx = PR.reduce((s, q) => s + (S[`prov_expo_total_${q.slug}`]?.ultimo || 0), 0);
+  const kpi = (l, v, d, id) => `<a class="cot" href="${id ? urlSerie(id) : '#'}"><div class="l">${l}</div><div class="v n">${v}</div><div class="vs n">${d}</div></a>`;
+  $('pv-ficha').hidden = false;
+  $('pv-ficha').innerHTML = `<div class="ficha-cab"><div><div class="fecha">${esc(REG[p.region] || p.region).toUpperCase()}</div><h2>${p.nombre}</h2></div>
+      <a class="boton-sec" href="laboratorio.html?s=prov_empleo_${p.slug},prov_expo_total_${p.slug}&f=A&g=prom" style="text-decoration:none">Abrir en el laboratorio ›</a></div>
+    <div class="cotiz">${kpi('Asalariados privados registrados', emp ? fmtN(emp.ultimo, 1) + ' mil' : '–', emp ? `${pct(empO ? empO.var_ia : emp.var_ia)} interanual · ${MES3(emp.fecha)}` : '', emp && `prov_empleo_${p.slug}`)}
+      ${kpi('Participación en el empleo privado', emp ? fmtN(emp.ultimo / totEmp * 100, 1) + '%' : '–', 'del total del país', null)}
+      ${kpi('Exportaciones', ex ? 'US$ ' + fmtN(ex.ultimo, 0) + ' M' : '–', ex ? `${pct(ex.var_ant)} en ${ex.fecha.slice(0, 4)}` : '', ex && `prov_expo_total_${p.slug}`)}
+      ${kpi('Participación en las exportaciones', ex ? fmtN(ex.ultimo / totEx * 100, 1) + '%' : '–', 'del total por provincias', null)}
+      ${kpi(`Inflación ${REG[p.region]}`, ipc ? pct(ipc.var_ant) : '–', ipc ? `${pct(ipc.var_ia)} interanual · ${MES3(ipc.fecha)}` : '', ipc && REG_IPC[p.region])}</div>
+    <div class="ficha-g">
+      <div><div class="rotulo">EMPLEO PRIVADO REGISTRADO (MILES, SIN ESTACIONALIDAD)</div><div class="grafico" style="height:240px"><canvas id="pv-f-emp"></canvas></div></div>
+      <div><div class="rotulo">EXPORTACIONES POR RUBRO (US$ MILLONES)</div><div class="grafico" style="height:240px"><canvas id="pv-f-exp"></canvas></div></div>
+    </div>
+    <p class="fuente">Fuentes: SIPA (Secretaría de Trabajo), INDEC (OPEX e IPC regional), vía datos.gob.ar. Rubros: productos primarios, manufacturas de origen agropecuario (MOA) e industrial (MOI), combustibles y energía.</p>`;
+  gF.forEach(g => g.destroy()); gF = [];
+  if (emp) { const pts = await serie(`prov_empleo_${p.slug}`);
+    gF.push(crearGrafico($('pv-f-emp'), [{id: `prov_empleo_${p.slug}`, pts}], {desde: pts[0].x})); }
+  const R = [['pp', 'Primarios'], ['moa', 'MOA'], ['moi', 'MOI'], ['cye', 'Combustibles']];
+  const series = await Promise.all(R.map(([r]) => S[`prov_expo_${r}_${p.slug}`] ? serie(`prov_expo_${r}_${p.slug}`) : Promise.resolve([])));
+  const anios = [...new Set(series.flat().map(q => q.f.slice(0, 4)))].sort().slice(-15);
+  gF.push(new Chart($('pv-f-exp'), {type: 'bar', data: {labels: anios, datasets: R.map(([r, l], i) => ({label: l, data: anios.map(a => { const q = series[i].find(x => x.f.startsWith(a)); return q ? q.y : null; }), backgroundColor: COLORES[i], stack: 'e'}))},
+    options: {responsive: true, maintainAspectRatio: false, animation: false, plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {size: 11}}}, tooltip: {callbacks: {label: it => ` ${it.dataset.label}: US$ ${fmtN(it.parsed.y, 0)} M`}}},
+      scales: {x: {stacked: true, grid: {display: false}, ticks: {color: '#8C97AB', font: {size: 10}}}, y: {stacked: true, grid: {color: '#EEF1F5'}, ticks: {color: '#8C97AB', font: {size: 10}}}}}}));
+}
+document.getElementById('provincias').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-ind]'); if (a) { E.ind = a.dataset.ind; E.med = IND[E.ind].med[0][0]; return pintar(); }
+  const m = ev.target.closest('[data-med]'); if (m) { E.med = m.dataset.med; return pintar(); }
+  const p = ev.target.closest('[data-iso]'); if (p) { E.sel = p.dataset.iso; history.replaceState(null, '', '?prov=' + PR.find(x => x.iso === E.sel).slug + '#provincias'); pintar().then(() => $('pv-ficha').scrollIntoView({behavior: 'smooth'})); }
+});
+$('pv-desde').addEventListener('change', ev => { E.desde = ev.target.value || '2023-11'; pintar(); });
+const inicial = PR.find(x => x.slug === new URLSearchParams(location.search).get('prov')); if (inicial) E.sel = inicial.iso;
+pintar();
+})();
 </script>
 </body>
 </html>

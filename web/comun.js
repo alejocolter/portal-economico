@@ -143,7 +143,7 @@ function armarCabecera() {
     [['calendario.html', 'Calendario'], ['glosario.html', 'Glosario']].map(([h, l]) => `<a href="${h}" class="${pag === h ? 'on' : ''}">${l}</a>`).join(''));
   const barra = document.querySelector('header.top .barra');
   if (barra && !document.getElementById('tema')) {
-    barra.insertAdjacentHTML('beforeend', '<button id="tema" class="tema" type="button" aria-label="Cambiar entre modo claro y oscuro"></button>');
+    barra.insertAdjacentHTML('beforeend', '<button id="tema" class="btn-tema" type="button" aria-label="Cambiar entre modo claro y oscuro"></button>');
     const pintarTema = () => { const o = document.documentElement.dataset.tema === 'oscuro'; const b = document.getElementById('tema'); b.textContent = o ? '☀' : '☾'; b.title = o ? 'Modo claro' : 'Modo oscuro'; };
     document.getElementById('tema').addEventListener('click', () => {
       const t = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';

@@ -420,14 +420,15 @@ section[hidden]{display:none!important}
 @media (max-width:960px){.por-cal{grid-template-columns:repeat(2,1fr)}.cal-fila{grid-template-columns:50px 1fr}.cal-ult{grid-column:2;text-align:left}.subnav div{overflow-x:auto}.subnav a{white-space:nowrap}}
 
 /* ---------- Modo oscuro: se invierte el contenido (no el encabezado, que ya es oscuro) */
-.tema{background:transparent;border:1px solid #2A3550;color:#C9D2E0;border-radius:4px;width:36px;height:36px;font-size:16px;flex:none}
-.tema:hover{color:#fff;border-color:#8C97AB}
+.btn-tema{background:transparent;border:1px solid #2A3550;color:#C9D2E0;border-radius:4px;width:36px;height:36px;font-size:16px;flex:none}
+.btn-tema:hover{color:#fff;border-color:#8C97AB}
 html[data-tema="oscuro"]{background:#121417;color-scheme:dark}
 html[data-tema="oscuro"] body{background:#121417}
 html[data-tema="oscuro"] body>:not(header):not(script){filter:invert(.93) hue-rotate(180deg)}
 html[data-tema="oscuro"] body>:not(header) img{filter:invert(1) hue-rotate(180deg)}
-@media (max-width:520px){.tema{width:32px;height:32px}}
-@media (max-width:960px){.tema{margin-left:auto}}
+@media (max-width:520px){.btn-tema{width:32px;height:32px}}
+@media (max-width:960px){.btn-tema{margin-left:auto}}
 @media (max-width:520px){.region a[href="index.html"]{display:none}.barra{gap:12px}}
 html[data-tema="oscuro"] .subnav{background:#121417;border-bottom-color:#262B33}
 html[data-tema="oscuro"] .subnav a{color:#8C97AB}html[data-tema="oscuro"] .subnav a:hover,html[data-tema="oscuro"] .subnav a.on{color:#F1F4F8}
+.prov-tabla tr.pv-fila{cursor:pointer}.prov-tabla tr.pv-fila:hover{background:#F5F8FC}

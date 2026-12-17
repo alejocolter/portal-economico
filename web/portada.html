@@ -102,7 +102,7 @@ document.getElementById('res-act').textContent = `Actualizado ${P.actualizado} �
 document.getElementById('por-cal').innerHTML = P.calendario.slice(0, 6).map(c => { const d = new Date(c.fecha + 'T12:00:00');
   return `<a href="${urlSerie(c.id)}"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}</b><span>${esc(c.nombre.replace(/ \(.*\)$/, ''))}</span><small>${esc(c.periodo)} · ${esc(c.org)}</small></a>`; }).join('');
 document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>⇩ Base de Economía (Excel)</a>
-  <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a><a href="provincias.html">Provincias</a><a href="glosario.html">Glosario</a>
+  <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a><a href="economia.html#provincias">Provincias</a><a href="glosario.html">Glosario</a>
   <span style="flex:1"></span><span>${P.estado.al_dia} de ${P.estado.total} series al día · uso informativo</span>`;
 </script>
 </body>

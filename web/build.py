@@ -400,7 +400,7 @@ def construir(db: Path, salida: Path) -> None:
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
     for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
-                            ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html"), ("provincias.html", "provincias.html"),
+                            ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html"),
                             ("calendario.html", "calendario.html"), ("glosario.html", "glosario.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
         html = html.replace("</head>", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
@@ -416,6 +416,9 @@ def construir(db: Path, salida: Path) -> None:
     (salida / "sw.js").write_text((ROOT / "web" / "sw.js").read_text(encoding="utf-8").replace("__VERSION__", datetime.now(AR).strftime("%Y%m%d%H%M")), encoding="utf-8")
     shutil.copytree(ROOT / "web" / "iconos", salida / "iconos", dirs_exist_ok=True)
     # La vieja página de Mercados ahora es Finanzas: redirige conservando la sección (#...)
+    (salida / "provincias.html").write_text('<!doctype html><meta charset="utf-8"><title>Provincias</title>'
+        '<script>var s=location.hash.slice(1);location.replace("economia.html"+(s?"?prov="+s:"")+"#provincias")</script>'
+        '<a href="economia.html#provincias">Ir a Provincias</a>', encoding="utf-8")
     (salida / "mercados.html").write_text('<!doctype html><meta charset="utf-8"><title>Finanzas</title>'
         '<script>location.replace("finanzas.html" + location.hash)</script><a href="finanzas.html">Finanzas</a>', encoding="utf-8")
     con.close()
