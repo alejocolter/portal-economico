@@ -52,6 +52,7 @@
 </section>
 
 <main class="por-main">
+  <section class="app-hoy" id="app-hoy" aria-label="Hoy"></section>
   <div class="por-tit"><h2>Resumen del día</h2><button class="lnk" id="res-mas" type="button">Ver resumen completo ›</button></div>
   <div class="res-corto" id="res-corto"></div>
   <div class="resumen" id="resumen" hidden></div>
@@ -115,9 +116,35 @@ document.getElementById('res-mas').addEventListener('click', ev => {
 });
 document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
   `<div class="r-col"><div class="r-tit">${t}</div>${items.map(itemHTML).join('')}</div>`).join('');
+// ---------- Inicio en el celular: tres datos grandes y cotizaciones deslizables
+(() => {
+  const el = document.getElementById('app-hoy'), m = S.tc_mayorista; if (!m) return;
+  const chip = (id, c) => { const v = S[id]; if (!v) return ''; const sm = SUBE_MAL.has(id);
+    const cls = v.var_ant == null || Math.abs(v.var_ant) < 1e-9 ? 'igual' : ((v.var_ant > 0) !== sm ? 'bien' : 'mal');
+    return `<span class="app-var ${cls}">${c || variacion(v.var_ant, v)}</span>`; };
+  const fechaC = f => { const d = new Date(f + 'T12:00:00'); return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
+  const mini = (id, l, txt) => S[id] ? `<a class="app-mini" href="${urlSerie(id)}"><span class="l">${l}</span><span class="v">${txt}</span>${chip(id)}</a>` : '';
+  const desl = [['dolar_mep', 'MEP'], ['dolar_ccl', 'CCL'], ['dolar_blue', 'Blue'], ['tamar', 'TAMAR'], ['reservas', 'Reservas'], ['idx_merval_usd', 'Merval US$'], ['com_soja_ros', 'Soja']]
+    .filter(([id]) => S[id]).map(([id, l]) => { const v = S[id]; const [t, u] = valor(id);
+      return `<a href="${urlSerie(id)}"><span>${l}</span><b>${id === 'reservas' ? 'US$ ' + fmtN(v.ultimo, 0) + ' M' : t + (u === '%' ? '%' : '')}</b>${id === 'tamar' || id === 'reservas' ? '' : chip(id)}</a>`; }).join('');
+  el.innerHTML = `<div class="app-fecha">${P.fecha_txt}</div>
+    <a class="app-grande" href="${urlSerie('tc_mayorista')}"><span class="cab"><span>Dólar mayorista</span><span>${fechaC(m.fecha)}</span></span>
+      <span class="fila"><span class="v">$${fmtN(m.ultimo, 2)}</span>${chip('tc_mayorista')}</span><svg id="app-spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"></svg><span class="pie" id="app-spark-txt"></span></a>
+    <div class="app-dos">${mini('riesgo_pais', 'Riesgo país', fmtN(S.riesgo_pais?.ultimo, 0))}${mini('inflacion_mensual', `Inflación de ${MESES[+S.inflacion_mensual.fecha.slice(5, 7) - 1]}`, fmtN(S.inflacion_mensual.ultimo, 1) + '%')}</div>
+    <div class="app-desliza">${desl}</div>`;
+  cargarSerie('tc_mayorista').then(pts => {
+    const desde = Date.now() - 365 * 864e5, a = pts.filter(p => p.x >= desde); if (a.length < 2) return;
+    const mn = Math.min(...a.map(p => p.y)), mx = Math.max(...a.map(p => p.y)), x0 = a[0].x, x1 = a[a.length - 1].x;
+    const d = a.map((p, i) => `${i ? 'L' : 'M'}${((p.x - x0) / (x1 - x0) * 300).toFixed(1)} ${(66 - (p.y - mn) / ((mx - mn) || 1) * 62).toFixed(1)}`).join(' ');
+    document.getElementById('app-spark').innerHTML = `<path d="${d}" fill="none" stroke="${COLORES[0]}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+    const vr = (a[a.length - 1].y / a[0].y - 1) * 100;
+    document.getElementById('app-spark-txt').textContent = `Último año · ${vr >= 0 ? '+' : '−'}${fmtN(Math.abs(vr), 1)}%`;
+  });
+})();
 { const F = favoritos();
   if (F.length) document.getElementById('favs').innerHTML = `<div class="por-tit"><h2>Tus favoritos</h2><span>Guardados en este navegador · se agregan con la estrella de cada serie</span></div>
-    <div class="resumen favs">${F.slice(0, 12).map(id => itemHTML([id, S[id].nombre.replace(/\s*\(.*\)$/, '')])).join('')}</div>`; }
+    <div class="resumen favs">${F.slice(0, 12).map(id => itemHTML([id, S[id].nombre.replace(/\s*\(.*\)$/, '')])).join('')}</div>`;
+  else document.getElementById('favs').innerHTML = `<div class="app-sinfav"><h2>Tus favoritos</h2><p>Todavía no guardaste series. Entrá a cualquiera y tocá la estrella para tenerla acá.</p></div>`; }
 document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span class="res-act">Actualizado ${P.actualizado} · variación contra el dato anterior</span>`);
 // ---------- Noticias del día (carrusel)
 (() => {
