@@ -1,0 +1,2234 @@
+# Datos por provincia: empleo privado registrado (SIPA), exportaciones por origen (INDEC, anual) e IPC por región.
+series:
+- id: prov_empleo_caba
+  nombre: 'Empleo privado registrado: Ciudad de Buenos Aires'
+  fuente_id: 154.2_CABA_S_0_0_4
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: caba
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Ciudad de Buenos Aires (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo
+    público, monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_caba
+  nombre: 'Empleo privado registrado (serie original): Ciudad de Buenos Aires'
+  fuente_id: 154.1_CABA_C_0_0_4
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: caba
+  descripcion: Asalariados registrados del sector privado en Ciudad de Buenos Aires (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_caba
+  nombre: 'Exportaciones de Ciudad de Buenos Aires: total'
+  fuente_id: ciudad_de_buenos_aires_total_ciudad_de_buenos_aires
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: caba
+  descripcion: Exportaciones de bienes con origen en Ciudad de Buenos Aires, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_caba
+  nombre: 'Exportaciones de Ciudad de Buenos Aires: productos primarios'
+  fuente_id: ciudad_de_buenos_aires_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: caba
+  descripcion: Exportaciones de bienes con origen en Ciudad de Buenos Aires, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_caba
+  nombre: 'Exportaciones de Ciudad de Buenos Aires: manufacturas de origen agropecuario'
+  fuente_id: ciudad_de_buenos_aires_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: caba
+  descripcion: Exportaciones de bienes con origen en Ciudad de Buenos Aires, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_caba
+  nombre: 'Exportaciones de Ciudad de Buenos Aires: manufacturas de origen industrial'
+  fuente_id: ciudad_de_buenos_aires_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: caba
+  descripcion: Exportaciones de bienes con origen en Ciudad de Buenos Aires, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_caba
+  nombre: 'Exportaciones de Ciudad de Buenos Aires: combustibles y energía'
+  fuente_id: ciudad_de_buenos_aires_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: caba
+  descripcion: Exportaciones de bienes con origen en Ciudad de Buenos Aires, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_bsas
+  nombre: 'Empleo privado registrado: Buenos Aires'
+  fuente_id: 154.2_BOS_AIRRES_S_0_0_12
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: bsas
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Buenos Aires (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_bsas
+  nombre: 'Empleo privado registrado (serie original): Buenos Aires'
+  fuente_id: 154.1_BOS_AIRRES_C_0_0_12
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: bsas
+  descripcion: Asalariados registrados del sector privado en Buenos Aires (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_bsas
+  nombre: 'Exportaciones de Buenos Aires: total'
+  fuente_id: buenos_aires_total_buenos_aires
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: bsas
+  descripcion: Exportaciones de bienes con origen en Buenos Aires, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_bsas
+  nombre: 'Exportaciones de Buenos Aires: productos primarios'
+  fuente_id: buenos_aires_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: bsas
+  descripcion: Exportaciones de bienes con origen en Buenos Aires, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_bsas
+  nombre: 'Exportaciones de Buenos Aires: manufacturas de origen agropecuario'
+  fuente_id: buenos_aires_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: bsas
+  descripcion: Exportaciones de bienes con origen en Buenos Aires, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_bsas
+  nombre: 'Exportaciones de Buenos Aires: manufacturas de origen industrial'
+  fuente_id: buenos_aires_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: bsas
+  descripcion: Exportaciones de bienes con origen en Buenos Aires, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_bsas
+  nombre: 'Exportaciones de Buenos Aires: combustibles y energía'
+  fuente_id: buenos_aires_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: bsas
+  descripcion: Exportaciones de bienes con origen en Buenos Aires, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_catamarca
+  nombre: 'Empleo privado registrado: Catamarca'
+  fuente_id: 154.2_CMARCARCA_S_0_0_9
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: catamarca
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Catamarca (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_catamarca
+  nombre: 'Empleo privado registrado (serie original): Catamarca'
+  fuente_id: 154.1_CMARCARCA_C_0_0_9
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: catamarca
+  descripcion: Asalariados registrados del sector privado en Catamarca (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_catamarca
+  nombre: 'Exportaciones de Catamarca: total'
+  fuente_id: catamarca_total_catamarca
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: catamarca
+  descripcion: Exportaciones de bienes con origen en Catamarca, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_catamarca
+  nombre: 'Exportaciones de Catamarca: productos primarios'
+  fuente_id: catamarca_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: catamarca
+  descripcion: Exportaciones de bienes con origen en Catamarca, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_catamarca
+  nombre: 'Exportaciones de Catamarca: manufacturas de origen agropecuario'
+  fuente_id: catamarca_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: catamarca
+  descripcion: Exportaciones de bienes con origen en Catamarca, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_catamarca
+  nombre: 'Exportaciones de Catamarca: manufacturas de origen industrial'
+  fuente_id: catamarca_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: catamarca
+  descripcion: Exportaciones de bienes con origen en Catamarca, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_catamarca
+  nombre: 'Exportaciones de Catamarca: combustibles y energía'
+  fuente_id: catamarca_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: catamarca
+  descripcion: Exportaciones de bienes con origen en Catamarca, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_chaco
+  nombre: 'Empleo privado registrado: Chaco'
+  fuente_id: 154.2_COACO_S_0_0_5
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: chaco
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Chaco (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público, monotributistas
+    ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_chaco
+  nombre: 'Empleo privado registrado (serie original): Chaco'
+  fuente_id: 154.1_COACO_C_0_0_5
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: chaco
+  descripcion: Asalariados registrados del sector privado en Chaco (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_chaco
+  nombre: 'Exportaciones de Chaco: total'
+  fuente_id: chaco_total_chaco
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: chaco
+  descripcion: Exportaciones de bienes con origen en Chaco, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_chaco
+  nombre: 'Exportaciones de Chaco: productos primarios'
+  fuente_id: chaco_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: chaco
+  descripcion: Exportaciones de bienes con origen en Chaco, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_chaco
+  nombre: 'Exportaciones de Chaco: manufacturas de origen agropecuario'
+  fuente_id: chaco_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: chaco
+  descripcion: Exportaciones de bienes con origen en Chaco, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_chaco
+  nombre: 'Exportaciones de Chaco: manufacturas de origen industrial'
+  fuente_id: chaco_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: chaco
+  descripcion: Exportaciones de bienes con origen en Chaco, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_chaco
+  nombre: 'Exportaciones de Chaco: combustibles y energía'
+  fuente_id: chaco_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: chaco
+  descripcion: Exportaciones de bienes con origen en Chaco, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_chubut
+  nombre: 'Empleo privado registrado: Chubut'
+  fuente_id: 154.2_CUTBUT_S_0_0_6
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: chubut
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Chubut (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público, monotributistas
+    ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_chubut
+  nombre: 'Empleo privado registrado (serie original): Chubut'
+  fuente_id: 154.1_CUTBUT_C_0_0_6
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: chubut
+  descripcion: Asalariados registrados del sector privado en Chubut (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_chubut
+  nombre: 'Exportaciones de Chubut: total'
+  fuente_id: chubut_total_chubut
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: chubut
+  descripcion: Exportaciones de bienes con origen en Chubut, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_chubut
+  nombre: 'Exportaciones de Chubut: productos primarios'
+  fuente_id: chubut_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: chubut
+  descripcion: Exportaciones de bienes con origen en Chubut, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_chubut
+  nombre: 'Exportaciones de Chubut: manufacturas de origen agropecuario'
+  fuente_id: chubut_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: chubut
+  descripcion: Exportaciones de bienes con origen en Chubut, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_chubut
+  nombre: 'Exportaciones de Chubut: manufacturas de origen industrial'
+  fuente_id: chubut_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: chubut
+  descripcion: Exportaciones de bienes con origen en Chubut, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_chubut
+  nombre: 'Exportaciones de Chubut: combustibles y energía'
+  fuente_id: chubut_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: chubut
+  descripcion: Exportaciones de bienes con origen en Chubut, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_cordoba
+  nombre: 'Empleo privado registrado: Córdoba'
+  fuente_id: 154.2_COBAOBA_S_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: cordoba
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Córdoba (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_cordoba
+  nombre: 'Empleo privado registrado (serie original): Córdoba'
+  fuente_id: 154.1_COBAOBA_C_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: cordoba
+  descripcion: Asalariados registrados del sector privado en Córdoba (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_cordoba
+  nombre: 'Exportaciones de Córdoba: total'
+  fuente_id: cordoba_total_cordoba
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: cordoba
+  descripcion: Exportaciones de bienes con origen en Córdoba, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_cordoba
+  nombre: 'Exportaciones de Córdoba: productos primarios'
+  fuente_id: cordoba_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: cordoba
+  descripcion: Exportaciones de bienes con origen en Córdoba, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_cordoba
+  nombre: 'Exportaciones de Córdoba: manufacturas de origen agropecuario'
+  fuente_id: cordoba_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: cordoba
+  descripcion: Exportaciones de bienes con origen en Córdoba, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_cordoba
+  nombre: 'Exportaciones de Córdoba: manufacturas de origen industrial'
+  fuente_id: cordoba_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: cordoba
+  descripcion: Exportaciones de bienes con origen en Córdoba, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_cordoba
+  nombre: 'Exportaciones de Córdoba: combustibles y energía'
+  fuente_id: cordoba_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: cordoba
+  descripcion: Exportaciones de bienes con origen en Córdoba, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_corrientes
+  nombre: 'Empleo privado registrado: Corrientes'
+  fuente_id: 154.2_CIENTESTES_S_0_0_10
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: corrientes
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Corrientes (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_corrientes
+  nombre: 'Empleo privado registrado (serie original): Corrientes'
+  fuente_id: 154.1_CIENTESTES_C_0_0_10
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: corrientes
+  descripcion: Asalariados registrados del sector privado en Corrientes (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_corrientes
+  nombre: 'Exportaciones de Corrientes: total'
+  fuente_id: corrientes_total_corrientes
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: corrientes
+  descripcion: Exportaciones de bienes con origen en Corrientes, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_corrientes
+  nombre: 'Exportaciones de Corrientes: productos primarios'
+  fuente_id: corrientes_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: corrientes
+  descripcion: Exportaciones de bienes con origen en Corrientes, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_corrientes
+  nombre: 'Exportaciones de Corrientes: manufacturas de origen agropecuario'
+  fuente_id: corrientes_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: corrientes
+  descripcion: Exportaciones de bienes con origen en Corrientes, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_corrientes
+  nombre: 'Exportaciones de Corrientes: manufacturas de origen industrial'
+  fuente_id: corrientes_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: corrientes
+  descripcion: Exportaciones de bienes con origen en Corrientes, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_corrientes
+  nombre: 'Exportaciones de Corrientes: combustibles y energía'
+  fuente_id: corrientes_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: corrientes
+  descripcion: Exportaciones de bienes con origen en Corrientes, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_entre_rios
+  nombre: 'Empleo privado registrado: Entre Ríos'
+  fuente_id: 154.2_EE_RIOSIOS_S_0_0_10
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: entre_rios
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Entre Ríos (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_entre_rios
+  nombre: 'Empleo privado registrado (serie original): Entre Ríos'
+  fuente_id: 154.1_EE_RIOSIOS_C_0_0_10
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: entre_rios
+  descripcion: Asalariados registrados del sector privado en Entre Ríos (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_entre_rios
+  nombre: 'Exportaciones de Entre Ríos: total'
+  fuente_id: entre_rios_total_entre_rios
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: entre_rios
+  descripcion: Exportaciones de bienes con origen en Entre Ríos, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_entre_rios
+  nombre: 'Exportaciones de Entre Ríos: productos primarios'
+  fuente_id: entre_rios_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: entre_rios
+  descripcion: Exportaciones de bienes con origen en Entre Ríos, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_entre_rios
+  nombre: 'Exportaciones de Entre Ríos: manufacturas de origen agropecuario'
+  fuente_id: entre_rios_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: entre_rios
+  descripcion: Exportaciones de bienes con origen en Entre Ríos, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_entre_rios
+  nombre: 'Exportaciones de Entre Ríos: manufacturas de origen industrial'
+  fuente_id: entre_rios_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: entre_rios
+  descripcion: Exportaciones de bienes con origen en Entre Ríos, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_entre_rios
+  nombre: 'Exportaciones de Entre Ríos: combustibles y energía'
+  fuente_id: entre_rios_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: entre_rios
+  descripcion: Exportaciones de bienes con origen en Entre Ríos, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_formosa
+  nombre: 'Empleo privado registrado: Formosa'
+  fuente_id: 154.2_FOSAOSA_S_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: formosa
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Formosa (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_formosa
+  nombre: 'Empleo privado registrado (serie original): Formosa'
+  fuente_id: 154.1_FOSAOSA_C_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: formosa
+  descripcion: Asalariados registrados del sector privado en Formosa (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_formosa
+  nombre: 'Exportaciones de Formosa: total'
+  fuente_id: formosa_total_formosa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: formosa
+  descripcion: Exportaciones de bienes con origen en Formosa, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_formosa
+  nombre: 'Exportaciones de Formosa: productos primarios'
+  fuente_id: formosa_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: formosa
+  descripcion: Exportaciones de bienes con origen en Formosa, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_formosa
+  nombre: 'Exportaciones de Formosa: manufacturas de origen agropecuario'
+  fuente_id: formosa_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: formosa
+  descripcion: Exportaciones de bienes con origen en Formosa, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_formosa
+  nombre: 'Exportaciones de Formosa: manufacturas de origen industrial'
+  fuente_id: formosa_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: formosa
+  descripcion: Exportaciones de bienes con origen en Formosa, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_formosa
+  nombre: 'Exportaciones de Formosa: combustibles y energía'
+  fuente_id: formosa_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: formosa
+  descripcion: Exportaciones de bienes con origen en Formosa, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_jujuy
+  nombre: 'Empleo privado registrado: Jujuy'
+  fuente_id: 154.2_JYJUY_S_0_0_5
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: jujuy
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Jujuy (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público, monotributistas
+    ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_jujuy
+  nombre: 'Empleo privado registrado (serie original): Jujuy'
+  fuente_id: 154.1_JYJUY_C_0_0_5
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: jujuy
+  descripcion: Asalariados registrados del sector privado en Jujuy (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_jujuy
+  nombre: 'Exportaciones de Jujuy: total'
+  fuente_id: jujuy_total_jujuy
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: jujuy
+  descripcion: Exportaciones de bienes con origen en Jujuy, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_jujuy
+  nombre: 'Exportaciones de Jujuy: productos primarios'
+  fuente_id: jujuy_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: jujuy
+  descripcion: Exportaciones de bienes con origen en Jujuy, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_jujuy
+  nombre: 'Exportaciones de Jujuy: manufacturas de origen agropecuario'
+  fuente_id: jujuy_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: jujuy
+  descripcion: Exportaciones de bienes con origen en Jujuy, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_jujuy
+  nombre: 'Exportaciones de Jujuy: manufacturas de origen industrial'
+  fuente_id: jujuy_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: jujuy
+  descripcion: Exportaciones de bienes con origen en Jujuy, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_jujuy
+  nombre: 'Exportaciones de Jujuy: combustibles y energía'
+  fuente_id: jujuy_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: jujuy
+  descripcion: Exportaciones de bienes con origen en Jujuy, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_la_pampa
+  nombre: 'Empleo privado registrado: La Pampa'
+  fuente_id: 154.2_LAMPAMPA_S_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: la_pampa
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en La Pampa (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_la_pampa
+  nombre: 'Empleo privado registrado (serie original): La Pampa'
+  fuente_id: 154.1_LAMPAMPA_C_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: la_pampa
+  descripcion: Asalariados registrados del sector privado en La Pampa (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_la_pampa
+  nombre: 'Exportaciones de La Pampa: total'
+  fuente_id: la_pampa_total_la_pampa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: la_pampa
+  descripcion: Exportaciones de bienes con origen en La Pampa, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_la_pampa
+  nombre: 'Exportaciones de La Pampa: productos primarios'
+  fuente_id: la_pampa_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: la_pampa
+  descripcion: Exportaciones de bienes con origen en La Pampa, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_la_pampa
+  nombre: 'Exportaciones de La Pampa: manufacturas de origen agropecuario'
+  fuente_id: la_pampa_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: la_pampa
+  descripcion: Exportaciones de bienes con origen en La Pampa, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_la_pampa
+  nombre: 'Exportaciones de La Pampa: manufacturas de origen industrial'
+  fuente_id: la_pampa_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: la_pampa
+  descripcion: Exportaciones de bienes con origen en La Pampa, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_la_pampa
+  nombre: 'Exportaciones de La Pampa: combustibles y energía'
+  fuente_id: la_pampa_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: la_pampa
+  descripcion: Exportaciones de bienes con origen en La Pampa, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_la_rioja
+  nombre: 'Empleo privado registrado: La Rioja'
+  fuente_id: 154.2_LIOJAOJA_S_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: la_rioja
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en La Rioja (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_la_rioja
+  nombre: 'Empleo privado registrado (serie original): La Rioja'
+  fuente_id: 154.1_LIOJAOJA_C_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: la_rioja
+  descripcion: Asalariados registrados del sector privado en La Rioja (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_la_rioja
+  nombre: 'Exportaciones de La Rioja: total'
+  fuente_id: la_rioja_total_la_rioja
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: la_rioja
+  descripcion: Exportaciones de bienes con origen en La Rioja, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_la_rioja
+  nombre: 'Exportaciones de La Rioja: productos primarios'
+  fuente_id: la_rioja_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: la_rioja
+  descripcion: Exportaciones de bienes con origen en La Rioja, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_la_rioja
+  nombre: 'Exportaciones de La Rioja: manufacturas de origen agropecuario'
+  fuente_id: la_rioja_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: la_rioja
+  descripcion: Exportaciones de bienes con origen en La Rioja, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_la_rioja
+  nombre: 'Exportaciones de La Rioja: manufacturas de origen industrial'
+  fuente_id: la_rioja_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: la_rioja
+  descripcion: Exportaciones de bienes con origen en La Rioja, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_la_rioja
+  nombre: 'Exportaciones de La Rioja: combustibles y energía'
+  fuente_id: la_rioja_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: la_rioja
+  descripcion: Exportaciones de bienes con origen en La Rioja, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_mendoza
+  nombre: 'Empleo privado registrado: Mendoza'
+  fuente_id: 154.2_MOZAOZA_S_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: mendoza
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Mendoza (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_mendoza
+  nombre: 'Empleo privado registrado (serie original): Mendoza'
+  fuente_id: 154.1_MOZAOZA_C_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: mendoza
+  descripcion: Asalariados registrados del sector privado en Mendoza (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_mendoza
+  nombre: 'Exportaciones de Mendoza: total'
+  fuente_id: mendoza_total_mendoza
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: mendoza
+  descripcion: Exportaciones de bienes con origen en Mendoza, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_mendoza
+  nombre: 'Exportaciones de Mendoza: productos primarios'
+  fuente_id: mendoza_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: mendoza
+  descripcion: Exportaciones de bienes con origen en Mendoza, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_mendoza
+  nombre: 'Exportaciones de Mendoza: manufacturas de origen agropecuario'
+  fuente_id: mendoza_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: mendoza
+  descripcion: Exportaciones de bienes con origen en Mendoza, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_mendoza
+  nombre: 'Exportaciones de Mendoza: manufacturas de origen industrial'
+  fuente_id: mendoza_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: mendoza
+  descripcion: Exportaciones de bienes con origen en Mendoza, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_mendoza
+  nombre: 'Exportaciones de Mendoza: combustibles y energía'
+  fuente_id: mendoza_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: mendoza
+  descripcion: Exportaciones de bienes con origen en Mendoza, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_misiones
+  nombre: 'Empleo privado registrado: Misiones'
+  fuente_id: 154.2_MONESNES_S_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: misiones
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Misiones (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_misiones
+  nombre: 'Empleo privado registrado (serie original): Misiones'
+  fuente_id: 154.1_MONESNES_C_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: misiones
+  descripcion: Asalariados registrados del sector privado en Misiones (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_misiones
+  nombre: 'Exportaciones de Misiones: total'
+  fuente_id: misiones_total_misiones
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: misiones
+  descripcion: Exportaciones de bienes con origen en Misiones, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_misiones
+  nombre: 'Exportaciones de Misiones: productos primarios'
+  fuente_id: misiones_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: misiones
+  descripcion: Exportaciones de bienes con origen en Misiones, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_misiones
+  nombre: 'Exportaciones de Misiones: manufacturas de origen agropecuario'
+  fuente_id: misiones_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: misiones
+  descripcion: Exportaciones de bienes con origen en Misiones, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_misiones
+  nombre: 'Exportaciones de Misiones: manufacturas de origen industrial'
+  fuente_id: misiones_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: misiones
+  descripcion: Exportaciones de bienes con origen en Misiones, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_misiones
+  nombre: 'Exportaciones de Misiones: combustibles y energía'
+  fuente_id: misiones_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: misiones
+  descripcion: Exportaciones de bienes con origen en Misiones, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_neuquen
+  nombre: 'Empleo privado registrado: Neuquén'
+  fuente_id: 154.2_NUENUEN_S_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: neuquen
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Neuquén (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_neuquen
+  nombre: 'Empleo privado registrado (serie original): Neuquén'
+  fuente_id: 154.1_NUENUEN_C_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: neuquen
+  descripcion: Asalariados registrados del sector privado en Neuquén (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_neuquen
+  nombre: 'Exportaciones de Neuquén: total'
+  fuente_id: neuquen_total_neuquen
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: neuquen
+  descripcion: Exportaciones de bienes con origen en Neuquén, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_neuquen
+  nombre: 'Exportaciones de Neuquén: productos primarios'
+  fuente_id: neuquen_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: neuquen
+  descripcion: Exportaciones de bienes con origen en Neuquén, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_neuquen
+  nombre: 'Exportaciones de Neuquén: manufacturas de origen agropecuario'
+  fuente_id: neuquen_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: neuquen
+  descripcion: Exportaciones de bienes con origen en Neuquén, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_neuquen
+  nombre: 'Exportaciones de Neuquén: manufacturas de origen industrial'
+  fuente_id: neuquen_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: neuquen
+  descripcion: Exportaciones de bienes con origen en Neuquén, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_neuquen
+  nombre: 'Exportaciones de Neuquén: combustibles y energía'
+  fuente_id: neuquen_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: neuquen
+  descripcion: Exportaciones de bienes con origen en Neuquén, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_rio_negro
+  nombre: 'Empleo privado registrado: Río Negro'
+  fuente_id: 154.2_RNEGROGRO_S_0_0_9
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: rio_negro
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Río Negro (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_rio_negro
+  nombre: 'Empleo privado registrado (serie original): Río Negro'
+  fuente_id: 154.1_RNEGROGRO_C_0_0_9
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: rio_negro
+  descripcion: Asalariados registrados del sector privado en Río Negro (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_rio_negro
+  nombre: 'Exportaciones de Río Negro: total'
+  fuente_id: rio_negro_total_rio_negro
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: rio_negro
+  descripcion: Exportaciones de bienes con origen en Río Negro, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_rio_negro
+  nombre: 'Exportaciones de Río Negro: productos primarios'
+  fuente_id: rio_negro_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: rio_negro
+  descripcion: Exportaciones de bienes con origen en Río Negro, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_rio_negro
+  nombre: 'Exportaciones de Río Negro: manufacturas de origen agropecuario'
+  fuente_id: rio_negro_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: rio_negro
+  descripcion: Exportaciones de bienes con origen en Río Negro, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_rio_negro
+  nombre: 'Exportaciones de Río Negro: manufacturas de origen industrial'
+  fuente_id: rio_negro_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: rio_negro
+  descripcion: Exportaciones de bienes con origen en Río Negro, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_rio_negro
+  nombre: 'Exportaciones de Río Negro: combustibles y energía'
+  fuente_id: rio_negro_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: rio_negro
+  descripcion: Exportaciones de bienes con origen en Río Negro, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_salta
+  nombre: 'Empleo privado registrado: Salta'
+  fuente_id: 154.2_SALTA_S_0_0_5
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: salta
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Salta (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público, monotributistas
+    ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_salta
+  nombre: 'Empleo privado registrado (serie original): Salta'
+  fuente_id: 154.1_SALTA_C_0_0_5
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: salta
+  descripcion: Asalariados registrados del sector privado en Salta (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_salta
+  nombre: 'Exportaciones de Salta: total'
+  fuente_id: salta_total_salta
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: salta
+  descripcion: Exportaciones de bienes con origen en Salta, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_salta
+  nombre: 'Exportaciones de Salta: productos primarios'
+  fuente_id: salta_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: salta
+  descripcion: Exportaciones de bienes con origen en Salta, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_salta
+  nombre: 'Exportaciones de Salta: manufacturas de origen agropecuario'
+  fuente_id: salta_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: salta
+  descripcion: Exportaciones de bienes con origen en Salta, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_salta
+  nombre: 'Exportaciones de Salta: manufacturas de origen industrial'
+  fuente_id: salta_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: salta
+  descripcion: Exportaciones de bienes con origen en Salta, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_salta
+  nombre: 'Exportaciones de Salta: combustibles y energía'
+  fuente_id: salta_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: salta
+  descripcion: Exportaciones de bienes con origen en Salta, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_san_juan
+  nombre: 'Empleo privado registrado: San Juan'
+  fuente_id: 154.2_SJUANUAN_S_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: san_juan
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en San Juan (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_san_juan
+  nombre: 'Empleo privado registrado (serie original): San Juan'
+  fuente_id: 154.1_SJUANUAN_C_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: san_juan
+  descripcion: Asalariados registrados del sector privado en San Juan (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_san_juan
+  nombre: 'Exportaciones de San Juan: total'
+  fuente_id: san_juan_total_san_juan
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: san_juan
+  descripcion: Exportaciones de bienes con origen en San Juan, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_san_juan
+  nombre: 'Exportaciones de San Juan: productos primarios'
+  fuente_id: san_juan_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: san_juan
+  descripcion: Exportaciones de bienes con origen en San Juan, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_san_juan
+  nombre: 'Exportaciones de San Juan: manufacturas de origen agropecuario'
+  fuente_id: san_juan_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: san_juan
+  descripcion: Exportaciones de bienes con origen en San Juan, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_san_juan
+  nombre: 'Exportaciones de San Juan: manufacturas de origen industrial'
+  fuente_id: san_juan_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: san_juan
+  descripcion: Exportaciones de bienes con origen en San Juan, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_san_juan
+  nombre: 'Exportaciones de San Juan: combustibles y energía'
+  fuente_id: san_juan_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: san_juan
+  descripcion: Exportaciones de bienes con origen en San Juan, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_san_luis
+  nombre: 'Empleo privado registrado: San Luis'
+  fuente_id: 154.2_SLUISUIS_S_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: san_luis
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en San Luis (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_san_luis
+  nombre: 'Empleo privado registrado (serie original): San Luis'
+  fuente_id: 154.1_SLUISUIS_C_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: san_luis
+  descripcion: Asalariados registrados del sector privado en San Luis (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_san_luis
+  nombre: 'Exportaciones de San Luis: total'
+  fuente_id: san_luis_total_san_luis
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: san_luis
+  descripcion: Exportaciones de bienes con origen en San Luis, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_san_luis
+  nombre: 'Exportaciones de San Luis: productos primarios'
+  fuente_id: san_luis_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: san_luis
+  descripcion: Exportaciones de bienes con origen en San Luis, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_san_luis
+  nombre: 'Exportaciones de San Luis: manufacturas de origen agropecuario'
+  fuente_id: san_luis_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: san_luis
+  descripcion: Exportaciones de bienes con origen en San Luis, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_san_luis
+  nombre: 'Exportaciones de San Luis: manufacturas de origen industrial'
+  fuente_id: san_luis_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: san_luis
+  descripcion: Exportaciones de bienes con origen en San Luis, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_san_luis
+  nombre: 'Exportaciones de San Luis: combustibles y energía'
+  fuente_id: san_luis_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: san_luis
+  descripcion: Exportaciones de bienes con origen en San Luis, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_santa_cruz
+  nombre: 'Empleo privado registrado: Santa Cruz'
+  fuente_id: 154.2_SA_CRUZRUZ_S_0_0_10
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: santa_cruz
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Santa Cruz (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_santa_cruz
+  nombre: 'Empleo privado registrado (serie original): Santa Cruz'
+  fuente_id: 154.1_SA_CRUZRUZ_C_0_0_10
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: santa_cruz
+  descripcion: Asalariados registrados del sector privado en Santa Cruz (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_santa_cruz
+  nombre: 'Exportaciones de Santa Cruz: total'
+  fuente_id: santa_cruz_total_santa_cruz
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: santa_cruz
+  descripcion: Exportaciones de bienes con origen en Santa Cruz, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_santa_cruz
+  nombre: 'Exportaciones de Santa Cruz: productos primarios'
+  fuente_id: santa_cruz_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: santa_cruz
+  descripcion: Exportaciones de bienes con origen en Santa Cruz, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_santa_cruz
+  nombre: 'Exportaciones de Santa Cruz: manufacturas de origen agropecuario'
+  fuente_id: santa_cruz_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: santa_cruz
+  descripcion: Exportaciones de bienes con origen en Santa Cruz, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_santa_cruz
+  nombre: 'Exportaciones de Santa Cruz: manufacturas de origen industrial'
+  fuente_id: santa_cruz_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: santa_cruz
+  descripcion: Exportaciones de bienes con origen en Santa Cruz, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_santa_cruz
+  nombre: 'Exportaciones de Santa Cruz: combustibles y energía'
+  fuente_id: santa_cruz_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: santa_cruz
+  descripcion: Exportaciones de bienes con origen en Santa Cruz, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_santa_fe
+  nombre: 'Empleo privado registrado: Santa Fe'
+  fuente_id: 154.2_SA_FE_FE_S_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: santa_fe
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Santa Fe (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_santa_fe
+  nombre: 'Empleo privado registrado (serie original): Santa Fe'
+  fuente_id: 154.1_SA_FE_FE_C_0_0_8
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: santa_fe
+  descripcion: Asalariados registrados del sector privado en Santa Fe (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_santa_fe
+  nombre: 'Exportaciones de Santa Fe: total'
+  fuente_id: santa_fe_total_santa_fe
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: santa_fe
+  descripcion: Exportaciones de bienes con origen en Santa Fe, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_santa_fe
+  nombre: 'Exportaciones de Santa Fe: productos primarios'
+  fuente_id: santa_fe_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: santa_fe
+  descripcion: Exportaciones de bienes con origen en Santa Fe, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_santa_fe
+  nombre: 'Exportaciones de Santa Fe: manufacturas de origen agropecuario'
+  fuente_id: santa_fe_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: santa_fe
+  descripcion: Exportaciones de bienes con origen en Santa Fe, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_santa_fe
+  nombre: 'Exportaciones de Santa Fe: manufacturas de origen industrial'
+  fuente_id: santa_fe_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: santa_fe
+  descripcion: Exportaciones de bienes con origen en Santa Fe, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_santa_fe
+  nombre: 'Exportaciones de Santa Fe: combustibles y energía'
+  fuente_id: santa_fe_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: santa_fe
+  descripcion: Exportaciones de bienes con origen en Santa Fe, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_santiago
+  nombre: 'Empleo privado registrado: Santiago del Estero'
+  fuente_id: 154.2_SIAGO_EERO_S_0_0_15
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: santiago
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Santiago del Estero (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo
+    público, monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_santiago
+  nombre: 'Empleo privado registrado (serie original): Santiago del Estero'
+  fuente_id: 154.1_SIAGO_EERO_C_0_0_15
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: santiago
+  descripcion: Asalariados registrados del sector privado en Santiago del Estero (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_santiago
+  nombre: 'Exportaciones de Santiago del Estero: total'
+  fuente_id: santiago_del_estero_total_santiago_del_estero
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: santiago
+  descripcion: Exportaciones de bienes con origen en Santiago del Estero, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_santiago
+  nombre: 'Exportaciones de Santiago del Estero: productos primarios'
+  fuente_id: santiago_del_estero_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: santiago
+  descripcion: Exportaciones de bienes con origen en Santiago del Estero, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_santiago
+  nombre: 'Exportaciones de Santiago del Estero: manufacturas de origen agropecuario'
+  fuente_id: santiago_del_estero_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: santiago
+  descripcion: Exportaciones de bienes con origen en Santiago del Estero, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_santiago
+  nombre: 'Exportaciones de Santiago del Estero: manufacturas de origen industrial'
+  fuente_id: santiago_del_estero_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: santiago
+  descripcion: Exportaciones de bienes con origen en Santiago del Estero, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_santiago
+  nombre: 'Exportaciones de Santiago del Estero: combustibles y energía'
+  fuente_id: santiago_del_estero_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: santiago
+  descripcion: Exportaciones de bienes con origen en Santiago del Estero, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_tdf
+  nombre: 'Empleo privado registrado: Tierra del Fuego'
+  fuente_id: 154.2_TRA_FUEEGO_S_0_0_12
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: tdf
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Tierra del Fuego (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo
+    público, monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_tdf
+  nombre: 'Empleo privado registrado (serie original): Tierra del Fuego'
+  fuente_id: 154.1_TRA_FUEEGO_C_0_0_12
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: tdf
+  descripcion: Asalariados registrados del sector privado en Tierra del Fuego (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_tdf
+  nombre: 'Exportaciones de Tierra del Fuego: total'
+  fuente_id: tierra_del_fuego_total_tierra_del_fuego
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: tdf
+  descripcion: Exportaciones de bienes con origen en Tierra del Fuego, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_tdf
+  nombre: 'Exportaciones de Tierra del Fuego: productos primarios'
+  fuente_id: tierra_del_fuego_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: tdf
+  descripcion: Exportaciones de bienes con origen en Tierra del Fuego, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_tdf
+  nombre: 'Exportaciones de Tierra del Fuego: manufacturas de origen agropecuario'
+  fuente_id: tierra_del_fuego_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: tdf
+  descripcion: Exportaciones de bienes con origen en Tierra del Fuego, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_tdf
+  nombre: 'Exportaciones de Tierra del Fuego: manufacturas de origen industrial'
+  fuente_id: tierra_del_fuego_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: tdf
+  descripcion: Exportaciones de bienes con origen en Tierra del Fuego, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_tdf
+  nombre: 'Exportaciones de Tierra del Fuego: combustibles y energía'
+  fuente_id: tierra_del_fuego_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: tdf
+  descripcion: Exportaciones de bienes con origen en Tierra del Fuego, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_empleo_tucuman
+  nombre: 'Empleo privado registrado: Tucumán'
+  fuente_id: 154.2_TMANMAN_S_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo
+  provincia: tucuman
+  descripcion: Asalariados registrados del sector privado con lugar de trabajo en Tucumán (SIPA, Secretaría de Trabajo), en miles de personas y sin estacionalidad. Mide el empleo formal privado; no incluye empleo público,
+    monotributistas ni informales.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_empleo_orig_tucuman
+  nombre: 'Empleo privado registrado (serie original): Tucumán'
+  fuente_id: 154.1_TMANMAN_C_0_0_7
+  frecuencia: M
+  unidad: Miles de personas
+  max_dias: 270
+  subtema: empleo_orig
+  provincia: tucuman
+  descripcion: Asalariados registrados del sector privado en Tucumán (SIPA), en miles de personas, sin desestacionalizar. Para comparar contra el mismo mes del año anterior.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: Secretaría de Trabajo (SIPA), vía datos.gob.ar
+- id: prov_expo_total_tucuman
+  nombre: 'Exportaciones de Tucumán: total'
+  fuente_id: tucuman_total_tucuman
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_total
+  provincia: tucuman
+  descripcion: Exportaciones de bienes con origen en Tucumán, total, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_pp_tucuman
+  nombre: 'Exportaciones de Tucumán: productos primarios'
+  fuente_id: tucuman_pp
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_pp
+  provincia: tucuman
+  descripcion: Exportaciones de bienes con origen en Tucumán, productos primarios, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moa_tucuman
+  nombre: 'Exportaciones de Tucumán: manufacturas de origen agropecuario'
+  fuente_id: tucuman_moa
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moa
+  provincia: tucuman
+  descripcion: Exportaciones de bienes con origen en Tucumán, manufacturas de origen agropecuario, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_moi_tucuman
+  nombre: 'Exportaciones de Tucumán: manufacturas de origen industrial'
+  fuente_id: tucuman_moi
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_moi
+  provincia: tucuman
+  descripcion: Exportaciones de bienes con origen en Tucumán, manufacturas de origen industrial, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: prov_expo_cye_tucuman
+  nombre: 'Exportaciones de Tucumán: combustibles y energía'
+  fuente_id: tucuman_cye
+  frecuencia: A
+  unidad: Millones de USD
+  max_dias: 900
+  subtema: expo_cye
+  provincia: tucuman
+  descripcion: Exportaciones de bienes con origen en Tucumán, combustibles y energía, en millones de dólares FOB por año (INDEC, Origen Provincial de las Exportaciones).
+  categoria: Provincias
+  fuente: csv_dist
+  fuente_nombre: INDEC (OPEX), vía datos.gob.ar
+  csv: https://infra.datos.gob.ar/catalog/sspm/dataset/350/distribution/350.1/download/exportaciones-provincia-rubro.csv
+- id: ipc_reg_gba
+  nombre: IPC Gran Buenos Aires (índice)
+  fuente_id: 145.3_INGGBAGBA_DICI_M_10
+  frecuencia: M
+  unidad: Índice dic-2016=100
+  max_dias: 150
+  subtema: ipc
+  region: GBA
+  descripcion: Índice de precios al consumidor de la región Gran Buenos Aires (INDEC). Las provincias de la región comparten este índice.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
+- id: ipc_reg_pampeana
+  nombre: IPC Región Pampeana (índice)
+  fuente_id: 145.3_INGPAMANA_DICI_M_15
+  frecuencia: M
+  unidad: Índice dic-2016=100
+  max_dias: 150
+  subtema: ipc
+  region: Pampeana
+  descripcion: Índice de precios al consumidor de la región Región Pampeana (INDEC). Las provincias de la región comparten este índice.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
+- id: ipc_reg_noroeste
+  nombre: IPC Noroeste (NOA) (índice)
+  fuente_id: 145.3_INGNOANOA_DICI_M_10
+  frecuencia: M
+  unidad: Índice dic-2016=100
+  max_dias: 150
+  subtema: ipc
+  region: Noroeste
+  descripcion: Índice de precios al consumidor de la región Noroeste (NOA) (INDEC). Las provincias de la región comparten este índice.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
+- id: ipc_reg_noreste
+  nombre: IPC Noreste (NEA) (índice)
+  fuente_id: 145.3_INGNEANEA_DICI_M_10
+  frecuencia: M
+  unidad: Índice dic-2016=100
+  max_dias: 150
+  subtema: ipc
+  region: Noreste
+  descripcion: Índice de precios al consumidor de la región Noreste (NEA) (INDEC). Las provincias de la región comparten este índice.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
+- id: ipc_reg_cuyo
+  nombre: IPC Cuyo (índice)
+  fuente_id: 145.3_INGCUYUYO_DICI_M_11
+  frecuencia: M
+  unidad: Índice dic-2016=100
+  max_dias: 150
+  subtema: ipc
+  region: Cuyo
+  descripcion: Índice de precios al consumidor de la región Cuyo (INDEC). Las provincias de la región comparten este índice.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
+- id: ipc_reg_patagonia
+  nombre: IPC Patagonia (índice)
+  fuente_id: 145.3_INGPATNIA_DICI_M_16
+  frecuencia: M
+  unidad: Índice dic-2016=100
+  max_dias: 150
+  subtema: ipc
+  region: Patagonia
+  descripcion: Índice de precios al consumidor de la región Patagonia (INDEC). Las provincias de la región comparten este índice.
+  categoria: Provincias
+  fuente: datos_gob
+  fuente_nombre: INDEC (IPC regional), vía datos.gob.ar

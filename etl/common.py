@@ -14,11 +14,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "catalog" / "series.yaml"
-CATALOGOS_EXTRA = [ROOT / "catalog" / "mercados.yaml", ROOT / "catalog" / "renta_fija.yaml"]
+CATALOGOS_EXTRA = [ROOT / "catalog" / "mercados.yaml", ROOT / "catalog" / "renta_fija.yaml", ROOT / "catalog" / "provincias.yaml"]
 DB_PATH = Path(os.environ.get("PORTAL_DB", ROOT / "data" / "portal.duckdb"))
 
 # Días sin dato nuevo tolerados por defecto, según frecuencia
-MAX_DIAS_DEFAULT = {"D": 7, "M": 75, "T": 200}
+MAX_DIAS_DEFAULT = {"D": 7, "M": 75, "T": 200, "A": 800}
 
 log = logging.getLogger("portal")
 

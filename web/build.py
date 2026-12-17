@@ -119,7 +119,8 @@ def construir(db: Path, salida: Path) -> None:
         meta[sid] = {"nombre": s.nombre, "unidad": unidad, "frecuencia": s.frecuencia,
                      "fuente": s.fuente_nombre or s.fuente, "descripcion": s.descripcion,
                      "seccion": s.categoria, "subtema": s.subtema}
-        if s.categoria == "Mercados":
+        if s.categoria in ("Mercados", "Provincias"):
+            meta[sid].update({k: s.extra[k] for k in ("provincia", "region") if s.extra.get(k)})
             meta[sid].update({k: s.extra[k] for k in ("ticker", "ley", "vence", "tasa", "emisor", "amortizacion", "flujo", "frec_meses")
                               if s.extra.get(k) is not None})
     for bid, (nombre, a, b, desc) in BRECHAS.items():
@@ -386,6 +387,7 @@ def construir(db: Path, salida: Path) -> None:
         "secciones": secciones,
         "mercados": grupos_merc,
         "letras": letras,
+        "provincias": json.loads((ROOT / "web" / "provincias.json").read_text(encoding="utf-8")),
         "hitos": [{"f": str(h["fecha"]), "t": h["titulo"], "k": h.get("tipo", "")}
                   for h in yaml.safe_load((ROOT / "catalog" / "hitos.yaml").read_text(encoding="utf-8"))["hitos"]],
         "futuros": futuros,
@@ -395,7 +397,7 @@ def construir(db: Path, salida: Path) -> None:
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
     for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
-                            ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html")):
+                            ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html"), ("provincias.html", "provincias.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
         html = html.replace("</head>", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
                             '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
@@ -528,6 +530,20 @@ def escribir_descargas(salida, datos, meta, secciones, grupos_merc, letras, futu
         _xlsx({"Curva": (dfu, False), "Más cercano (historia)": (hoja_fut, True)}, carpeta / "mercados-futuros.xlsx")
     completo["Series"] = (_ficha(todas, meta), False)
     _xlsx(completo, carpeta / "mercados-completa.xlsx")
+    # Provincias: una hoja por indicador, una columna por provincia
+    provs = json.loads((ROOT / "web" / "provincias.json").read_text(encoding="utf-8"))["provincias"]
+    hojas = {"Léame": (leeme, False)}
+    todas = []
+    for clave, titulo in (("prov_empleo_{}", "Empleo s-estac (miles)"), ("prov_empleo_orig_{}", "Empleo original (miles)"),
+                          ("prov_expo_total_{}", "Expo total (US$ M)"), ("prov_expo_pp_{}", "Expo primarios"), ("prov_expo_moa_{}", "Expo MOA"),
+                          ("prov_expo_moi_{}", "Expo MOI"), ("prov_expo_cye_{}", "Expo combustibles")):
+        ids = [clave.format(p["slug"]) for p in provs]
+        hojas[titulo] = (_hoja(ids, datos, meta, {i: p["nombre"] for i, p in zip(ids, provs)}), True)
+        todas += ids
+    reg = [k for k, m in meta.items() if k.startswith("ipc_reg_")]
+    hojas["IPC por región"] = (_hoja(reg, datos, meta), True)
+    hojas["Series"] = (_ficha(todas + reg, meta), False)
+    _xlsx(hojas, carpeta / "provincias.xlsx")
     return out
 
 

@@ -78,7 +78,7 @@ series:
     fuente_nombre: INDEC (IPC), vía datos.gob.ar
     frecuencia: M
     unidad: Índice dic-2016=100
-    max_dias: 75
+    max_dias: 100
     descripcion: >
       Índice de precios al consumidor núcleo, que excluye los bienes y servicios con
       comportamiento estacional (frutas, verduras, turismo, ropa) y los regulados (tarifas,

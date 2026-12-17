@@ -370,3 +370,29 @@ section[hidden]{display:none!important}
 .usar-acc{display:flex;gap:12px;align-items:center;margin-top:8px;font-size:12px;color:var(--gris2);flex-wrap:wrap}
 .cita{font-size:14px;line-height:1.55;background:#F6F8FB;border-radius:6px;padding:12px 14px;margin:8px 0 0}
 .resumen.favs{margin-bottom:36px}
+
+/* ---------- Provincias */
+.prov{max-width:1320px;margin:0 auto;padding:30px 32px 40px}
+.prov h1{font-family:'Inter Tight',sans-serif;font-size:40px;font-weight:800;letter-spacing:-1px;margin:6px 0 8px}
+.prov-ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:6px 0 4px}
+.prov-ctrl .seg{margin:0}
+.prov-desde{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--gris2)}
+.prov-desde input{font:500 15px Inter,sans-serif;border:1px solid #C9D2E0;border-radius:4px;padding:6px 8px}
+.prov-grid{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:34px;align-items:start;margin-top:14px}
+.prov-mapa{position:sticky;top:120px}
+.prov-mapa svg{width:100%;height:auto;max-height:72vh;display:block}
+.prov-mapa path{stroke:#fff;stroke-width:.8;cursor:pointer;transition:opacity .15s}
+.prov-mapa path:hover,.prov-mapa .caba:hover circle{opacity:.75}
+.prov-mapa path.sel{stroke:#0B1220;stroke-width:2}
+.prov-mapa .caba{cursor:pointer}.prov-mapa .caba.sel circle{stroke:#0B1220;stroke-width:2}
+.prov-leyenda{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--gris2);margin-top:8px}
+.prov-leyenda i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px}
+.prov-tabla td,.prov-tabla th{padding:7px 8px}.prov-tabla tr.sel{background:#EEF4FC}
+.barra-h{height:10px;background:#F1F4F8;border-radius:2px;overflow:hidden}.barra-h i{display:block;height:100%;border-radius:2px}
+.prov-ficha{margin-top:40px;padding-top:24px;border-top:2px solid var(--tinta)}
+.ficha-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.ficha-cab h2{font-family:'Inter Tight',sans-serif;font-size:32px;font-weight:800;margin:4px 0 0}
+.prov-ficha .cotiz{grid-template-columns:repeat(5,1fr)}
+.ficha-g{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:8px}
+@media (max-width:960px){.prov{padding:20px 18px 30px}.prov h1{font-size:30px}.prov-grid{grid-template-columns:1fr}.prov-mapa{position:static;max-width:300px;margin:0 auto}
+  .prov-ficha .cotiz{grid-template-columns:1fr 1fr}.ficha-g{grid-template-columns:1fr}}

@@ -27,10 +27,11 @@ from .sources.a3 import A3
 from .sources.rem import Rem
 from .sources.yahoo import Yahoo
 from .sources.bcra_itcrm import BcraItcrm
+from .sources.csv_dist import CsvDist
 
 # Cuántos días hacia atrás se vuelve a pedir en cada corrida incremental,
 # para capturar datos revisados o cargados con demora por la fuente.
-RELECTURA_DIAS = {"D": 45, "M": 400, "T": 800}
+RELECTURA_DIAS = {"D": 45, "M": 400, "T": 800, "A": 3000}
 
 log = logging.getLogger("portal")
 
@@ -54,7 +55,7 @@ def main(argv=None) -> int:
                   "medios": Medios(Http()), "byma": Byma(Http()),
                   "byma_especie": BymaEspecie(Http()), "cronista_indice": CronistaIndice(Http()),
                   "a3": A3(Http()), "rem": Rem(Http()), "yahoo": Yahoo(Http()),
-                  "bcra_itcrm": BcraItcrm(Http())}
+                  "bcra_itcrm": BcraItcrm(Http()), "csv_dist": CsvDist(Http())}
 
     con = db.conectar()
     # Si una serie cambió de fuente, se borra su historia para recargarla entera
