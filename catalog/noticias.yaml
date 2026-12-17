@@ -1,0 +1,78 @@
+# Noticias de la portada. Este archivo es el "entrenamiento": se ajusta a mano según lo que sobra o falta.
+#
+# Puntaje de cada noticia = peso del medio × (suma de los temas que toca) + bonus por cobertura
+# (cuántos medios distintos cuentan lo mismo) , todo multiplicado por un factor de frescura
+# que se reduce a la mitad cada `vida_media_horas`.
+# Una noticia que no toca ningún tema no entra (salvo las de fuentes oficiales).
+
+ventana_horas: 30
+vida_media_horas: 14
+bonus_por_medio: 1.2        # por cada medio adicional que publica la misma noticia
+max_portada: 8
+max_total: 30
+
+fuentes:
+  # --- Económicos
+  - {medio: Ámbito, url: "https://www.ambito.com/rss/pages/economia.xml", peso: 1.0, grupo: economicos}
+  - {medio: Ámbito, url: "https://www.ambito.com/rss/pages/finanzas.xml", peso: 1.0, grupo: economicos}
+  - {medio: El Cronista, url: "https://www.cronista.com/arc/outboundfeeds/rss/category/economia-politica/", peso: 1.0, grupo: economicos}
+  - {medio: El Cronista, url: "https://www.cronista.com/arc/outboundfeeds/rss/category/finanzas-mercados/", peso: 1.0, grupo: economicos}
+  - {medio: iProfesional, url: "https://www.iprofesional.com/rss/economia", peso: 0.8, grupo: economicos}
+  - {medio: iProfesional, url: "https://www.iprofesional.com/rss/finanzas", peso: 0.8, grupo: economicos}
+  - {medio: El Economista, url: "https://www.eleconomista.com.ar/feed/", peso: 0.9, grupo: economicos}
+  # --- Generales grandes (sección economía)
+  - {medio: La Nación, url: "https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/economia/?outputType=xml", peso: 1.0, grupo: generales}
+  - {medio: Clarín, url: "https://www.clarin.com/rss/economia/", peso: 0.9, grupo: generales}
+  - {medio: Infobae, url: "https://www.infobae.com/arc/outboundfeeds/rss/category/economia/", peso: 0.8, grupo: generales}
+  - {medio: Perfil, url: "https://www.perfil.com/feed/economia", peso: 0.8, grupo: generales}
+  # --- Internacionales: entran solo si hablan de Argentina o tocan el tema Internacional
+  - {medio: Reuters, url: "https://news.google.com/rss/search?q=Argentina%20econom%C3%ADa%20Reuters&hl=es-419&gl=AR&ceid=AR:es-419", peso: 1.1, grupo: internacionales, solo_fuente: Reuters}
+  - {medio: Bloomberg Línea, url: "https://www.bloomberglinea.com/arc/outboundfeeds/rss/category/mercados/?outputType=xml", peso: 1.0, grupo: internacionales}
+  - {medio: Financial Times, url: "https://www.ft.com/world/americas?format=rss", peso: 1.1, grupo: internacionales, idioma: en}
+  - {medio: Financial Times, url: "https://www.ft.com/rss/home/international", peso: 1.0, grupo: internacionales, idioma: en}
+  # --- Oficiales: siempre entran (con puntaje base)
+  - {medio: Ministerio de Economía, url: "https://www.argentina.gob.ar/economia/noticias/rss", peso: 1.0, grupo: oficiales}
+  - {medio: BCRA, url: "https://www.bcra.gob.ar/noticias/", peso: 1.0, grupo: oficiales, formato: bcra}
+
+grupos_internacionales_requieren: [argentina, internacional]
+
+temas:
+  macro:
+    nombre: Macro y política económica
+    peso: 3
+    palabras: [inflación, IPC, BCRA, Banco Central, reservas, FMI, Fondo Monetario, Caputo, Bausili, déficit, superávit, fiscal,
+               emisión, base monetaria, tipo de cambio, bandas cambiarias, devaluación, cepo, crawling, tasa de interés, tasas,
+               recaudación, presupuesto, EMAE, actividad económica, PBI, recesión, salarios, desempleo, desocupación, pobreza,
+               INDEC, consumo, aguinaldo, impuestos, reforma tributaria, reforma laboral, subsidios, tarifas, paritarias,
+               compra de dólares, acumulación de reservas, swap, IMF, central bank, inflation]
+  mercados:
+    nombre: Mercados y deuda
+    peso: 2.5
+    palabras: [riesgo país, bonos, bono, Bonares, Globales, licitación, Tesoro, LECAP, Boncap, deuda, vencimientos, refinanciación,
+               colocación, emisión de deuda, "ON", obligaciones negociables, Merval, acciones argentinas, ADR, ADRs, CEDEAR, dólar MEP,
+               contado con liquidación, CCL, dólar blue, dólar oficial, mayorista, plazo fijo, caución, rendimiento, calificación,
+               Moody's, Fitch, S&P, MSCI, mercado emergente, bonds, stocks, sovereign, default]
+  sectores:
+    nombre: Sectores y provincias
+    peso: 2
+    palabras: [Vaca Muerta, petróleo, gas, YPF, energía, minería, litio, cobre, agro, campo, cosecha, soja, trigo, maíz, retenciones,
+               exportaciones, importaciones, industria, construcción, automotriz, autos, comercio, economías regionales, provincia,
+               provincias, gobernadores, coparticipación, RIGI, inversiones, inversión, Mendoza, Neuquén, Córdoba, Santa Fe, Chubut,
+               Salta, Jujuy, Catamarca, San Juan]
+  internacional:
+    nombre: Internacional
+    peso: 1.8
+    palabras: [Reserva Federal, Fed, Powell, Estados Unidos, Trump, aranceles, China, Brasil, Lula, real brasileño, petróleo Brent, commodities,
+               bonos del Tesoro de EE.UU., Federal Reserve, tariffs, Treasury yields, oil prices, Brazil, emerging markets, recesión global]
+  argentina:
+    nombre: Argentina
+    peso: 0          # no suma puntaje: solo sirve para que pasen las internacionales que hablan del país
+    palabras: [Argentina, argentino, argentina, argentinos, Milei, Buenos Aires, peso argentino, Argentine]
+
+# Si el título tiene alguna de estas (o algo que empiece así), la noticia no entra.
+excluir: [fútbol, Boca, River, Mundial, quiniela, horóscopo, receta, famosos, espectáculos, policiales, asesinato, crimen,
+          "a cuánto cotiza", "a cuánto cerró", "dólar hoy", "minuto a minuto", "en vivo", "EN VIVO", "cotización del dólar",
+          "cuánto cobr", "cuándo cobr", "cuándo pag", "cuánto pag", "cuándo se pag", "cuándo me pag", "fecha confirmada", "qué hacer si", "cuánto se cobr", "cómo calcular", "el cálculo", "calendario de pago", "fecha de cobro", "banco por banco",
+          "qué marcas", "esta acción", "potencial", "cuánto cuesta", "cuánto sale", "cuánto gana", "qué hacer con", "conviene", "sorteo", "loto", "lotería",
+          "cómo sacar", "paso a paso", "tutorial", "trámite", "oferta de empleo", "busca empleados", "vacantes", "horóscopo",
+          "clima", "pronóstico", "Black Friday", "Hot Sale", "descuentos", "promociones"]

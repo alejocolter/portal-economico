@@ -52,9 +52,21 @@
 </section>
 
 <main class="por-main">
+  <div class="por-tit"><h2>Resumen del día</h2><button class="lnk" id="res-mas" type="button">Ver resumen completo ›</button></div>
+  <div class="res-corto" id="res-corto"></div>
+  <div class="resumen" id="resumen" hidden></div>
+
+  <section class="not" id="noticias" aria-label="Noticias del día">
+    <div class="por-tit"><h2>Noticias del día</h2><span id="not-act"></span></div>
+    <div class="not-car">
+      <button class="not-fl izq" type="button" aria-label="Noticia anterior">‹</button>
+      <div class="not-pista" id="not-pista" tabindex="0"></div>
+      <button class="not-fl der" type="button" aria-label="Noticia siguiente">›</button>
+    </div>
+    <div class="not-pie"><div class="not-puntos" id="not-puntos"></div><button class="lnk" id="not-todas" type="button"></button></div>
+    <div class="not-lista" id="not-lista" hidden></div>
+  </section>
   <div id="favs"></div>
-  <div class="por-tit"><h2>Resumen del día</h2><span id="res-act"></span></div>
-  <div class="resumen" id="resumen"></div>
   <div class="por-tit"><h2>Próximas publicaciones</h2><a href="calendario.html">Calendario completo ›</a></div>
   <div class="por-cal" id="por-cal"></div>
   <div class="por-pie" id="por-pie"></div>
@@ -93,12 +105,69 @@ function itemHTML([id, et]) {
     <span class="r-nom">${et}</span><span class="r-val n">${v}<small> ${u}</small></span>
     <span class="r-var n ${signo}">${ch}</span><span class="r-fe">${fechaTxt(m.fecha, m.frecuencia)}</span></a>`;
 }
+// versión corta: las 10 variables que más se miran
+const CORTO = [['tc_mayorista', 'Dólar mayorista'], ['dolar_mep', 'MEP'], ['dolar_ccl', 'CCL'], ['dolar_blue', 'Blue'], ['riesgo_pais', 'Riesgo país'],
+  ['inflacion_mensual', 'Inflación mensual'], ['tamar', 'TAMAR'], ['reservas', 'Reservas'], ['idx_merval_usd', 'Merval en US$'], ['com_soja_ros', 'Soja Rosario']];
+document.getElementById('res-corto').innerHTML = CORTO.map(itemHTML).join('');
+document.getElementById('res-mas').addEventListener('click', ev => {
+  const r = document.getElementById('resumen'), c = document.getElementById('res-corto'); r.hidden = !r.hidden; c.hidden = !r.hidden ? true : false;
+  ev.target.textContent = r.hidden ? 'Ver resumen completo ›' : 'Ver resumen corto ‹';
+});
 document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
   `<div class="r-col"><div class="r-tit">${t}</div>${items.map(itemHTML).join('')}</div>`).join('');
 { const F = favoritos();
   if (F.length) document.getElementById('favs').innerHTML = `<div class="por-tit"><h2>Tus favoritos</h2><span>Guardados en este navegador · se agregan con la estrella de cada serie</span></div>
     <div class="resumen favs">${F.slice(0, 12).map(id => itemHTML([id, S[id].nombre.replace(/\s*\(.*\)$/, '')])).join('')}</div>`; }
-document.getElementById('res-act').textContent = `Actualizado ${P.actualizado} · la variación es contra el dato anterior`;
+document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span class="res-act">Actualizado ${P.actualizado} · variación contra el dato anterior</span>`);
+// ---------- Noticias del día (carrusel)
+(() => {
+  const N = P.noticias || {items: []}, IT = N.items || [], CANT = 8;
+  const sec = document.getElementById('noticias');
+  if (!IT.length) { sec.hidden = true; return; }
+  const COL = {macro: '#0A3A82', mercados: '#0E8A5F', sectores: '#B7791F', internacional: '#6B46C1', oficial: '#4A5568'};
+  const hace = f => { const d = new Date(f), m = Math.round((Date.now() - d) / 6e4);
+    if (m < 60) return `hace ${Math.max(m, 1)} min`; if (m < 24 * 60 && d.getDate() === new Date().getDate()) return `hace ${Math.round(m / 60)} h`;
+    return `ayer ${f.slice(11, 16)}`; };
+  const tema = n => `<span class="not-tema" style="--c:${COL[n.tema] || '#4A5568'}">${esc(N.temas[n.tema] || 'Oficial')}</span>`;
+  const otros = n => n.otros.length ? `<div class="not-otros">También en ${n.otros.map(o => `<a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.medio)}</a>`).join(', ')}</div>` : '';
+  const tarjeta = (n, i) => `<article class="not-t" data-i="${i}">
+      <div class="not-cab">${tema(n)}${n.idioma === 'en' ? '<span class="not-en">EN</span>' : ''}</div>
+      <a class="not-tit" href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titulo)}</a>
+      <div class="not-meta"><b>${esc(n.medio)}</b> · ${hace(n.fecha)}${n.n_medios > 1 ? ` · <span class="not-n">${n.n_medios} medios</span>` : ''}</div>${otros(n)}</article>`;
+  const pista = document.getElementById('not-pista'), puntos = document.getElementById('not-puntos');
+  pista.innerHTML = IT.slice(0, CANT).map(tarjeta).join('');
+  const tarjetas = [...pista.children];
+  puntos.innerHTML = tarjetas.map((_, i) => `<button type="button" aria-label="Noticia ${i + 1}" data-p="${i}"></button>`).join('');
+  document.getElementById('not-act').textContent = `${IT.length} noticias seleccionadas de ${new Set(IT.flatMap(n => [n.medio, ...n.otros.map(o => o.medio)])).size} medios · actualizado ${N.act.slice(11)} h`;
+  let idx = 0;
+  const visibles = () => Math.max(1, Math.round(pista.clientWidth / tarjetas[0].getBoundingClientRect().width));
+  const ir = i => { const max = tarjetas.length - visibles(); idx = i > max ? 0 : i < 0 ? max : i;
+    pista.scrollTo({left: tarjetas[idx].offsetLeft - pista.offsetLeft, behavior: 'smooth'}); marcar(); };
+  const marcar = () => [...puntos.children].forEach((b, i) => b.classList.toggle('on', i >= idx && i < idx + visibles()));
+  pista.addEventListener('scroll', () => { clearTimeout(pista._t); pista._t = setTimeout(() => {
+    const x = pista.scrollLeft; idx = tarjetas.reduce((m, t, i) => Math.abs(t.offsetLeft - pista.offsetLeft - x) < Math.abs(tarjetas[m].offsetLeft - pista.offsetLeft - x) ? i : m, 0); marcar(); }, 120); });
+  sec.querySelector('.izq').onclick = () => { ir(idx - 1); pausa(); };
+  sec.querySelector('.der').onclick = () => { ir(idx + 1); pausa(); };
+  puntos.onclick = ev => { const b = ev.target.closest('[data-p]'); if (b) { ir(+b.dataset.p); pausa(); } };
+  let quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, reanudar;
+  const pausa = () => { quieto = true; clearTimeout(reanudar); reanudar = setTimeout(() => { quieto = false; }, 20000); };
+  ['mouseenter', 'focusin', 'touchstart'].forEach(e => sec.querySelector('.not-car').addEventListener(e, () => { quieto = true; }, {passive: true}));
+  sec.querySelector('.not-car').addEventListener('mouseleave', () => { if (!reanudar) quieto = false; });
+  setInterval(() => { if (!quieto && !document.hidden) ir(idx + 1); }, 6500);
+  marcar();
+  // lista completa con filtro por tema
+  const btn = document.getElementById('not-todas'), lista = document.getElementById('not-lista');
+  btn.textContent = `Ver las ${IT.length} noticias ›`;
+  let filtro = '';
+  const pintarLista = () => {
+    const temas = [...new Set(IT.map(n => n.tema))];
+    lista.innerHTML = `<div class="glo-cats">${['', ...temas].map(t => `<button type="button" data-t="${t}" class="${t === filtro ? 'on' : ''}">${t ? esc(N.temas[t] || 'Oficial') : 'Todas'}</button>`).join('')}</div>` +
+      IT.filter(n => !filtro || n.temas.includes(filtro) || n.tema === filtro).map(n => `<div class="not-f">${tema(n)}<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titulo)}</a>
+        <span class="not-meta"><b>${esc(n.medio)}</b> · ${hace(n.fecha)}${n.n_medios > 1 ? ` · ${n.n_medios} medios` : ''}</span></div>`).join('');
+  };
+  btn.onclick = () => { lista.hidden = !lista.hidden; btn.textContent = lista.hidden ? `Ver las ${IT.length} noticias ›` : 'Ocultar lista ‹'; if (!lista.hidden) pintarLista(); };
+  lista.onclick = ev => { const b = ev.target.closest('[data-t]'); if (b) { filtro = b.dataset.t; pintarLista(); } };
+})();
 document.getElementById('por-cal').innerHTML = P.calendario.slice(0, 6).map(c => { const d = new Date(c.fecha + 'T12:00:00');
   return `<a href="${urlSerie(c.id)}"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}</b><span>${esc(c.nombre.replace(/ \(.*\)$/, ''))}</span><small>${esc(c.periodo)} · ${esc(c.org)}</small></a>`; }).join('');
 document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>⇩ Base de Economía (Excel)</a>

@@ -368,6 +368,8 @@ def construir(db: Path, salida: Path) -> None:
     f_fut, act_fut, filas_fut = ultima_instantanea(con, "futuros_dolar")
     futuros = {"fecha": act_fut or (f_fut.isoformat() if f_fut else None), "filas": filas_fut}
     _, _, sendero = ultima_instantanea(con, "rem_sendero")
+    _, act_not, filas_not = ultima_instantanea(con, "noticias")
+    temas_not = {k: v["nombre"] for k, v in yaml.safe_load((ROOT / "catalog" / "noticias.yaml").read_text(encoding="utf-8"))["temas"].items()}
 
     # Archivos para descargar (Excel y CSV por sección y completos)
     descargas = escribir_descargas(salida, datos, meta, secciones, grupos_merc, letras, futuros)
@@ -395,6 +397,7 @@ def construir(db: Path, salida: Path) -> None:
         "glosario": [dict(t, ver=[v for v in t.get("ver", []) if v in meta])
                      for t in yaml.safe_load((ROOT / "catalog" / "glosario.yaml").read_text(encoding="utf-8"))["terminos"]],
         "rem_sendero": sendero or None,
+        "noticias": {"act": act_not, "items": filas_not, "temas": temas_not},
         "descargas": descargas,
         "series": meta,
     }

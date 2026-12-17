@@ -37,7 +37,9 @@ def _futuros_dolar(http: Http):
 def actualizar(con, http: Http, rem=None) -> None:
     con.execute("""CREATE TABLE IF NOT EXISTS instantaneas (
         clave VARCHAR, fecha DATE, actualizado VARCHAR, contenido VARCHAR, PRIMARY KEY (clave, fecha))""")
-    fuentes = {"letras": lambda: _letras(http), "futuros_dolar": lambda: _futuros_dolar(http)}
+    from . import noticias
+    fuentes = {"letras": lambda: _letras(http), "futuros_dolar": lambda: _futuros_dolar(http),
+               "noticias": lambda: (noticias.armar(http)[0], datetime.now(AR).strftime("%Y-%m-%d %H:%M"))}
     if rem is not None:
         fuentes["rem_sendero"] = lambda: (rem.sendero(), "")
     for clave, fn in fuentes.items():
