@@ -4,6 +4,7 @@ on:
   schedule:
     # Horarios en UTC (Argentina = UTC-3)
     - cron: "17 10 * * 1-5"   # 07:17 ART, días hábiles
+    - cron: "37 19 * * 1-5"   # 16:37 ART, días hábiles (el INDEC publica a las 16)
     - cron: "47 20 * * 1-5"   # 17:47 ART, días hábiles (después de que el BCRA publica)
     - cron: "23 13 * * 6"     # 10:23 ART, sábados (recupera lo que haya quedado)
     # Tipo de cambio y Finanzas, días hábiles de 10 a 18.47 ART. Se pide cada 20 minutos porque GitHub demora

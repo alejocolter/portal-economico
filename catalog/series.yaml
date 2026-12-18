@@ -710,9 +710,10 @@ series:
     nombre: Tasa de desocupación
     categoria: Actividad y empleo
     subtema: empleo
-    fuente: datos_gob
+    fuente: indec_eph
     fuente_id: 45.2_ECTDT_0_T_33
-    fuente_nombre: INDEC (Encuesta Permanente de Hogares), vía datos.gob.ar
+    fila: Desocupación abierta
+    fuente_nombre: INDEC (Encuesta Permanente de Hogares); historia vía datos.gob.ar
     frecuencia: T
     unidad: Proporción de la PEA
     max_dias: 300

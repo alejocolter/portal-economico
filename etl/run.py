@@ -28,6 +28,7 @@ from .sources.rem import Rem
 from .sources.yahoo import Yahoo
 from .sources.bcra_itcrm import BcraItcrm
 from .sources.csv_dist import CsvDist
+from .sources.indec_eph import IndecEph
 
 # Cuántos días hacia atrás se vuelve a pedir en cada corrida incremental,
 # para capturar datos revisados o cargados con demora por la fuente.
@@ -55,7 +56,7 @@ def main(argv=None) -> int:
                   "medios": Medios(Http()), "byma": Byma(Http()),
                   "byma_especie": BymaEspecie(Http()), "cronista_indice": CronistaIndice(Http()),
                   "a3": A3(Http()), "rem": Rem(Http()), "yahoo": Yahoo(Http()),
-                  "bcra_itcrm": BcraItcrm(Http()), "csv_dist": CsvDist(Http())}
+                  "bcra_itcrm": BcraItcrm(Http()), "csv_dist": CsvDist(Http()), "indec_eph": IndecEph(Http())}
 
     con = db.conectar()
     # Limpieza: ningún dato diario puede tener fecha posterior a hoy en Argentina

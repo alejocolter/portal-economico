@@ -397,6 +397,13 @@ function tarjetaCartera(c, {compacta = false} = {}) {
 try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') || 0) > 6e5) { sessionStorage.setItem('colter_sync', Date.now()); setTimeout(() => { sincronizarFavoritos(); if (!/cuenta\.html$/.test(location.pathname)) refrescarCartera(); }, 1500); } } catch (e) { /* nada */ }
 
 // ---------------------------------------------------------------- web instalable (funciona sin conexión con los últimos datos)
+// La app instalada (y una pestaña que quedó abierta) vuelve del segundo plano con la página vieja:
+// si pasaron más de 10 minutos, se recarga para traer los datos y las noticias nuevas.
+{ let oculto = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) oculto = Date.now();
+    else if (oculto && Date.now() - oculto > 6e5 && !document.querySelector('input:focus, textarea:focus')) location.reload();
+  }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 
