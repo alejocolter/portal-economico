@@ -20,6 +20,14 @@ def hoy_ar() -> date:
     de Argentina ya es "mañana" para ellos, y una cotización de cierre quedaba fechada al día siguiente."""
     return datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
 
+
+def rueda_abierta() -> bool:
+    """True si hoy hay rueda en BYMA y ya abrió (días hábiles desde las 11 h de Argentina). Antes de la
+    apertura, los paneles todavía muestran el cierre anterior: fecharlo hoy repetía el precio y la
+    variación del día daba 0%."""
+    ahora = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
+    return ahora.weekday() < 5 and ahora.hour >= 11
+
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "catalog" / "series.yaml"
 CATALOGOS_EXTRA = [ROOT / "catalog" / "mercados.yaml", ROOT / "catalog" / "renta_fija.yaml", ROOT / "catalog" / "provincias.yaml"]

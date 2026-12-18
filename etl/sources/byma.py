@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from ..common import Http, Serie, hoy_ar
+from ..common import Http, Serie, hoy_ar, rueda_abierta
 from .medios import Medios
 
 AR = timezone(timedelta(hours=-3))
@@ -66,7 +66,7 @@ class Byma:
         # Precio del día, si el mercado operó hoy
         try:
             p = self._hoy()
-            if p.get(pesos) and p.get(dolares) and hoy_ar().weekday() < 5:
+            if p.get(pesos) and p.get(dolares) and rueda_abierta():
                 byma.loc[hoy_ar()] = p[pesos] / p[dolares]
         except Exception:  # noqa: BLE001 - la historia alcanza; el día se completa en la próxima corrida
             pass
@@ -102,7 +102,7 @@ class BymaEspecie:
     def _precios_hoy(self) -> dict[str, float]:
         if self._hoy is None:
             self._hoy = {}
-            if hoy_ar().weekday() < 5:
+            if rueda_abierta():
                 for panel in self.PANELES:
                     try:
                         r = self.http.s.post(BASE + panel, json={"excludeZeroPxAndQty": True, "T1": True, "T0": False},

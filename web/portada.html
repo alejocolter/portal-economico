@@ -33,7 +33,7 @@
   <div class="por-in">
     <div class="por-fecha" id="fecha"></div>
     <h1>Lo que miro todos los días de la economía argentina.</h1>
-    <p><span id="n-series">Cientos de</span> series oficiales que se actualizan solas, para consultar, comparar y descargar. Lo armo yo, Alejo Colter, economista.</p>
+    <p><span id="n-series">Cientos de</span> series oficiales que se actualizan solas, para consultar, comparar y descargar.</p>
     <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie, acción o bono" aria-label="Buscar"></label>
     <div class="puertas">
       <a class="puerta arg" href="economia.html">
@@ -52,6 +52,7 @@
 </section>
 
 <main class="por-main">
+  <section class="por-cart" id="mi-cartera" aria-label="Tu portfolio" hidden></section>
   <section class="app-hoy" id="app-hoy" aria-label="Hoy"></section>
   <div class="por-tit"><h2>Resumen del día</h2><button class="lnk" id="res-mas" type="button">Ver resumen completo ›</button></div>
   <div class="res-corto" id="res-corto"></div>
@@ -142,9 +143,17 @@ document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
   });
 })();
 { const F = favoritos();
-  if (F.length) document.getElementById('favs').innerHTML = `<div class="por-tit"><h2>Tus favoritos</h2><span>Guardados en este navegador · se agregan con la estrella de cada serie</span></div>
+  if (F.length) document.getElementById('favs').innerHTML = `<div class="por-tit"><h2>Tus favoritos</h2><span>${sesionLocal() ? 'Guardados en tu cuenta' : 'Guardados en este navegador'} · se agregan con la estrella de cada serie</span></div>
     <div class="resumen favs">${F.slice(0, 12).map(id => itemHTML([id, S[id].nombre.replace(/\s*\(.*\)$/, '')])).join('')}</div>`;
   else document.getElementById('favs').innerHTML = `<div class="app-sinfav"><h2>Tus favoritos</h2><p>Todavía no guardaste series. Entrá a cualquiera y tocá la estrella para tenerla acá.</p></div>`; }
+// ---------- Tu portfolio (solo con sesión iniciada)
+(() => {
+  const el = document.getElementById('mi-cartera'); if (!sesionLocal()) return;
+  const pintar = () => { const c = carteraLocal(); el.hidden = false;
+    el.innerHTML = c ? tarjetaCartera(c) : '<div class="mi-cart cargando">Cargando tu portfolio…</div>'; };
+  pintar(); document.addEventListener('cartera', pintar);
+  const c = carteraLocal(); if (!c || Date.now() - c.t > 6e5) refrescarCartera();
+})();
 document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span class="res-act">Actualizado ${P.actualizado} · variación contra el dato anterior</span>`);
 // ---------- Noticias del día (carrusel)
 (() => {

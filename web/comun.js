@@ -151,6 +151,7 @@ function armarCabecera() {
   if (barra && !document.getElementById('tema')) {
     const ses = sesionLocal(), nom = ses ? (ses.user.user_metadata?.full_name || ses.user.email || '?') : '';
     barra.insertAdjacentHTML('beforeend', `<a id="cuenta-btn" class="btn-cuenta${ses ? ' con' : ''}" href="cuenta.html" title="${ses ? 'Mi cuenta' : 'Ingresar'}" aria-label="${ses ? 'Mi cuenta' : 'Ingresar'}">${ses ? esc(nom.trim().charAt(0).toUpperCase()) : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Ingresar</span>'}</a>`);
+    if (ses) armarPanelCuenta(nom);
     barra.insertAdjacentHTML('beforeend', '<button id="estilo" class="btn-tema btn-estilo" type="button"></button><button id="tema" class="btn-tema" type="button" aria-label="Cambiar entre modo claro y oscuro"></button>');
     const be = document.getElementById('estilo'), otro = ESTILO === 'azul' ? 'cálido' : 'azul';
     be.innerHTML = '<i class="e1"></i><i class="e2"></i>'; be.title = `Cambiar al estilo ${otro}`; be.setAttribute('aria-label', `Cambiar al estilo ${otro}`);
@@ -292,11 +293,142 @@ function alternarFavorito(id) { const f = favoritos(), k = f.indexOf(id); if (k 
   if (ses) supa().then(sb => k < 0 ? sb.from('favoritos').upsert({user_id: ses.user.id, serie_id: id}) : sb.from('favoritos').delete().eq('user_id', ses.user.id).eq('serie_id', id)).catch(() => {});
   return k < 0; }
 
-try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') || 0) > 6e5) { sessionStorage.setItem('colter_sync', Date.now()); setTimeout(sincronizarFavoritos, 1500); } } catch (e) { /* nada */ }
+// ---------------------------------------------------------------- cartera del usuario (compartida por todas las páginas)
+// Las cantidades y los costos dependen solo de los movimientos: se calculan en Mi cuenta (o en segundo plano) y se
+// guardan en el navegador. El valor y la variación del día se recalculan con los precios de cada página, sin esperar al servidor.
+const CLASES = {acc_: ['accion', 'Acción'], ced_: ['cedear', 'CEDEAR'], sob_: ['bono', 'Bono soberano'], cer_: ['bono', 'Bono CER'], on_: ['on', 'Obligación negociable']};
+const claseDe = id => id === 'USD' ? 'dolar' : id === 'ARS' ? 'efectivo' : (CLASES[Object.keys(CLASES).find(p => id.startsWith(p))] || ['otro'])[0];
+const esBono = id => /^(sob_|cer_|on_)/.test(id);
+const esInvertible = id => /^(acc_|ced_|sob_|cer_|on_)/.test(id) && !/_(usd|ars)$/.test(id);
+const baseInvertible = id => id.replace(/_(usd|ars)$/, '');
+const tick = id => (S[id]?.nombre.match(/\(([^)]+)\)\s*$/) || [])[1] || id.replace(/^[a-z]+_/, '');
+const nombreDe = id => id === 'USD' ? 'Dólares' : id === 'ARS' ? 'Pesos' : `${tick(id)} · ${(S[id]?.nombre || id).replace(/\s*\([^)]*\)\s*$/, '')}`;
+const MEP = () => S.dolar_mep.ultimo;
+function precioActual(id) {
+  if (id === 'USD') return {ars: MEP(), usd: 1};
+  if (id === 'ARS') return {ars: 1, usd: 1 / MEP()};
+  const m = S[id]; if (!m) return null;
+  // Acciones y CEDEARs se pasan a dólares al MEP (como la especie D del broker); los bonos tienen precio propio en dólares
+  const f = esBono(id) ? 100 : 1, par = esBono(id) && m.par && S[m.par] ? S[m.par].ultimo : null;
+  const usd = m.moneda === 'USD' ? m.ultimo : (par ?? m.ultimo / MEP());
+  const ars = m.moneda === 'USD' ? (par ?? m.ultimo * MEP()) : m.ultimo;
+  return {ars: ars / f, usd: usd / f};
+}
+// Variación de la última rueda, medida en pesos y en dólares
+function varDia(id) {
+  const dm = (S.dolar_mep.var && S.dolar_mep.var.dia) || 0, comp = (a, b) => ((1 + a / 100) * (1 + b / 100) - 1) * 100;
+  if (id === 'ARS') return {ars: 0, usd: (1 / (1 + dm / 100) - 1) * 100};
+  if (id === 'USD') return {ars: dm, usd: 0};
+  const m = S[id]; if (!m) return {ars: 0, usd: 0};
+  const d = (m.var && m.var.dia) || 0, par = esBono(id) && m.par && S[m.par] && S[m.par].var ? S[m.par].var.dia : null;
+  return m.moneda === 'USD' ? {usd: d, ars: par ?? comp(d, dm)} : {ars: d, usd: par ?? ((1 + d / 100) / (1 + dm / 100) - 1) * 100};
+}
+const enFecha = (pts, f) => { let v = null; for (const p of pts) { if (p.f > f) break; v = p.y; } return v ?? (pts[0] && pts[0].y); };
+// Movimientos → posiciones (cantidad, costo en pesos, en dólares MEP del día de la compra y ajustado por inflación)
+function posicionesDe(MOV, mepPts, ipcPts) {
+  const pos = {}; let cobradoArs = 0, realizadoArs = 0;
+  const ipcU = ipcPts.length ? ipcPts[ipcPts.length - 1].y : null;
+  for (const m of MOV) {
+    const id = m.activo, p = pos[id] ||= {id, cant: 0, costoArs: 0, costoUsd: 0, costoReal: 0};
+    const mep = enFecha(mepPts, m.fecha), ipcF = ipcPts.length ? enFecha(ipcPts, m.fecha.slice(0, 7) + '-01') : null, ajuste = ipcF && ipcU ? ipcU / ipcF : 1;
+    const cant = +m.cantidad, f = esBono(id) ? 100 : 1, pr = m.precio == null ? null : +m.precio / f;
+    const prArs = pr == null ? (id === 'USD' ? mep : 1) : (m.moneda === 'USD' ? pr * mep : pr);
+    const prUsd = pr == null ? (id === 'USD' ? 1 : 1 / mep) : (m.moneda === 'USD' ? pr : pr / mep);
+    if (m.tipo === 'compra' || m.tipo === 'deposito') { p.cant += cant; p.costoArs += cant * prArs; p.costoUsd += cant * prUsd; p.costoReal += cant * prArs * ajuste; }
+    else if (m.tipo === 'venta' || m.tipo === 'retiro') {
+      const frac = p.cant ? Math.min(cant / p.cant, 1) : 0;
+      realizadoArs += cant * prArs - p.costoArs * frac;
+      p.costoArs *= 1 - frac; p.costoUsd *= 1 - frac; p.costoReal *= 1 - frac; p.cant -= cant;
+    } else cobradoArs += cant * (m.moneda === 'USD' ? mep : 1);   // renta, amortización, dividendo: monto cobrado
+  }
+  return {pos: Object.values(pos).filter(p => Math.abs(p.cant) > 1e-9), cobradoArs, realizadoArs, n: MOV.length};
+}
+// Posiciones → valor de hoy, resultado y variación del día
+function valuarCartera(c) {
+  const filas = c.pos.map(p => {
+    const pa = precioActual(p.id) || {ars: 0, usd: 0}, d = varDia(p.id), valArs = p.cant * pa.ars, valUsd = p.cant * pa.usd;
+    return {...p, pa, d, valArs, valUsd, diaArs: valArs * d.ars / (100 + d.ars), diaUsd: valUsd * d.usd / (100 + d.usd)};
+  }).sort((a, b) => b.valArs - a.valArs);
+  const T = {valArs: 0, valUsd: 0, costoArs: 0, costoUsd: 0, costoReal: 0, diaArs: 0, diaUsd: 0};
+  filas.forEach(p => Object.keys(T).forEach(k => { T[k] += p[k]; }));
+  T.diaPct = T.valArs ? T.diaArs / (T.valArs - T.diaArs) * 100 : 0;
+  T.diaPctUsd = T.valUsd ? T.diaUsd / (T.valUsd - T.diaUsd) * 100 : 0;
+  T.resArs = T.costoArs ? (T.valArs / T.costoArs - 1) * 100 : null;
+  T.resUsd = T.costoUsd ? (T.valUsd / T.costoUsd - 1) * 100 : null;
+  T.resReal = T.costoReal ? (T.valArs / T.costoReal - 1) * 100 : null;
+  T.cobradoArs = c.cobradoArs; T.realizadoArs = c.realizadoArs;
+  return {filas, T};
+}
+function carteraLocal() {
+  const ses = sesionLocal(); if (!ses) return null;
+  try { const c = JSON.parse(localStorage.getItem('colter_cartera') || 'null'); return c && c.uid === ses.user.id ? c : null; } catch (e) { return null; }
+}
+function guardarCartera(c) {
+  const ses = sesionLocal(); if (!ses) return;
+  try { localStorage.setItem('colter_cartera', JSON.stringify({...c, uid: ses.user.id, t: Date.now()})); } catch (e) { /* nada */ }
+  document.dispatchEvent(new CustomEvent('cartera'));
+}
+async function refrescarCartera() {
+  const ses = sesionLocal(); if (!ses) return null;
+  try {
+    const sb = await supa();
+    const [{data, error}, mep, ipc] = await Promise.all([
+      sb.from('movimientos').select('fecha,tipo,activo,cantidad,precio,moneda,id').eq('user_id', ses.user.id).order('fecha').order('id'),
+      cargarSerie('dolar_mep'), cargarSerie('ipc_nivel').catch(() => [])]);
+    if (error) return null;
+    const c = posicionesDe(data, mep, ipc); guardarCartera(c); return c;
+  } catch (e) { return null; }
+}
+const fmtPct = v => v == null || !isFinite(v) ? '–' : (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + fmtN(Math.abs(v), 1) + '%';
+const fmtMonto = (v, mon = '$') => v == null || !isFinite(v) ? '–' : `${v < 0 ? '−' : ''}${mon} ${fmtN(Math.abs(v), Math.abs(v) < 100 && mon === 'US$' ? 2 : 0)}`;
+// Tarjeta chica del portfolio (inicio, panel de la cuenta)
+function tarjetaCartera(c, {compacta = false} = {}) {
+  if (!c || !c.pos.length) return `<a class="mi-cart vacia" href="cuenta.html#portfolio"><span class="mc-tit">Tu portfolio</span><span class="mc-vacio">Cargá tus inversiones y seguí cuánto valen y cuánto rinden, todos los días.</span><span class="mc-ir">Empezar →</span></a>`;
+  const {filas, T} = valuarCartera(c), cl = v => v > 0.05 ? 'bien' : v < -0.05 ? 'mal' : '';
+  return `<a class="mi-cart" href="cuenta.html#portfolio">
+    <span class="mc-tit">Tu portfolio</span>
+    <span class="mc-val">${fmtMonto(T.valArs)}</span><span class="mc-usd">${fmtMonto(T.valUsd, 'US$')}</span>
+    <span class="mc-fila"><span>Última rueda</span><b class="${cl(T.diaPct)}">${fmtPct(T.diaPct)}</b><small>${fmtMonto(T.diaArs)}</small></span>
+    <span class="mc-fila"><span>Resultado en dólares</span><b class="${cl(T.resUsd)}">${fmtPct(T.resUsd)}</b><small>${fmtMonto(T.valUsd - T.costoUsd, 'US$')}</small></span>
+    ${compacta ? '' : `<span class="mc-pos">${filas.slice(0, 4).map(p => `<span><i>${esc(p.id === 'USD' || p.id === 'ARS' ? nombreDe(p.id) : tick(p.id))}</i><b class="${cl(p.d.ars)}">${p.id === 'ARS' ? '' : fmtPct(p.d.ars)}</b></span>`).join('')}</span>`}
+  </a>`;
+}
+
+try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') || 0) > 6e5) { sessionStorage.setItem('colter_sync', Date.now()); setTimeout(() => { sincronizarFavoritos(); if (!/cuenta\.html$/.test(location.pathname)) refrescarCartera(); }, 1500); } } catch (e) { /* nada */ }
 
 // ---------------------------------------------------------------- web instalable (funciona sin conexión con los últimos datos)
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+
+// ---------- Panel de la cuenta (web): portfolio, favoritos y accesos sin salir de la página
+function armarPanelCuenta(nom) {
+  const btn = document.getElementById('cuenta-btn'); if (!btn) return;
+  btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+  document.body.insertAdjacentHTML('beforeend', '<div class="panel-cta" id="panel-cta" role="dialog" aria-label="Tu cuenta" hidden></div>');
+  const pan = document.getElementById('panel-cta');
+  const pintar = () => {
+    const c = carteraLocal(), F = favoritos().slice(0, 6);
+    pan.innerHTML = `<div class="pc-cab"><b>${esc(nom.split(' ')[0])}</b><a href="cuenta.html#perfil">Mi cuenta</a></div>
+      ${c ? tarjetaCartera(c) : '<div class="mi-cart cargando">Cargando tu portfolio…</div>'}
+      <div class="pc-acc"><a href="cuenta.html#cargar" class="boton">Cargar una operación</a><a href="cuenta.html#movimientos" class="boton-sec">Movimientos</a></div>
+      <div class="pc-tit">Tus favoritos</div>
+      ${F.length ? `<div class="pc-favs">${F.map(id => `<a href="${urlSerie(id)}"><span>${esc(S[id].nombre.replace(/\s*\(.*\)$/, ''))}</span><b>${valor(id).join(' ')}</b><small class="${(S[id].var_ant || 0) > 0 ? 'bien' : (S[id].var_ant || 0) < 0 ? 'mal' : ''}">${variacion(S[id].var_ant, S[id])}</small></a>`).join('')}</div>`
+        : '<p class="pc-nada">Tocá la estrella de cualquier serie para tenerla acá.</p>'}
+      <div class="pc-pie"><a href="cuenta.html#favoritos">Todos los favoritos</a><a href="cuenta.html#historial">Historial</a></div>`;
+  };
+  const abrir = v => {
+    pan.hidden = !v; btn.setAttribute('aria-expanded', String(v));
+    if (v) { const r = btn.getBoundingClientRect(); pan.style.top = (r.bottom + window.scrollY + 8) + 'px'; pan.style.right = Math.max(12, innerWidth - r.right) + 'px'; pintar();
+      if (!carteraLocal() || Date.now() - carteraLocal().t > 6e5) refrescarCartera(); }
+  };
+  btn.addEventListener('click', ev => {
+    if (document.documentElement.classList.contains('es-app') && innerWidth <= 760) return;   // en la app va directo a Mi cuenta
+    ev.preventDefault(); abrir(pan.hidden);
+  });
+  document.addEventListener('click', ev => { if (!pan.hidden && !pan.contains(ev.target) && !btn.contains(ev.target)) abrir(false); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !pan.hidden) { abrir(false); btn.focus(); } });
+  document.addEventListener('cartera', () => { if (!pan.hidden) pintar(); });
+}
 
 // ---------- Versión app (celular): barra de navegación abajo y buscador a pantalla completa
 const APP_ICONOS = {
@@ -304,18 +436,19 @@ const APP_ICONOS = {
   economia: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   finanzas: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
   buscar: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
-  favoritos: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'};
+  favoritos: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  cartera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'};
 const appIcono = (k, t = 22) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${APP_ICONOS[k]}</svg>`;
 function armarApp() {
   if (document.getElementById('app-nav')) return;
   const pag = location.pathname.split('/').pop() || 'index.html';
-  const sec = M_PAG => ({'index.html': 'inicio', 'economia.html': 'economia', 'finanzas.html': 'finanzas'})[M_PAG] ||
+  const sec = M_PAG => ({'index.html': 'inicio', 'economia.html': 'economia', 'finanzas.html': 'finanzas', 'cuenta.html': 'cartera'})[M_PAG] ||
     (M_PAG === 'serie.html' ? ((document.querySelector('.subnav a.on') || {}).getAttribute?.('href') === 'finanzas.html' ? 'finanzas' : 'economia') : '');
   const activo = sec(pag);
   const it = (k, l, href) => `<a href="${href}" data-k="${k}" class="${k === activo ? 'on' : ''}" ${k === activo ? 'aria-current="page"' : ''}>${appIcono(k)}<span>${l}</span></a>`;
   document.body.insertAdjacentHTML('beforeend', `<nav class="app-nav" id="app-nav" aria-label="Navegación principal">
     ${it('inicio', 'Inicio', 'index.html')}${it('economia', 'Economía', 'economia.html')}${it('finanzas', 'Finanzas', 'finanzas.html')}
-    <button type="button" data-k="buscar" id="app-abrir-buscar">${appIcono('buscar')}<span>Buscar</span></button>${it('favoritos', 'Favoritos', 'index.html#favs')}</nav>
+    <button type="button" data-k="buscar" id="app-abrir-buscar">${appIcono('buscar')}<span>Buscar</span></button>${it('cartera', sesionLocal() ? 'Portfolio' : 'Ingresar', 'cuenta.html')}</nav>
     <div class="app-buscar" id="app-buscar" role="dialog" aria-modal="true" aria-labelledby="app-bus-tit" hidden>
       <div class="app-bus-cab"><h2 id="app-bus-tit">Buscar</h2><button type="button" id="app-cerrar" class="app-cerrar">Cerrar</button></div>
       <label class="app-bus-campo">${appIcono('buscar', 18)}<input id="app-q" type="search" placeholder="Serie, acción o bono" aria-label="Buscar una serie, acción o bono" autocomplete="off"></label>

@@ -45,6 +45,7 @@
       <button class="boton-sec a-lab b-fav" id="fav" aria-pressed="false">☆ Guardar en favoritos</button>
       <a class="boton-sec a-lab" id="a-lab" href="laboratorio.html">Abrir en el laboratorio ›</a>
       <button class="boton-sec a-lab" id="compartir" type="button">Compartir</button>
+      <div class="s-pos" id="s-pos" hidden></div>
       <div class="moneda" id="moneda-serie" role="group" aria-label="Moneda" hidden><span>VER EN</span><button data-mon="USD">Dólares</button><button data-mon="ARS">Pesos</button></div>
     </div>
     <div class="kpis" id="kpis"></div>
@@ -296,6 +297,23 @@ document.addEventListener('click', ev => {
 });
 cargarSerie(ID).then(d => { pts = d; ficha(); refrescar(); });
 registrarHistorial('serie', ID);
+// Tu posición en este activo (acciones, CEDEARs, bonos y ONs)
+{ const base = baseInvertible(ID), el = document.getElementById('s-pos');
+  if (esInvertible(base)) {
+    const ir = `cuenta.html?activo=${encodeURIComponent(base)}#cargar`;
+    const pintar = () => {
+      const c = carteraLocal(), p = c && c.pos.find(x => x.id === base); el.hidden = false;
+      if (!p) { el.innerHTML = `<a class="boton-sec a-lab" href="${ir}">+ Agregar a mi portfolio</a>`; return; }
+      const f = valuarCartera({...c, pos: [p]}).filas[0], cl = v => v > 0.05 ? 'bien' : v < -0.05 ? 'mal' : '';
+      const res = f.costoUsd ? (f.valUsd / f.costoUsd - 1) * 100 : null;
+      el.innerHTML = `<div class="s-pos-in"><span class="s-pos-t">En tu portfolio</span>
+        <span><b>${fmtN(f.cant, f.cant % 1 ? 2 : 0)}</b> ${esBono(base) ? 'nominales' : 'unidades'} · ${fmtMonto(f.valArs)} · ${fmtMonto(f.valUsd, 'US$')}</span>
+        <span>Resultado en dólares <b class="${cl(res)}">${fmtPct(res)}</b> · última rueda <b class="${cl(f.d.ars)}">${fmtPct(f.d.ars)}</b></span>
+        <span class="s-pos-acc"><a href="${ir}">Cargar compra o venta</a><a href="cuenta.html#portfolio">Ver portfolio</a></span></div>`;
+    };
+    pintar(); document.addEventListener('cartera', pintar);
+    if (sesionLocal() && !carteraLocal()) refrescarCartera();
+  } }
 // En el celular: volver a la sección y compartir la serie
 { const as = [...document.querySelectorAll('#miga a')], ult = as[as.length - 1], v = document.getElementById('app-volver');
   if (ult) { v.href = ult.getAttribute('href'); v.textContent = '‹ ' + ult.textContent; } else v.textContent = '‹ Volver';
