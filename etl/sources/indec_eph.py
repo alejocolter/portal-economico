@@ -37,7 +37,7 @@ class IndecEph:
             mm, aa = max(archivos, key=lambda x: (x[1], x[0]))
             r = self.http.s.get(f"{BASE}ftp/cuadros/sociedad/cuadros_tasas_indicadores_eph_{mm}_{aa}.xls", timeout=90)
             r.raise_for_status()
-            self._cuadro = pd.read_excel(io.BytesIO(r.content), sheet_name="Cuadro 1.1", header=None)
+            self._cuadro = pd.read_excel(io.BytesIO(r.content), sheet_name="Cuadro 1.1", header=None, engine="xlrd")
         return self._cuadro
 
     def indec(self, fila: str) -> pd.DataFrame:

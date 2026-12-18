@@ -88,6 +88,8 @@ def num(v: float, dec: int = 1) -> str:
 
 
 def mes_txt(f: pd.Timestamp, frec: str) -> str:
+    if f is None or pd.isna(f):
+        return "el último dato"
     if frec == "T":
         return f"{['primer', 'segundo', 'tercer', 'cuarto'][(f.month - 1) // 3]} trimestre de {f.year}"
     return f"{MESES[f.month - 1]} de {f.year}" if frec == "M" else f"{f:%d/%m/%Y}"
