@@ -149,6 +149,8 @@ function armarCabecera() {
     [['calendario.html', 'Calendario'], ['glosario.html', 'Glosario']].map(([h, l]) => `<a href="${h}" class="${pag === h ? 'on' : ''}">${l}</a>`).join(''));
   const barra = document.querySelector('header.top .barra');
   if (barra && !document.getElementById('tema')) {
+    const ses = sesionLocal(), nom = ses ? (ses.user.user_metadata?.full_name || ses.user.email || '?') : '';
+    barra.insertAdjacentHTML('beforeend', `<a id="cuenta-btn" class="btn-cuenta${ses ? ' con' : ''}" href="cuenta.html" title="${ses ? 'Mi cuenta' : 'Ingresar'}" aria-label="${ses ? 'Mi cuenta' : 'Ingresar'}">${ses ? esc(nom.trim().charAt(0).toUpperCase()) : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Ingresar</span>'}</a>`);
     barra.insertAdjacentHTML('beforeend', '<button id="estilo" class="btn-tema btn-estilo" type="button"></button><button id="tema" class="btn-tema" type="button" aria-label="Cambiar entre modo claro y oscuro"></button>');
     const be = document.getElementById('estilo'), otro = ESTILO === 'azul' ? 'cálido' : 'azul';
     be.innerHTML = '<i class="e1"></i><i class="e2"></i>'; be.title = `Cambiar al estilo ${otro}`; be.setAttribute('aria-label', `Cambiar al estilo ${otro}`);
@@ -254,9 +256,43 @@ document.addEventListener('click', ev => {
 });
 
 // ---------------------------------------------------------------- favoritos
+// ---------------------------------------------------------------- cuentas de usuario (Supabase)
+const SUPA_URL = 'https://mwweryeytekabnoomtht.supabase.co', SUPA_KEY = 'sb_publishable_gG1BzxZfwNOcOmDbHdGHIw__igV5JZG';
+const SUPA_LS = 'sb-mwweryeytekabnoomtht-auth-token';
+function sesionLocal() { try { const t = JSON.parse(localStorage.getItem(SUPA_LS) || 'null'); return t && t.user ? t : null; } catch (e) { return null; } }
+let _supa;
+function supa() {
+  if (!_supa) _supa = new Promise((ok, mal) => {
+    const crear = () => ok(window.supabase.createClient(SUPA_URL, SUPA_KEY, {auth: {persistSession: true, detectSessionInUrl: true, flowType: 'pkce'}}));
+    if (window.supabase) return crear();
+    const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+    sc.onload = crear; sc.onerror = mal; document.head.appendChild(sc);
+  });
+  return _supa;
+}
+// Favoritos guardados en la cuenta: se unen con los de este navegador
+async function sincronizarFavoritos() {
+  const ses = sesionLocal(); if (!ses) return;
+  try {
+    const sb = await supa(), uid = ses.user.id;
+    const {data, error} = await sb.from('favoritos').select('serie_id').eq('user_id', uid); if (error) return;
+    const rem = data.map(r => r.serie_id), loc = favoritos(), faltan = loc.filter(id => !rem.includes(id));
+    if (faltan.length) await sb.from('favoritos').upsert(faltan.map(serie_id => ({user_id: uid, serie_id})));
+    localStorage.setItem('colter_favs', JSON.stringify([...new Set([...loc, ...rem])].filter(id => S[id]).slice(0, 60)));
+  } catch (e) { /* sin conexión: queda lo local */ }
+}
+function registrarHistorial(tipo, valor) {
+  const ses = sesionLocal(); if (!ses || !valor) return;
+  supa().then(sb => sb.from('historial').insert({user_id: ses.user.id, tipo, valor: String(valor).slice(0, 200)})).catch(() => {});
+}
 function favoritos() { try { return JSON.parse(localStorage.getItem('colter_favs') || '[]').filter(id => S[id]); } catch (e) { return []; } }
 function alternarFavorito(id) { const f = favoritos(), k = f.indexOf(id); if (k >= 0) f.splice(k, 1); else f.unshift(id);
-  try { localStorage.setItem('colter_favs', JSON.stringify(f.slice(0, 30))); } catch (e) { /* nada */ } return k < 0; }
+  try { localStorage.setItem('colter_favs', JSON.stringify(f.slice(0, 60))); } catch (e) { /* nada */ }
+  const ses = sesionLocal();
+  if (ses) supa().then(sb => k < 0 ? sb.from('favoritos').upsert({user_id: ses.user.id, serie_id: id}) : sb.from('favoritos').delete().eq('user_id', ses.user.id).eq('serie_id', id)).catch(() => {});
+  return k < 0; }
+
+try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') || 0) > 6e5) { sessionStorage.setItem('colter_sync', Date.now()); setTimeout(sincronizarFavoritos, 1500); } } catch (e) { /* nada */ }
 
 // ---------------------------------------------------------------- web instalable (funciona sin conexión con los últimos datos)
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -314,6 +350,6 @@ function armarApp() {
   q.addEventListener('input', pintar);
   cuerpo.addEventListener('click', ev => {
     const r = ev.target.closest('[data-r]'); if (r) { q.value = r.dataset.r; pintar(); return; }
-    const a = ev.target.closest('[data-q]'); if (a) guardar(a.dataset.q);
+    const a = ev.target.closest('[data-q]'); if (a) { guardar(a.dataset.q); registrarHistorial('busqueda', a.dataset.q); }
   });
 }

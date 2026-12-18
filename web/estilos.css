@@ -648,3 +648,45 @@ html[data-estilo="calido"] .sube{color:#8FD9A8}html[data-estilo="calido"] .baja{
   html.es-app[data-estilo="azul"] .indice a.on{background:#fff;color:var(--tinta)}
 }
 @media (max-width:760px){html.es-app .tema-cab .num{display:none}}
+
+/* ---------- Botón de cuenta en el encabezado */
+.btn-cuenta{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;border:1px solid #2A3550;color:#C9D2E0;font-size:14px;font-weight:600;text-decoration:none!important;flex:none}
+.btn-cuenta:hover{color:#fff;border-color:#8C97AB}
+.btn-cuenta.con{width:36px;padding:0;justify-content:center;background:var(--celeste);border-color:transparent;color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-size:16px}
+@media (max-width:960px){.btn-cuenta{margin-left:auto}.btn-cuenta+.btn-tema{margin-left:0}}
+@media (max-width:520px){.btn-cuenta span{display:none}.btn-cuenta{width:32px;height:32px;padding:0;justify-content:center}.btn-cuenta.con{width:32px}}
+@media (max-width:430px){html:not(.es-app) .region{display:none}}
+
+/* ---------- Mi cuenta */
+.cuenta{max-width:1100px}
+.ing{max-width:440px;margin:20px auto 40px}
+.ing h1{font-size:36px;margin:0 0 6px}
+.ing-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:999px;border:1px solid var(--linea);background:#fff;font:600 15px 'Schibsted Grotesk',sans-serif;color:var(--tinta);cursor:pointer;margin-top:18px}
+.ing-google:hover{border-color:var(--gris3)}
+.ing-o{display:flex;align-items:center;gap:12px;color:var(--gris2);font-size:13px;margin:18px 0}
+.ing-o::before,.ing-o::after{content:"";flex:1;height:1px;background:var(--linea)}
+.ing-f{display:flex;flex-direction:column;gap:12px}
+.ing-f label,.cta-grid label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--gris)}
+.ing-f input,.cta-grid input,.cta-grid select{height:44px;border:1px solid #D8D2C8;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;font-weight:400;color:var(--tinta);background:#fff}
+.ing-f .boton,.cta-acc .boton{height:46px;border-radius:999px;font-size:15px}
+.ing-aviso{min-height:20px;margin:0;font-size:14px;color:var(--azul)}
+.ing-alt{font-size:14px;color:var(--gris2)}
+.cta-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:10px}
+.cta-cab h1{margin:2px 0 0}
+.cta-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 22px;border-bottom:1px solid var(--linea);padding-bottom:12px}
+.cta-tabs button{border:0;background:none;border-radius:999px;padding:8px 16px;font:600 14px 'Schibsted Grotesk',sans-serif;color:var(--gris);cursor:pointer}
+.cta-tabs button.on{background:var(--tinta);color:#fff}
+.cta-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.cta-kpis>div{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.cta-kpis span{font-size:13px;color:var(--gris2)}.cta-kpis b{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;letter-spacing:-.4px}.cta-kpis small{font-size:13px;color:var(--gris2)}
+.bien{color:#1F6B3F}.mal{color:#A33215}
+.cta-g2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.cta-form{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:20px;margin-top:26px}
+.cta-form h2{font-size:20px;margin:0 0 14px}
+.cta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cta-grid .ancho{grid-column:span 2}
+.cta-acc{display:flex;align-items:center;gap:14px}
+.cta-vacio{background:var(--acento-suave);border-radius:16px;padding:22px}
+.cta-vacio h2{margin:0 0 6px;font-size:22px}.cta-vacio p{margin:0;color:var(--gris)}
+@media (max-width:860px){.cta-kpis{grid-template-columns:1fr 1fr}.cta-g2{grid-template-columns:1fr}.cta-grid{grid-template-columns:1fr 1fr}.cta-grid .ancho{grid-column:1/-1}}
+.ing-f .boton,.cta-acc .boton{background:var(--tinta);color:#fff;border-color:var(--tinta)}.ing-f .boton:hover,.cta-acc .boton:hover{opacity:.9}

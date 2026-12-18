@@ -295,6 +295,7 @@ document.addEventListener('click', ev => {
   refrescar();
 });
 cargarSerie(ID).then(d => { pts = d; ficha(); refrescar(); });
+registrarHistorial('serie', ID);
 // En el celular: volver a la sección y compartir la serie
 { const as = [...document.querySelectorAll('#miga a')], ult = as[as.length - 1], v = document.getElementById('app-volver');
   if (ult) { v.href = ult.getAttribute('href'); v.textContent = '‹ ' + ult.textContent; } else v.textContent = '‹ Volver';
