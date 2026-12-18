@@ -65,7 +65,9 @@ function precioActual(id) {
   if (id === 'USD') return {ars: MEP(), usd: 1};
   if (id === 'ARS') return {ars: 1, usd: 1 / MEP()};
   const m = S[id]; if (!m) return null;
-  const f = esBono(id) ? 100 : 1, par = m.par && S[m.par] ? S[m.par].ultimo : null;
+  // Acciones y CEDEARs: el par en dólares del portal sale del CCL, pero en el broker se valúan al MEP
+  // (especie D), así que se convierte con el MEP. Los bonos sí tienen precio propio en dólares.
+  const f = esBono(id) ? 100 : 1, par = esBono(id) && m.par && S[m.par] ? S[m.par].ultimo : null;
   const usd = m.moneda === 'USD' ? m.ultimo : (par ?? m.ultimo / MEP());
   const ars = m.moneda === 'USD' ? (par ?? m.ultimo * MEP()) : m.ultimo;
   return {ars: ars / f, usd: usd / f};
