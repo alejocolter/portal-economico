@@ -189,15 +189,15 @@ def construir(db: Path, salida: Path) -> None:
                                                  "valen las acciones argentinas medidas en moneda dura.",
                                   "seccion": "Mercados", "subtema": "indices"}
 
-    # Acciones y CEDEARs en dólares (precio en pesos / CCL) y pares de moneda
-    ccl = datos.get("dolar_ccl")
+    # Acciones y CEDEARs en dólares (precio en pesos / MEP, como la especie D del broker) y pares de moneda
+    mep = datos.get("dolar_mep")
     for sid in [k for k, m in meta.items() if m["seccion"] == "Mercados" and m["subtema"] in ("acciones", "cedears")]:
-        if ccl is None or datos[sid].empty:
+        if mep is None or datos[sid].empty:
             continue
         px = datos[sid]
-        datos[f"{sid}_usd"] = (px / ccl.reindex(px.index, method="ffill", tolerance=pd.Timedelta(days=5))).dropna()
+        datos[f"{sid}_usd"] = (px / mep.reindex(px.index, method="ffill", tolerance=pd.Timedelta(days=5))).dropna()
         meta[f"{sid}_usd"] = {**meta[sid], "unidad": "USD", "moneda": "USD", "par": sid,
-                              "fuente": meta[sid]["fuente"] + "; convertido a dólares al CCL de cada día"}
+                              "fuente": meta[sid]["fuente"] + "; convertido a dólares al MEP de cada día"}
         meta[sid].update(moneda="ARS", par=f"{sid}_usd", alt=True)
     for sid in [k for k, m in meta.items() if m["subtema"] == "soberanos"]:
         if f"{sid}_ars" in meta:

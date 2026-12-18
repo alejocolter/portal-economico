@@ -298,7 +298,7 @@ function pintarGrupo(slug) {
   }).join('');
   pintarTabla(slug);
   document.getElementById('f-' + slug).innerHTML = MONEDA === 'USD'
-    ? '<b>Fuente:</b> BYMA, precio en pesos (liquidación 24 hs, 20 minutos de demora) convertido a dólares al CCL de cada día. Las variaciones en dólares incluyen el movimiento del CCL.'
+    ? '<b>Fuente:</b> BYMA, precio en pesos (liquidación 24 hs, 20 minutos de demora) convertido a dólares al MEP de cada día, como la especie en dólares (D) del broker. Las variaciones en dólares incluyen el movimiento del MEP.'
     : '<b>Fuente:</b> BYMA, precio de cierre o último operado en pesos (liquidación 24 hs, 20 minutos de demora).';
 }
 
