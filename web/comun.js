@@ -263,26 +263,26 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 
 
 // ---------- Versión app (celular): barra de navegación abajo y buscador a pantalla completa
-const ICONOS = {
+const APP_ICONOS = {
   inicio: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   economia: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   finanzas: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
   buscar: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   favoritos: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'};
-const icono = (k, t = 22) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[k]}</svg>`;
+const appIcono = (k, t = 22) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${APP_ICONOS[k]}</svg>`;
 function armarApp() {
   if (document.getElementById('app-nav')) return;
   const pag = location.pathname.split('/').pop() || 'index.html';
   const sec = M_PAG => ({'index.html': 'inicio', 'economia.html': 'economia', 'finanzas.html': 'finanzas'})[M_PAG] ||
     (M_PAG === 'serie.html' ? ((document.querySelector('.subnav a.on') || {}).getAttribute?.('href') === 'finanzas.html' ? 'finanzas' : 'economia') : '');
   const activo = sec(pag);
-  const it = (k, l, href) => `<a href="${href}" data-k="${k}" class="${k === activo ? 'on' : ''}" ${k === activo ? 'aria-current="page"' : ''}>${icono(k)}<span>${l}</span></a>`;
+  const it = (k, l, href) => `<a href="${href}" data-k="${k}" class="${k === activo ? 'on' : ''}" ${k === activo ? 'aria-current="page"' : ''}>${appIcono(k)}<span>${l}</span></a>`;
   document.body.insertAdjacentHTML('beforeend', `<nav class="app-nav" id="app-nav" aria-label="Navegación principal">
     ${it('inicio', 'Inicio', 'index.html')}${it('economia', 'Economía', 'economia.html')}${it('finanzas', 'Finanzas', 'finanzas.html')}
-    <button type="button" data-k="buscar" id="app-abrir-buscar">${icono('buscar')}<span>Buscar</span></button>${it('favoritos', 'Favoritos', 'index.html#favs')}</nav>
+    <button type="button" data-k="buscar" id="app-abrir-buscar">${appIcono('buscar')}<span>Buscar</span></button>${it('favoritos', 'Favoritos', 'index.html#favs')}</nav>
     <div class="app-buscar" id="app-buscar" role="dialog" aria-modal="true" aria-labelledby="app-bus-tit" hidden>
       <div class="app-bus-cab"><h2 id="app-bus-tit">Buscar</h2><button type="button" id="app-cerrar" class="app-cerrar">Cerrar</button></div>
-      <label class="app-bus-campo">${icono('buscar', 18)}<input id="app-q" type="search" placeholder="Serie, acción o bono" aria-label="Buscar una serie, acción o bono" autocomplete="off"></label>
+      <label class="app-bus-campo">${appIcono('buscar', 18)}<input id="app-q" type="search" placeholder="Serie, acción o bono" aria-label="Buscar una serie, acción o bono" autocomplete="off"></label>
       <div id="app-bus-cuerpo"></div></div>`);
   const caja = document.getElementById('app-buscar'), q = document.getElementById('app-q'), cuerpo = document.getElementById('app-bus-cuerpo');
   const norm = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

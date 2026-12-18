@@ -267,7 +267,7 @@ document.getElementById('grupos').innerHTML = grupoHTML(G.acciones) + grupoHTML(
 document.querySelectorAll('main section.tema').forEach((sec, i) => {
   const n = String(i + 1).padStart(2, '0');
   sec.querySelector('.num').textContent = n;
-  SECS.push([sec.id, `${n} · ${CORTOS[sec.id] || sec.querySelector('h2').textContent}`]);
+  SECS.push([sec.id, `<span class="num-i">${n} · </span>${esc(CORTOS[sec.id] || sec.querySelector('h2').textContent)}`]);
 });
 document.getElementById('indice').innerHTML = SECS.map(([id, l], i) => `<a href="#${id}" data-sec="${id}" class="${i ? '' : 'on'}">${l}</a>`).join('');
 // Enlaces de descarga en cada sección con datos

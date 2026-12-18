@@ -636,3 +636,15 @@ html[data-estilo="calido"] .sube{color:#8FD9A8}html[data-estilo="calido"] .baja{
 
 }
 @media (max-width:760px){html.es-app .por-tit h2{font-size:24px}html.es-app .por-tit>span{display:none}html.es-app .por-tit{margin-bottom:12px}}
+/* App: secciones como píldoras deslizables, sin numeración (como en el boceto) */
+@media (max-width:760px){
+  html.es-app .num-i{display:none}
+  html.es-app aside.indice{background:var(--hero);border-bottom:0;top:54px}
+  html.es-app #indice{gap:8px;padding:12px 0}
+  html.es-app .indice a{border:0;border-radius:999px;padding:9px 15px;margin:0;font-size:14px;font-weight:600;background:#fff;color:var(--gris)}
+  html.es-app .indice a:hover{background:#fff}
+  html.es-app .indice a.on{background:var(--tinta);color:#fff;border:0}
+  html.es-app[data-estilo="azul"] .indice a{background:#1C2536;color:#C9D2E0}
+  html.es-app[data-estilo="azul"] .indice a.on{background:#fff;color:var(--tinta)}
+}
+@media (max-width:760px){html.es-app .tema-cab .num{display:none}}

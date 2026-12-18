@@ -98,8 +98,8 @@ document.getElementById('heroes').innerHTML = P.heroes.map(id => {
     <div class="fuente"><b>Fuente:</b> ${esc(fu)}</div></a>`;
 }).join('');
 document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Resumen</a>' +
-  P.secciones.map(s => `<a href="#${s.slug}" data-sec="${s.slug}">${s.num} · ${esc(s.nombre)}</a>`).join('') +
-  '<a href="#provincias" data-sec="provincias">10 · Provincias y regiones</a>';
+  P.secciones.map(s => `<a href="#${s.slug}" data-sec="${s.slug}"><span class="num-i">${s.num} · </span>${esc(s.nombre)}</a>`).join('') +
+  '<a href="#provincias" data-sec="provincias"><span class="num-i">10 · </span>Provincias y regiones</a>';
 document.getElementById('pie-indice').innerHTML = `Datos al ${P.actualizado}<br>${P.estado.al_dia} de ${P.estado.total} series al día`;
 
 // ---------- temas
