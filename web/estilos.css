@@ -747,3 +747,4 @@ html.es-app .por-cart{margin:0 0 14px}
 .not-puntos{align-items:center;gap:12px;font-size:13px;color:var(--gris2)}
 .not-puntos button,.not-puntos button.on{width:auto;height:auto;border-radius:999px;background:none;color:var(--azul);font:600 13px 'Schibsted Grotesk',sans-serif;padding:0}
 .not-puntos button[hidden]{display:none}
+.cinta .hora.vivo,.hora.vivo{color:#7BD88F}

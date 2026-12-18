@@ -167,11 +167,12 @@ function armarCabecera() {
   const NOM = {tc_mayorista: 'Mayorista', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'Blue', riesgo_pais: 'Riesgo país', tamar: 'TAMAR'};
   const hora = (P.actualizado || '').split(' ')[1] || '';
   const cinta = document.getElementById('cinta');
-  if (cinta) cinta.innerHTML = (hora ? `<span class="hora">Actualizado ${hora} h</span>` : '') + P.ticker.map(id => {
+  const pintarCinta = () => { if (cinta) cinta.innerHTML = (VIVO.hora ? `<span class="hora vivo" title="Riesgo país y mayorista: Ámbito · blue: DolarAPI">● En vivo ${VIVO.hora} h</span>` : hora ? `<span class="hora">Actualizado ${hora} h</span>` : '') + P.ticker.map(id => {
     const m = S[id], [v] = valor(id), va = m.var_ant;
     const cls = id === 'riesgo_pais' ? (va > 0 ? 'baja' : 'sube') : 'sube';
-    return `<a href="${urlSerie(id)}">${NOM[id] || m.nombre} <b>${v}${id === 'tamar' ? '%' : ''}</b> <span class="${cls}">${id === 'tamar' ? '' : variacion(va, m)}</span></a>`;
-  }).join('');
+    return `<a href="${urlSerie(id)}"${m.vivo ? ` title="En vivo · ${esc(m.vivo)}"` : ''}>${NOM[id] || m.nombre} <b>${v}${id === 'tamar' ? '%' : ''}</b> <span class="${cls}">${id === 'tamar' ? '' : variacion(va, m)}</span></a>`;
+  }).join(''); };
+  pintarCinta(); document.addEventListener('vivo', pintarCinta); enVivo();
   document.getElementById('lista-series').innerHTML = Object.entries(S).filter(([, m]) => !m.alt)
     .map(([id, m]) => `<option value="${esc(m.nombre)}">${esc(m.seccion)}</option>`).join('');
   document.querySelectorAll('[data-buscar]').forEach(inp => inp.addEventListener('change', ev => {
@@ -406,6 +407,34 @@ try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') 
   }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+
+// ---------- Cotizaciones en vivo (cada minuto, mientras la página está a la vista)
+// Riesgo país y dólar mayorista: Ámbito. Blue: DolarAPI. Si una fuente no responde, queda el último dato del portal.
+const VIVO = {hora: ''};
+function aplicarVivo(id, valorN, pct, fuente, cuando) {
+  const m = S[id]; if (!m || !isFinite(valorN) || valorN <= 0) return false;
+  const prev = isFinite(pct) ? valorN / (1 + pct / 100) : null;
+  m.ultimo = valorN; m.vivo = `${fuente} ${cuando || ''}`.trim();
+  if (prev != null) { const bp = m.unidad.toLowerCase().includes('puntos básicos'); m.var_ant = bp ? Math.round(valorN - prev) : pct; m.var = {...(m.var || {}), dia: pct}; }
+  return true;
+}
+async function enVivo() {
+  if (enVivo.t) return; enVivo.t = 1;
+  const num = x => parseFloat(String(x).replace(/\./g, '').replace(',', '.'));
+  const json = u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  const tick = async () => {
+    if (document.hidden) return;
+    const [rp, my, dl] = await Promise.allSettled([json('https://mercados.ambito.com//riesgopais/variacion'),
+      json('https://mercados.ambito.com//dolar/mayorista/variacion'), json('https://dolarapi.com/v1/dolares/blue')]);
+    let ok = false;
+    if (rp.status === 'fulfilled') ok = aplicarVivo('riesgo_pais', num(rp.value.ultimo), num(rp.value.variacion), 'Ámbito', rp.value.fecha) || ok;
+    if (my.status === 'fulfilled') ok = aplicarVivo('tc_mayorista', num(my.value.venta), num(my.value.variacion), 'Ámbito', my.value.fecha) || ok;
+    if (dl.status === 'fulfilled' && S.dolar_blue) { const b = dl.value, ant = S.dolar_blue._cierre ??= S.dolar_blue.ultimo;
+      ok = aplicarVivo('dolar_blue', +b.venta, (b.venta / ant - 1) * 100, 'DolarAPI', new Date(b.fechaActualizacion).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false})) || ok; }
+    if (ok) { VIVO.hora = new Date().toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false}); document.dispatchEvent(new CustomEvent('vivo')); }
+  };
+  tick(); setInterval(tick, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+}
 
 // ---------- Panel de la cuenta (web): portfolio, favoritos y accesos sin salir de la página
 function armarPanelCuenta(nom) {
