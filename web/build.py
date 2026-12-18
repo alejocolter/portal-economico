@@ -410,6 +410,8 @@ def construir(db: Path, salida: Path) -> None:
                             '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
                             '<meta name="apple-mobile-web-app-title" content="Colter">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n'
                             '<script>try{document.documentElement.dataset.estilo=localStorage.getItem("colter_estilo")||"calido"}catch(e){document.documentElement.dataset.estilo="calido"}</script>\n'
+                            '<script>try{var q=new URLSearchParams(location.search).get("app");if(q==="1")localStorage.setItem("colter_app","1");if(q==="0")localStorage.removeItem("colter_app");'
+                            'if(matchMedia("(display-mode: standalone)").matches||navigator.standalone||localStorage.getItem("colter_app")==="1")document.documentElement.classList.add("es-app")}catch(e){}</script>\n'
                             '<script>try{var t=localStorage.getItem("colter_tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro");document.documentElement.dataset.tema=t}catch(e){}</script>\n</head>', 1)
         (salida / destino).write_text(html, encoding="utf-8")
     for estatico in ("estilos.css", "comun.js"):
