@@ -97,7 +97,7 @@ function pantallaIngreso(modo = 'ingresar', aviso = '') {
       <p class="ing-aviso" id="aviso" role="status">${esc(aviso)}</p>
     </form>
     <p class="ing-alt">${reg ? '¿Ya tenés cuenta? <a href="#" data-m="ingresar">Ingresá</a>' : '¿No tenés cuenta? <a href="#" data-m="registro">Creá una</a> · <a href="#" data-m="olvido">Olvidé mi contraseña</a>'}</p>
-    <p class="fuente">Tus datos se guardan en forma privada: solo vos ves tu portfolio. El administrador del portal puede ver tu cuenta para responderte consultas.</p>
+    <p class="fuente">Tus datos se guardan en forma privada: solo vos ves tu portfolio. El administrador del portal puede ver tu cuenta para responderte consultas. <a href="privacidad.html">Política de privacidad</a>.</p>
   </div>`;
   $('g').onclick = async () => {
     const {error} = await SB.auth.signInWithOAuth({provider: 'google', options: {redirectTo: CUENTA_URL}});

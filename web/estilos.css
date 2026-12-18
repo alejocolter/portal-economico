@@ -690,3 +690,4 @@ html[data-estilo="calido"] .sube{color:#8FD9A8}html[data-estilo="calido"] .baja{
 .cta-vacio h2{margin:0 0 6px;font-size:22px}.cta-vacio p{margin:0;color:var(--gris)}
 @media (max-width:860px){.cta-kpis{grid-template-columns:1fr 1fr}.cta-g2{grid-template-columns:1fr}.cta-grid{grid-template-columns:1fr 1fr}.cta-grid .ancho{grid-column:1/-1}}
 .ing-f .boton,.cta-acc .boton{background:var(--tinta);color:#fff;border-color:var(--tinta)}.ing-f .boton:hover,.cta-acc .boton:hover{opacity:.9}
+.texto-legal h2{font-size:20px;margin:26px 0 8px}.texto-legal p{line-height:1.65;color:var(--gris);max-width:760px}

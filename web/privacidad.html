@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<title>Privacidad · Colter Económico</title>
+<meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="top">
+  <div class="barra">
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
+    <nav class="region" aria-label="Región">
+      <a href="index.html">Inicio</a>
+      <a href="economia.html" class="on">Argentina</a>
+      <span title="En preparación">Internacional<small>pronto</small></span>
+    </nav>
+    <label class="buscar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input data-buscar list="lista-series" placeholder="Buscar una serie (ej.: UVA, reservas)" aria-label="Buscar una serie">
+    </label>
+  </div>
+  <div class="cinta"><div id="cinta"></div></div>
+  <nav class="subnav" aria-label="Argentina"><div>
+    <a href="economia.html">Economía</a>
+    <a href="finanzas.html">Finanzas</a>
+    <a href="laboratorio.html">Laboratorio</a>
+  </div></nav>
+</header>
+<datalist id="lista-series"></datalist>
+
+<main class="prov pag-texto">
+  <div class="fecha">Colter Económico</div>
+  <h1>Política de privacidad</h1>
+  <p class="lab-intro">Última actualización: 18 de diciembre de 2026.</p>
+  <div class="texto-legal">
+  <h2>Quién es responsable</h2>
+  <p>Colter Económico es un portal de información económica hecho por Alejo Colter, economista, con domicilio en Buenos Aires, Argentina. Contacto: alejocolter@gmail.com.</p>
+  <h2>Qué datos guardamos</h2>
+  <p>Si usás el portal sin cuenta, no guardamos datos personales: tus favoritos, el estilo elegido y tus búsquedas recientes quedan solo en tu navegador.</p>
+  <p>Si creás una cuenta guardamos: tu nombre y tu mail (o los que te da Google si ingresás con Google), las series que marcás como favoritas, tu historial de series vistas y búsquedas, tus preferencias, los movimientos de tu portfolio que cargues y los mensajes que intercambies con el administrador dentro del portal.</p>
+  <h2>Para qué los usamos</h2>
+  <p>Solo para que el portal funcione para vos: mostrarte tus favoritos en todos tus dispositivos, calcular el valor y el rendimiento de tu portfolio y, si lo pedís, responderte consultas. No vendemos ni compartimos tus datos con terceros con fines comerciales ni publicitarios.</p>
+  <h2>Quién puede verlos</h2>
+  <p>Cada usuario ve solo su información. El administrador del portal puede acceder a las cuentas para dar soporte y responder consultas. Los datos se alojan en Supabase (servidores en San Pablo, Brasil), que actúa como proveedor de infraestructura.</p>
+  <h2>Tus derechos</h2>
+  <p>Podés acceder, corregir o pedir que se borren tus datos en cualquier momento escribiendo a alejocolter@gmail.com; el historial lo podés borrar vos mismo desde Mi cuenta. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende denuncias y reclamos relacionados con el incumplimiento de las normas sobre protección de datos personales.</p>
+  <h2>Aviso</h2>
+  <p>La información del portal es de uso informativo y no constituye una recomendación de inversión.</p>
+  </div>
+</main>
+<script>const P = /*__PORTAL__*/null;</script>
+<script src="comun.js"></script>
+<script>armarCabecera();</script>
+</body>
+</html>
