@@ -442,7 +442,9 @@ async function preciosIOL() {
   if (X.AL30 && X.AL30C) n += aplicarVivo('dolar_ccl', X.AL30.p / X.AL30C.p, ((1 + X.AL30.v / 100) / (1 + X.AL30C.v / 100) - 1) * 100, 'IOL', hora);
   for (const id of Object.keys(S)) {
     const mt = id.match(/^(acc|ced|sob|cer|on|let)_([A-Z0-9]+)(_ars)?$/); if (!mt) continue;
-    const sim = mt[2], usd = S[id].moneda === 'USD', x = usd ? (X[sim + 'D'] || null) : X[sim];
+    // ONs: la especie en dólares termina en D y la de pesos en O (VSCXD / VSCXO)
+    const sim = mt[2], on = mt[1] === 'on', usd = S[id].moneda === 'USD' || (on && !mt[3]);
+    const x = usd ? (X[sim + 'D'] || null) : (on ? X[sim + 'O'] : X[sim]);
     if (x) n += aplicarVivo(id, x.p, x.v, 'IOL', hora);
   }
   // Acciones y CEDEARs en dólares: precio en pesos / MEP, como en el resto del portal
