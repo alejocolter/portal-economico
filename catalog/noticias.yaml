@@ -5,11 +5,11 @@
 # que se reduce a la mitad cada `vida_media_horas`.
 # Una noticia que no toca ningún tema no entra (salvo las de fuentes oficiales).
 
-ventana_horas: 30
+ventana_horas: 72
 vida_media_horas: 14
 bonus_por_medio: 1.2        # por cada medio adicional que publica la misma noticia
 max_portada: 8
-max_total: 30
+max_total: 60
 
 fuentes:
   # --- Económicos

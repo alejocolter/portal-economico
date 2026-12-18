@@ -157,29 +157,31 @@ document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
 document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span class="res-act">Actualizado ${P.actualizado} · variación contra el dato anterior</span>`);
 // ---------- Noticias del día (carrusel)
 (() => {
-  const N = P.noticias || {items: []}, IT = N.items || [], CANT = 12;
+  // De la más nueva a la más vieja: las nuevas entran por la izquierda y las anteriores se van corriendo a la derecha
+  const N = P.noticias || {items: []}, IT = (N.items || []).slice().sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
   const sec = document.getElementById('noticias');
   if (!IT.length) { sec.hidden = true; return; }
   const COL = {macro: COLORES[0], mercados: COLORES[1], sectores: '#B7791F', internacional: '#6B46C1', oficial: '#4A5568'};
   const hace = f => { const d = new Date(f), m = Math.round((Date.now() - d) / 6e4);
     if (m < 60) return `hace ${Math.max(m, 1)} min`; if (m < 24 * 60 && d.getDate() === new Date().getDate()) return `hace ${Math.round(m / 60)} h`;
-    return `ayer ${f.slice(11, 16)}`; };
+    const ay = new Date(); ay.setDate(ay.getDate() - 1);
+    return d.toDateString() === ay.toDateString() ? `ayer ${f.slice(11, 16)}` : `${d.getDate()}/${d.getMonth() + 1} ${f.slice(11, 16)}`; };
   const tema = n => `<span class="not-tema" style="--c:${COL[n.tema] || '#4A5568'}">${esc(N.temas[n.tema] || 'Oficial')}</span>`;
   const otros = n => n.otros.length ? `<div class="not-otros">También en ${n.otros.map(o => `<a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.medio)}</a>`).join(', ')}</div>` : '';
   const tarjeta = (n, i) => `<a class="not-t" data-i="${i}" href="${esc(n.link)}" target="_blank" rel="noopener" style="--c:${COL[n.tema] || '#4A5568'}">
       <span class="not-tit">${esc(n.titulo)}</span>
       <span class="not-meta">${esc(n.medio)}${n.n_medios > 1 ? ` y ${n.n_medios - 1} más` : ''} · ${hace(n.fecha)}</span></a>`;
   const pista = document.getElementById('not-pista'), puntos = document.getElementById('not-puntos');
-  pista.innerHTML = IT.slice(0, CANT).map(tarjeta).join('');
+  pista.innerHTML = IT.map(tarjeta).join('');
   const tarjetas = [...pista.children];
-  puntos.innerHTML = tarjetas.map((_, i) => `<button type="button" aria-label="Noticia ${i + 1}" data-p="${i}"></button>`).join('');
+  puntos.setAttribute('aria-live', 'polite');
   document.getElementById('not-act').textContent = `${IT.length} noticias seleccionadas de ${new Set(IT.flatMap(n => [n.medio, ...n.otros.map(o => o.medio)])).size} medios · actualizado ${N.act.slice(11)} h`;
   let idx = 0;
   const visibles = () => Math.max(1, Math.round(pista.clientWidth / tarjetas[0].getBoundingClientRect().width));
   const ir = i => { const max = Math.max(tarjetas.length - visibles(), 0); idx = Math.min(Math.max(i, 0), max);
     pista.scrollTo({left: tarjetas[idx].offsetLeft - pista.offsetLeft, behavior: 'smooth'}); marcar(); };
   const flechas = () => { sec.querySelector('.izq').disabled = idx <= 0; sec.querySelector('.der').disabled = idx >= tarjetas.length - visibles(); };
-  const marcar = () => { [...puntos.children].forEach((b, i) => b.classList.toggle('on', i >= idx && i < idx + visibles())); flechas(); };
+  const marcar = () => { const v = visibles(); puntos.innerHTML = `<button type="button" data-p="0" ${idx ? '' : 'hidden'}>‹ Más nuevas</button><span>${idx + 1}–${Math.min(idx + v, tarjetas.length)} de ${tarjetas.length}</span>`; flechas(); };
   pista.addEventListener('scroll', () => { clearTimeout(pista._t); pista._t = setTimeout(() => {
     const x = pista.scrollLeft; idx = tarjetas.reduce((m, t, i) => Math.abs(t.offsetLeft - pista.offsetLeft - x) < Math.abs(tarjetas[m].offsetLeft - pista.offsetLeft - x) ? i : m, 0); marcar(); }, 120); });
   sec.querySelector('.izq').onclick = () => { ir(idx - 1); pausa(); };
