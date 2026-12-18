@@ -156,6 +156,13 @@ create policy "escribir mensajes" on public.mensajes for insert
 drop policy if exists "marcar mensajes" on public.mensajes;
 create policy "marcar mensajes" on public.mensajes for update using (user_id = auth.uid() or public.es_admin());
 
+-- Permisos de la API (las reglas de arriba deciden qué filas ve cada uno)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.perfiles, public.favoritos, public.herramientas_fav, public.historial,
+  public.preferencias, public.movimientos, public.notas, public.mensajes to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.es_admin() to authenticated;
+
 -- Chat en tiempo real
 do $$ begin
   alter publication supabase_realtime add table public.mensajes;
