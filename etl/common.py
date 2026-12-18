@@ -1,7 +1,8 @@
 """Utilidades compartidas: rutas, catálogo y cliente HTTP con reintentos."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import logging
 import os
@@ -12,6 +13,12 @@ from pathlib import Path
 
 import requests
 import yaml
+
+
+def hoy_ar() -> date:
+    """Fecha de hoy en Buenos Aires. Los servidores de GitHub usan UTC: después de las 21 h
+    de Argentina ya es "mañana" para ellos, y una cotización de cierre quedaba fechada al día siguiente."""
+    return datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "catalog" / "series.yaml"
@@ -49,7 +56,7 @@ class Serie:
     @property
     def tolerancia_dias(self) -> int:
         vence = self.extra.get("vence")
-        if vence and str(vence) < date.today().isoformat():
+        if vence and str(vence) < hoy_ar().isoformat():
             return 100000  # instrumento vencido: ya no cotiza y no debe alertar
         return self.max_dias or MAX_DIAS_DEFAULT.get(self.frecuencia, 30)
 

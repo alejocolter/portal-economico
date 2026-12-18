@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from ..common import Http, Serie
+from ..common import Http, Serie, hoy_ar
 from .medios import Medios
 
 AR = timezone(timedelta(hours=-3))
@@ -60,14 +60,14 @@ class Byma:
 
     def datos(self, serie: Serie, desde: date | None) -> pd.DataFrame:
         pesos, dolares, ruta_ambito = BONOS[serie.fuente_id]
-        inicio_byma = max(desde or date(2000, 1, 1), date.today() - timedelta(days=729))
+        inicio_byma = max(desde or date(2000, 1, 1), hoy_ar() - timedelta(days=729))
         ars, usd = self._historia(pesos, inicio_byma), self._historia(dolares, inicio_byma)
         byma = (ars / usd).dropna()
         # Precio del día, si el mercado operó hoy
         try:
             p = self._hoy()
-            if p.get(pesos) and p.get(dolares) and date.today().weekday() < 5:
-                byma.loc[date.today()] = p[pesos] / p[dolares]
+            if p.get(pesos) and p.get(dolares) and hoy_ar().weekday() < 5:
+                byma.loc[hoy_ar()] = p[pesos] / p[dolares]
         except Exception:  # noqa: BLE001 - la historia alcanza; el día se completa en la próxima corrida
             pass
         if byma.empty:
@@ -102,7 +102,7 @@ class BymaEspecie:
     def _precios_hoy(self) -> dict[str, float]:
         if self._hoy is None:
             self._hoy = {}
-            if date.today().weekday() < 5:
+            if hoy_ar().weekday() < 5:
                 for panel in self.PANELES:
                     try:
                         r = self.http.s.post(BASE + panel, json={"excludeZeroPxAndQty": True, "T1": True, "T0": False},
@@ -119,7 +119,7 @@ class BymaEspecie:
         return self._hoy
 
     def datos(self, serie: Serie, desde: date | None) -> pd.DataFrame:
-        inicio = max(desde or date(2000, 1, 1), date.today() - timedelta(days=729))
+        inicio = max(desde or date(2000, 1, 1), hoy_ar() - timedelta(days=729))
         d1 = int(datetime(inicio.year, inicio.month, inicio.day, tzinfo=AR).timestamp())
         d2 = int((datetime.now(AR) + timedelta(days=1)).timestamp())
         d = self.http.get_json(BASE + "chart/historical-series/history",
@@ -130,6 +130,6 @@ class BymaEspecie:
         s = pd.Series(d.get("c", []), index=fechas, dtype=float)
         precio = self._precios_hoy().get(serie.fuente_id)
         if precio:
-            s.loc[date.today()] = precio
+            s.loc[hoy_ar()] = precio
         s = s[s > 0].groupby(level=0).last()
         return pd.DataFrame({"fecha": s.index, "valor": s.values})

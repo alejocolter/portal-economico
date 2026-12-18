@@ -58,6 +58,11 @@ def main(argv=None) -> int:
                   "bcra_itcrm": BcraItcrm(Http()), "csv_dist": CsvDist(Http())}
 
     con = db.conectar()
+    # Limpieza: ningún dato diario puede tener fecha posterior a hoy en Argentina
+    # (antes, una corrida nocturna fechaba el cierre en el día siguiente por usar la hora UTC)
+    from .common import hoy_ar
+    borradas = con.execute("""DELETE FROM observaciones WHERE fecha > ? AND serie_id IN
+        (SELECT id FROM series_meta WHERE frecuencia = 'D') AND serie_id NOT LIKE 'fut_%'""", [hoy_ar()]).fetchall()
     # Si una serie cambió de fuente, se borra su historia para recargarla entera
     # (también si se sube el número `recarga` de una serie en el catálogo)
     previas = dict(con.execute("SELECT id, fuente || ':' || fuente_id FROM series_meta").fetchall())

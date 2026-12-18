@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from ..common import Http, Serie
+from ..common import Http, Serie, hoy_ar
 
 AR = timezone(timedelta(hours=-3))
 
@@ -70,7 +70,7 @@ class Medios:
         return (self._ambito_tramo(ruta, d1, medio) or []) + (self._ambito_tramo(ruta, medio + timedelta(days=1), d2) or [])
 
     def ambito(self, ruta: str, desde: date) -> pd.Series:
-        hasta = date.today()
+        hasta = hoy_ar()
         self.dias_perdidos = 0
         filas, d1 = [], desde
         while d1 <= hasta:

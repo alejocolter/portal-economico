@@ -11,7 +11,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from ..common import Http, Serie
+from ..common import Http, Serie, hoy_ar
 
 URL = "https://apicem.matbarofex.com.ar/api/v2/closing-prices"
 
@@ -51,7 +51,7 @@ class A3:
 
     def datos(self, serie: Serie, desde: date | None) -> pd.DataFrame:
         tipo, clave = serie.fuente_id.split(":", 1)
-        d1, d2 = desde or date(2018, 1, 1), date.today()
+        d1, d2 = desde or date(2018, 1, 1), hoy_ar()
         if tipo == "agro":
             filas = [f for f in self._cierres("Agropecuario", d1, d2) if f["symbol"].startswith(clave)]
             s = pd.Series({pd.Timestamp(f["dateTime"][:10]).date(): f["settlement"] for f in filas}, dtype=float)

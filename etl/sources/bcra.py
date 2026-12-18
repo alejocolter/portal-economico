@@ -11,7 +11,7 @@ from datetime import date
 
 import pandas as pd
 
-from ..common import Http, Serie
+from ..common import Http, Serie, hoy_ar
 
 BASE = "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias"
 LIMIT = 3000
@@ -55,7 +55,7 @@ class BCRA:
 
     def datos(self, serie: Serie, desde: date | None) -> pd.DataFrame:
         url = f"{BASE}/{serie.fuente_id}"
-        params = {"limit": LIMIT, "hasta": date.today().isoformat()}
+        params = {"limit": LIMIT, "hasta": hoy_ar().isoformat()}
         params["desde"] = (desde or date(1990, 1, 1)).isoformat()
         filas, offset = [], 0
         while True:
