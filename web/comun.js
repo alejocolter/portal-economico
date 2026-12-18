@@ -1,6 +1,9 @@
 // Funciones compartidas por la página de inicio y las páginas de cada serie.
 // Requiere que la página defina antes la constante P (datos de resumen del portal).
 const S = P.series;
+// Últimos valores en vivo de esta sesión (menos de 15 minutos): se aplican antes de armar la página
+try { const V = JSON.parse(localStorage.getItem('colter_vivo') || '{}');
+  for (const [id, x] of Object.entries(V)) if (S[id] && Date.now() - x.t < 9e5 && x.t > Date.parse((P.generado || '').replace(' ', 'T') + '-03:00')) Object.assign(S[id], x.m); } catch (e) { /* nada */ }
 // Estilo visual elegido (cálido por defecto o azul); cambia la paleta de los gráficos
 const ESTILO = document.documentElement.dataset.estilo === 'azul' ? 'azul' : 'calido';
 const COLORES = ESTILO === 'azul' ? ['#0A3A82', '#49A6E9', '#B4590F', '#2E8B6E', '#7A4FB0', '#C2185B']
@@ -416,6 +419,8 @@ function aplicarVivo(id, valorN, pct, fuente, cuando) {
   const prev = isFinite(pct) ? valorN / (1 + pct / 100) : null;
   m.ultimo = valorN; m.vivo = `${fuente} ${cuando || ''}`.trim();
   if (prev != null) { const bp = m.unidad.toLowerCase().includes('puntos básicos'); m.var_ant = bp ? Math.round(valorN - prev) : pct; m.var = {...(m.var || {}), dia: pct}; }
+  try { const V = JSON.parse(localStorage.getItem('colter_vivo') || '{}'); V[id] = {t: Date.now(), m: {ultimo: m.ultimo, var_ant: m.var_ant, var: m.var, vivo: m.vivo}};
+    localStorage.setItem('colter_vivo', JSON.stringify(V)); } catch (e) { /* nada */ }
   return true;
 }
 async function enVivo() {
