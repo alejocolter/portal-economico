@@ -170,7 +170,7 @@ function armarCabecera() {
   const NOM = {tc_mayorista: 'Mayorista', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'Blue', riesgo_pais: 'Riesgo país', tamar: 'TAMAR'};
   const hora = (P.actualizado || '').split(' ')[1] || '';
   const cinta = document.getElementById('cinta');
-  const pintarCinta = () => { if (cinta) cinta.innerHTML = (VIVO.hora ? `<span class="hora vivo" title="Riesgo país y mayorista: Ámbito · blue: DolarAPI">● En vivo ${VIVO.hora} h</span>` : hora ? `<span class="hora">Actualizado ${hora} h</span>` : '') + P.ticker.map(id => {
+  const pintarCinta = () => { if (cinta) cinta.innerHTML = (VIVO.hora ? `<span class="hora vivo" title="Riesgo país y mayorista: Ámbito · blue: DolarAPI · acciones, bonos, letras, MEP y CCL: IOL">● En vivo ${VIVO.hora} h</span>` : hora ? `<span class="hora">Actualizado ${hora} h</span>` : '') + P.ticker.map(id => {
     const m = S[id], [v] = valor(id), va = m.var_ant;
     const cls = id === 'riesgo_pais' ? (va > 0 ? 'baja' : 'sube') : 'sube';
     return `<a href="${urlSerie(id)}"${m.vivo ? ` title="En vivo · ${esc(m.vivo)}"` : ''}>${NOM[id] || m.nombre} <b>${v}${id === 'tamar' ? '%' : ''}</b> <span class="${cls}">${id === 'tamar' ? '' : variacion(va, m)}</span></a>`;
@@ -423,6 +423,34 @@ function aplicarVivo(id, valorN, pct, fuente, cuando) {
     localStorage.setItem('colter_vivo', JSON.stringify(V)); } catch (e) { /* nada */ }
   return true;
 }
+// Rueda de BYMA: días hábiles de 10:55 a 17:20 (hora argentina)
+function ruedaAbierta() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false})
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  const m = (+p.hour % 24) * 60 + +p.minute;
+  return !['Sat', 'Sun'].includes(p.weekday) && m >= 655 && m <= 1040;
+}
+// Acciones, CEDEARs, bonos, letras y ONs desde IOL (función "cotizaciones" de Supabase, un dato por minuto)
+async function preciosIOL() {
+  let d;
+  try { const r = await fetch(SUPA_URL + '/functions/v1/cotizaciones'); if (!r.ok) return false; d = await r.json(); } catch (e) { return false; }
+  const X = d.precios || {}; if (!Object.keys(X).length) return false;
+  const hora = new Date(d.t).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false});
+  let n = 0;
+  // MEP y CCL con la misma regla que el portal: AL30 contra AL30D y AL30C
+  if (X.AL30 && X.AL30D) n += aplicarVivo('dolar_mep', X.AL30.p / X.AL30D.p, ((1 + X.AL30.v / 100) / (1 + X.AL30D.v / 100) - 1) * 100, 'IOL', hora);
+  if (X.AL30 && X.AL30C) n += aplicarVivo('dolar_ccl', X.AL30.p / X.AL30C.p, ((1 + X.AL30.v / 100) / (1 + X.AL30C.v / 100) - 1) * 100, 'IOL', hora);
+  for (const id of Object.keys(S)) {
+    const mt = id.match(/^(acc|ced|sob|cer|on|let)_([A-Z0-9]+)(_ars)?$/); if (!mt) continue;
+    const sim = mt[2], usd = S[id].moneda === 'USD', x = usd ? (X[sim + 'D'] || null) : X[sim];
+    if (x) n += aplicarVivo(id, x.p, x.v, 'IOL', hora);
+  }
+  // Acciones y CEDEARs en dólares: precio en pesos / MEP, como en el resto del portal
+  for (const id of Object.keys(S)) if (/^(acc|ced)_.+_usd$/.test(id)) {
+    const b = S[id.replace(/_usd$/, '')]; if (b && b.vivo && S.dolar_mep.vivo) n += aplicarVivo(id, b.ultimo / S.dolar_mep.ultimo, ((1 + (b.var?.dia || 0) / 100) / (1 + (S.dolar_mep.var?.dia || 0) / 100) - 1) * 100, 'IOL', hora);
+  }
+  return n > 0;
+}
 async function enVivo() {
   if (enVivo.t) return; enVivo.t = 1;
   const num = x => parseFloat(String(x).replace(/\./g, '').replace(',', '.'));
@@ -436,7 +464,8 @@ async function enVivo() {
     if (my.status === 'fulfilled') ok = aplicarVivo('tc_mayorista', num(my.value.venta), num(my.value.variacion), 'Ámbito', my.value.fecha) || ok;
     if (dl.status === 'fulfilled' && S.dolar_blue) { const b = dl.value, ant = S.dolar_blue._cierre ??= S.dolar_blue.ultimo;
       ok = aplicarVivo('dolar_blue', +b.venta, (b.venta / ant - 1) * 100, 'DolarAPI', new Date(b.fechaActualizacion).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false})) || ok; }
-    if (ok) { VIVO.hora = new Date().toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false}); document.dispatchEvent(new CustomEvent('vivo')); }
+    if (ruedaAbierta()) ok = (await preciosIOL()) || ok;
+    if (ok) { VIVO.hora = new Date().toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false}); document.dispatchEvent(new CustomEvent('vivo')); document.dispatchEvent(new CustomEvent('cartera')); }
   };
   tick(); setInterval(tick, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 }

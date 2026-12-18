@@ -564,6 +564,8 @@ function aplicarMoneda() {
   heroes(); pintarGrupo('acciones'); pintarGrupo('cedears'); pintarTabla('soberanos');
 }
 aplicarMoneda(); pintarTabla('cer'); pintarTabla('letras'); pintarTabla('ons');
+// Precios en vivo: se vuelven a dibujar las tablas con los valores nuevos
+document.addEventListener('vivo', () => { aplicarMoneda(); ['cer', 'letras', 'ons'].forEach(t => TABLAS[t] && pintarTabla(t)); });
 
 document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Precios de BYMA (API de datos abiertos, 20 minutos de demora), MSCI Merval vía El Cronista y letras vía ArgentinaDatos.
   Dólares: BCRA, BYMA, El Cronista y Ámbito. Se actualiza cada hora durante la rueda. Esta página es de uso informativo y no constituye una recomendación de inversión.`;
