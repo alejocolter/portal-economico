@@ -398,7 +398,7 @@ function tarjetaCartera(c, {compacta = false} = {}) {
   </a>`;
 }
 
-try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') || 0) > 6e5) { sessionStorage.setItem('colter_sync', Date.now()); setTimeout(() => { sincronizarFavoritos(); if (!/cuenta\.html$/.test(location.pathname)) refrescarCartera(); }, 1500); } } catch (e) { /* nada */ }
+try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') || 0) > 6e5) { sessionStorage.setItem('colter_sync', Date.now()); setTimeout(() => { sincronizarFavoritos(); refrescarEstadoCuenta(); if (!/cuenta\.html$/.test(location.pathname)) refrescarCartera(); }, 1500); } } catch (e) { /* nada */ }
 
 // ---------------------------------------------------------------- web instalable (funciona sin conexión con los últimos datos)
 // La app instalada (y una pestaña que quedó abierta) vuelve del segundo plano con la página vieja:
@@ -410,6 +410,65 @@ try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') 
   }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+
+// ---------- Mensajes y análisis entre cada usuario y el administrador
+// Estado de la cuenta guardado en el navegador: si es administrador y cuántos mensajes/análisis hay sin leer
+function estadoCuenta() { try { const e = JSON.parse(localStorage.getItem('colter_cta') || 'null'), ses = sesionLocal(); return e && ses && e.uid === ses.user.id ? e : {admin: false, sinLeer: 0}; } catch (e) { return {admin: false, sinLeer: 0}; } }
+async function refrescarEstadoCuenta() {
+  const ses = sesionLocal(); if (!ses) return null;
+  try {
+    const sb = await supa(), uid = ses.user.id;
+    const {data: pf} = await sb.from('perfiles').select('es_admin').eq('id', uid).maybeSingle();
+    const admin = !!(pf && pf.es_admin);
+    let q = sb.from('mensajes').select('id', {count: 'exact', head: true}).eq('leido', false).neq('autor', uid);
+    if (!admin) q = q.eq('user_id', uid);
+    const [{count: m}, {count: n}] = await Promise.all([q, admin ? {count: 0} : sb.from('notas').select('id', {count: 'exact', head: true}).eq('user_id', uid).eq('leida', false)]);
+    const e = {uid, admin, sinLeer: (m || 0) + (n || 0), t: Date.now()};
+    localStorage.setItem('colter_cta', JSON.stringify(e)); document.dispatchEvent(new CustomEvent('estado-cuenta')); return e;
+  } catch (e) { return null; }
+}
+const horaMsj = f => { const d = new Date(f), hoy = new Date().toDateString() === d.toDateString();
+  return hoy ? d.toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false}) : d.toLocaleString('es-AR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false}); };
+// Texto con saltos de línea y enlaces, sin HTML
+const textoMsj = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>');
+// Chat de una conversación (dueño = usuario). Lo usan Mi cuenta (el usuario) y el panel (el administrador).
+async function armarChat(cont, {dueno, otroNombre, vacio}) {
+  const sb = await supa(), yo = sesionLocal().user.id;
+  cont.innerHTML = `<div class="chat"><div class="chat-lista" aria-live="polite"><p class="chat-nada">Cargando…</p></div>
+    <form class="chat-form"><textarea name="t" rows="2" maxlength="4000" placeholder="Escribí un mensaje…" aria-label="Mensaje"></textarea><button class="boton" type="submit">Enviar</button></form></div>`;
+  const lista = cont.querySelector('.chat-lista'), form = cont.querySelector('form'), M = new Map();
+  const pintar = () => {
+    const v = [...M.values()].sort((a, b) => a.creado < b.creado ? -1 : 1);
+    lista.innerHTML = v.length ? v.map(m => `<div class="msj ${m.autor === yo ? 'mio' : ''}"><div class="msj-c">${textoMsj(m.cuerpo)}</div><span>${m.autor === yo ? 'Vos' : esc(otroNombre)} · ${horaMsj(m.creado)}${m.autor === yo && m.leido ? ' · leído' : ''}</span></div>`).join('')
+      : `<p class="chat-nada">${vacio}</p>`;
+    lista.scrollTop = lista.scrollHeight;
+  };
+  const marcar = async () => { const ids = [...M.values()].filter(m => m.autor !== yo && !m.leido).map(m => m.id);
+    if (ids.length && !document.hidden) { await sb.from('mensajes').update({leido: true}).in('id', ids); ids.forEach(i => { M.get(i).leido = true; }); refrescarEstadoCuenta(); } };
+  const {data} = await sb.from('mensajes').select('*').eq('user_id', dueno).order('creado').limit(500);
+  (data || []).forEach(m => M.set(m.id, m)); pintar(); marcar();
+  const canal = sb.channel('chat-' + dueno + '-' + Math.random().toString(36).slice(2))
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'mensajes', filter: `user_id=eq.${dueno}`}, ev => { if (ev.new && ev.new.id) { M.set(ev.new.id, ev.new); pintar(); marcar(); } })
+    .subscribe();
+  document.addEventListener('visibilitychange', marcar);
+  const enviar = async ev => {
+    ev && ev.preventDefault(); const t = form.t.value.trim(); if (!t) return;
+    form.t.value = ''; form.t.disabled = true;
+    const {data: m, error} = await sb.from('mensajes').insert({user_id: dueno, cuerpo: t}).select().single();
+    form.t.disabled = false; form.t.focus();
+    if (error) { form.t.value = t; alert('No se pudo enviar el mensaje. Probá de nuevo.'); return; }
+    M.set(m.id, m); pintar();
+  };
+  form.onsubmit = enviar;
+  form.t.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && !matchMedia('(max-width: 760px)').matches) enviar(ev); });
+  return () => sb.removeChannel(canal);
+}
+// Un análisis (nota) sobre un activo
+function notaHTML(n, {admin = false} = {}) {
+  const act = n.activo && S[n.activo] ? `<a class="nota-act" href="${urlSerie(n.activo)}">${esc(n.activo === 'USD' || n.activo === 'ARS' ? nombreDe(n.activo) : tick(n.activo))}</a>` : '';
+  return `<article class="nota ${n.leida || admin ? '' : 'nueva'}" data-nota="${n.id}"><div class="nota-cab">${act}<b>${esc(n.titulo)}</b><span>${new Date(n.creado).toLocaleDateString('es-AR', {day: 'numeric', month: 'short', year: 'numeric'})}${admin ? (n.leida ? ' · leída' : ' · sin leer') : ''}</span></div>
+    <div class="nota-c">${textoMsj(n.cuerpo)}</div>${admin ? `<button class="lnk" data-borrar-nota="${n.id}" type="button">Borrar</button>` : ''}</article>`;
+}
 
 // ---------- Cotizaciones en vivo (cada minuto, mientras la página está a la vista)
 // Riesgo país y dólar mayorista: Ámbito. Blue: DolarAPI. Si una fuente no responde, queda el último dato del portal.
@@ -487,11 +546,15 @@ function armarPanelCuenta(nom) {
       ${F.length ? `<div class="pc-favs">${F.map(id => `<a href="${urlSerie(id)}"><span>${esc(S[id].nombre.replace(/\s*\(.*\)$/, ''))}</span><b>${valor(id).join(' ')}</b><small class="${(S[id].var_ant || 0) > 0 ? 'bien' : (S[id].var_ant || 0) < 0 ? 'mal' : ''}">${variacion(S[id].var_ant, S[id])}</small></a>`).join('')}</div>`
         : '<p class="pc-nada">Tocá la estrella de cualquier serie para tenerla acá.</p>'}
       <div class="pc-pie"><a href="cuenta.html#favoritos">Todos los favoritos</a><a href="cuenta.html#historial">Historial</a></div>`;
+    const e = estadoCuenta();
+    pan.querySelector('.pc-cab').insertAdjacentHTML('afterend', e.admin
+      ? `<a class="pc-msj" href="admin.html">Panel de administrador${e.sinLeer ? ` <b>${e.sinLeer} sin leer</b>` : ''} ›</a>`
+      : `<a class="pc-msj" href="cuenta.html#mensajes">Mensajes y análisis${e.sinLeer ? ` <b>${e.sinLeer} nuevo${e.sinLeer > 1 ? 's' : ''}</b>` : ''} ›</a>`);
   };
   const abrir = v => {
     pan.hidden = !v; btn.setAttribute('aria-expanded', String(v));
     if (v) { const r = btn.getBoundingClientRect(); pan.style.top = (r.bottom + window.scrollY + 8) + 'px'; pan.style.right = Math.max(12, innerWidth - r.right) + 'px'; pintar();
-      if (!carteraLocal() || Date.now() - carteraLocal().t > 6e5) refrescarCartera(); }
+      if (!carteraLocal() || Date.now() - carteraLocal().t > 6e5) refrescarCartera(); refrescarEstadoCuenta(); }
   };
   btn.addEventListener('click', ev => {
     if (document.documentElement.classList.contains('es-app') && innerWidth <= 760) return;   // en la app va directo a Mi cuenta
@@ -500,6 +563,8 @@ function armarPanelCuenta(nom) {
   document.addEventListener('click', ev => { if (!pan.hidden && !pan.contains(ev.target) && !btn.contains(ev.target)) abrir(false); });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !pan.hidden) { abrir(false); btn.focus(); } });
   document.addEventListener('cartera', () => { if (!pan.hidden) pintar(); });
+  const punto = () => { btn.classList.toggle('aviso', estadoCuenta().sinLeer > 0); if (!pan.hidden) pintar(); };
+  punto(); document.addEventListener('estado-cuenta', punto);
 }
 
 // ---------- Versión app (celular): barra de navegación abajo y buscador a pantalla completa

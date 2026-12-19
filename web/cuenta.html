@@ -113,29 +113,46 @@ const traducir = m => /Invalid login/i.test(m) ? 'Mail o contraseña incorrectos
 
 // ---------- cuenta
 let MOV = [], VISTA = location.hash.slice(1) || 'portfolio', IR_FORM = VISTA === 'cargar' || !!ACTIVO_PEDIDO;
-if (!['portfolio', 'movimientos', 'favoritos', 'historial', 'perfil'].includes(VISTA)) VISTA = 'portfolio';
+const VISTAS = ['portfolio', 'movimientos', 'mensajes', 'favoritos', 'historial', 'perfil'];
+if (!VISTAS.includes(VISTA)) VISTA = 'portfolio';
 async function pantallaCuenta() {
   const u = SES.user, nom = u.user_metadata?.full_name || u.email.split('@')[0];
   if (location.hash === '#nueva-clave') VISTA = 'perfil';
   RAIZ.innerHTML = `<div class="cta-cab"><div><div class="fecha">Mi cuenta</div><h1>Hola, ${esc(nom.split(' ')[0])}</h1></div>
       <button class="boton-sec" id="salir" type="button">Salir</button></div>
-    <nav class="cta-tabs" role="tablist">${[['portfolio', 'Portfolio'], ['movimientos', 'Movimientos'], ['favoritos', 'Favoritos'], ['historial', 'Historial'], ['perfil', 'Mi cuenta']]
-      .map(([k, l]) => `<button role="tab" data-v="${k}" class="${k === VISTA ? 'on' : ''}">${l}</button>`).join('')}</nav>
+    <nav class="cta-tabs" role="tablist">${[['portfolio', 'Portfolio'], ['movimientos', 'Movimientos'], ['mensajes', 'Mensajes'], ['favoritos', 'Favoritos'], ['historial', 'Historial'], ['perfil', 'Mi cuenta']]
+      .map(([k, l]) => `<button role="tab" data-v="${k}" class="${k === VISTA ? 'on' : ''}">${l}${k === 'mensajes' ? '<i class="cta-cuenta" id="cta-nuevos" hidden></i>' : ''}</button>`).join('')}${estadoCuenta().admin ? '<a class="cta-admin" href="admin.html">Panel de administrador ›</a>' : ''}</nav>
     <div id="vista"></div>`;
   $('salir').onclick = async () => { await SB.auth.signOut(); location.href = 'index.html'; };
   RAIZ.querySelector('.cta-tabs').onclick = ev => { const b = ev.target.closest('[data-v]'); if (!b) return; VISTA = b.dataset.v; history.replaceState(null, '', '#' + VISTA);
     RAIZ.querySelectorAll('.cta-tabs button').forEach(x => x.classList.toggle('on', x === b)); pintarVista(); };
   await cargarMovimientos(); pintarVista();
   historia().then(calcular);
+  const nuevos = () => { const n = estadoCuenta().sinLeer, i = $('cta-nuevos'); if (i) { i.hidden = !n; i.textContent = n; } };
+  nuevos(); document.addEventListener('estado-cuenta', nuevos);
+  refrescarEstadoCuenta().then(e => { if (e && e.admin && !RAIZ.querySelector('.cta-admin')) RAIZ.querySelector('.cta-tabs').insertAdjacentHTML('beforeend', '<a class="cta-admin" href="admin.html">Panel de administrador ›</a>'); });
   addEventListener('hashchange', () => {
-    const h = location.hash.slice(1); if (h === 'cargar') { IR_FORM = true; VISTA = 'portfolio'; } else if (['portfolio', 'movimientos', 'favoritos', 'historial', 'perfil'].includes(h)) VISTA = h; else return;
+    const h = location.hash.slice(1); if (h === 'cargar') { IR_FORM = true; VISTA = 'portfolio'; } else if (VISTAS.includes(h)) VISTA = h; else return;
     RAIZ.querySelectorAll('.cta-tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === VISTA)); pintarVista(); });
 }
 async function cargarMovimientos() {
   const {data, error} = await SB.from('movimientos').select('*').eq('user_id', SES.user.id).order('fecha').order('id');
   MOV = error ? [] : data;
 }
-function pintarVista() { ({portfolio: vPortfolio, movimientos: vMovimientos, favoritos: vFavoritos, historial: vHistorial, perfil: vPerfil})[VISTA](); }
+let cerrarChat = null;
+function pintarVista() { if (cerrarChat) { cerrarChat(); cerrarChat = null; }
+  ({portfolio: vPortfolio, movimientos: vMovimientos, mensajes: vMensajes, favoritos: vFavoritos, historial: vHistorial, perfil: vPerfil})[VISTA](); }
+// Mensajes con el administrador y análisis que te dejó sobre tus activos
+async function vMensajes() {
+  $('vista').innerHTML = `<div class="cta-msj"><section><h2>Análisis para vos</h2><div id="notas"><p class="lab-intro">Cargando…</p></div></section>
+    <section><h2>Mensajes</h2><p class="lab-intro">Consultas privadas sobre tus inversiones: las respuestas llegan acá.</p><div id="chat"></div></section></div>`;
+  const {data} = await SB.from('notas').select('*').eq('user_id', SES.user.id).order('creado', {ascending: false});
+  const N = data || [];
+  $('notas').innerHTML = N.length ? N.map(n => notaHTML(n)).join('') : '<p class="chat-nada">Todavía no hay análisis. Cuando haya uno sobre algún activo tuyo, va a aparecer acá.</p>';
+  const sinLeer = N.filter(n => !n.leida).map(n => n.id);
+  if (sinLeer.length) { await SB.from('notas').update({leida: true}).in('id', sinLeer); refrescarEstadoCuenta(); }
+  cerrarChat = await armarChat($('chat'), {dueno: SES.user.id, otroNombre: 'Colter Económico', vacio: 'Escribí tu consulta y te respondemos por acá.'});
+}
 
 // ---------- cálculo del portfolio (posicionesDe y valuarCartera, en comun.js)
 let PTS = {};
@@ -149,8 +166,8 @@ async function vPortfolio() {
   const V = $('vista');
   V.innerHTML = '<p class="lab-intro">Calculando…</p>'; await historia();
   const {filas, T} = calcular();
-  const vacio = !filas.length;
-  V.innerHTML = `${vacio ? `<div class="cta-vacio"><h2>Tu portfolio está vacío</h2><p>Cargá tu primera compra (acciones, CEDEARs, bonos, ONs, dólares o pesos) y el portal la valoriza sola con los precios del día.</p></div>` : `
+  const vacio = !filas.length, nN = estadoCuenta().sinLeer;
+  V.innerHTML = `${nN ? `<a class="cta-aviso" href="#mensajes">Tenés ${nN} mensaje${nN > 1 ? 's' : ''} o análisis nuevo${nN > 1 ? 's' : ''} ›</a>` : ''}${vacio ? `<div class="cta-vacio"><h2>Tu portfolio está vacío</h2><p>Cargá tu primera compra (acciones, CEDEARs, bonos, ONs, dólares o pesos) y el portal la valoriza sola con los precios del día.</p></div>` : `
     <div class="cta-kpis">
       <div><span>Valor hoy</span><b>$ ${fM(T.valArs)}</b><small>US$ ${fM(T.valUsd)}</small></div>
       <div><span>Última rueda</span><b class="${cl(T.diaPct)}">${pctS(T.diaPct)}</b><small>${fmtMonto(T.diaArs)} · en dólares ${pctS(T.diaPctUsd)}</small></div>

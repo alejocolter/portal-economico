@@ -171,3 +171,10 @@ exception when duplicate_object then null; end $$;
 -- ---------- Después de crear tu propia cuenta en el portal, convertila en administradora
 -- (reemplazá el mail por el tuyo y corré solo esta línea):
 -- update public.perfiles set es_admin = true where email = 'TU_MAIL@gmail.com';
+
+-- Mensajes y análisis: lo único que se puede cambiar después de enviados es si se leyeron
+-- (así nadie puede editar el texto de lo que escribió el otro). En perfiles, solo el nombre.
+revoke update on public.mensajes, public.notas, public.perfiles from authenticated;
+grant update (leido) on public.mensajes to authenticated;
+grant update (leida) on public.notas to authenticated;
+grant update (nombre) on public.perfiles to authenticated;

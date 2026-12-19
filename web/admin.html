@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<title>Panel de administrador · Colter Económico</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="top">
+  <div class="barra">
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
+    <nav class="region" aria-label="Región">
+      <a href="index.html">Inicio</a>
+      <a href="economia.html" class="on">Argentina</a>
+      <span title="En preparación">Internacional<small>pronto</small></span>
+    </nav>
+    <label class="buscar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input data-buscar list="lista-series" placeholder="Buscar una serie (ej.: UVA, reservas)" aria-label="Buscar una serie">
+    </label>
+  </div>
+  <div class="cinta"><div id="cinta"></div></div>
+  <nav class="subnav" aria-label="Argentina"><div>
+    <a href="economia.html">Economía</a>
+    <a href="finanzas.html">Finanzas</a>
+    <a href="laboratorio.html">Laboratorio</a>
+  </div></nav>
+</header>
+<datalist id="lista-series"></datalist>
+
+<main class="prov pag-texto adm" id="adm">
+  <p class="lab-intro">Cargando…</p>
+</main>
+<script>const P = /*__PORTAL__*/null;</script>
+<script src="comun.js"></script>
+<script>
+armarCabecera();
+const $ = id => document.getElementById(id);
+const RAIZ = $('adm');
+const fM = (v, d = 0) => v == null || !isFinite(v) ? '–' : fmtN(v, d);
+const cl = v => v == null ? '' : v > 0.05 ? 'bien' : v < -0.05 ? 'mal' : '';
+let SB, YO, U = [], MSJ = [], MOVC = {}, SEL = null, PEST = 'chat', cerrarChat = null, filtro = '';
+const nombreU = u => u.nombre || (u.email || '').split('@')[0] || 'Sin nombre';
+
+async function iniciar() {
+  SB = await supa();
+  const {data} = await SB.auth.getSession();
+  if (!data.session) { RAIZ.innerHTML = '<h1>Panel de administrador</h1><p class="lab-intro"><a href="cuenta.html">Ingresá con tu cuenta</a> para ver el panel.</p>'; return; }
+  YO = data.session.user.id;
+  const {data: pf} = await SB.from('perfiles').select('es_admin').eq('id', YO).maybeSingle();
+  if (!pf || !pf.es_admin) { RAIZ.innerHTML = '<h1>Panel de administrador</h1><p class="lab-intro">Esta sección es solo para el administrador del portal.</p>'; return; }
+  RAIZ.innerHTML = `<div class="cta-cab"><div><div class="fecha">Administración</div><h1>Usuarios</h1></div><div class="adm-kpis" id="kpis"></div></div>
+    <div class="adm-g"><aside class="adm-lista"><input id="buscar-u" type="search" placeholder="Buscar por nombre o mail" aria-label="Buscar usuario"><div id="usuarios"></div></aside>
+    <section class="adm-det" id="det"><div class="cta-vacio"><h2>Elegí un usuario</h2><p>Vas a ver su portfolio, la conversación y los análisis que le dejaste.</p></div></section></div>`;
+  $('buscar-u').oninput = ev => { filtro = ev.target.value.trim().toLowerCase(); pintarLista(); };
+  await cargar(); pintarLista();
+  const pedido = new URLSearchParams(location.search).get('u'); if (pedido && U.find(u => u.id === pedido)) elegir(pedido);
+  // Mensajes nuevos de cualquier usuario: se actualiza la lista al instante
+  SB.channel('adm-msj').on('postgres_changes', {event: '*', schema: 'public', table: 'mensajes'}, ev => {
+    const m = ev.new; if (!m || !m.id) return; const i = MSJ.findIndex(x => x.id === m.id); i >= 0 ? MSJ[i] = m : MSJ.push(m); pintarLista(); kpis();
+    if (ev.eventType === 'INSERT' && m.autor !== YO && m.user_id !== SEL && Notification?.permission === 'granted') new Notification('Mensaje nuevo · Colter Económico', {body: m.cuerpo.slice(0, 120)});
+  }).subscribe();
+  if (window.Notification && Notification.permission === 'default') RAIZ.querySelector('.cta-cab').insertAdjacentHTML('beforeend', '<button class="boton-sec" id="notif" type="button">Avisarme de mensajes nuevos</button>');
+  const nb = $('notif'); if (nb) nb.onclick = () => Notification.requestPermission().then(() => nb.remove());
+}
+async function cargar() {
+  const [{data: p}, {data: m}, {data: mv}] = await Promise.all([
+    SB.from('perfiles').select('id, nombre, email, es_admin, creado').order('creado', {ascending: false}),
+    SB.from('mensajes').select('id, user_id, autor, leido, creado, cuerpo').order('creado', {ascending: false}).limit(3000),
+    SB.from('movimientos').select('user_id').limit(20000)]);
+  U = (p || []).filter(u => u.id !== YO); MSJ = m || []; MOVC = {};
+  (mv || []).forEach(x => { MOVC[x.user_id] = (MOVC[x.user_id] || 0) + 1; });
+  kpis();
+}
+function resumenU(id) {
+  const ms = MSJ.filter(m => m.user_id === id), ult = ms.reduce((a, m) => !a || m.creado > a.creado ? m : a, null);
+  return {sinLeer: ms.filter(m => !m.leido && m.autor !== YO).length, ult};
+}
+function kpis() {
+  const sin = U.reduce((a, u) => a + resumenU(u.id).sinLeer, 0), conP = U.filter(u => MOVC[u.id]).length;
+  $('kpis').innerHTML = `<div><b>${U.length}</b><span>usuarios</span></div><div><b>${conP}</b><span>con portfolio</span></div><div><b class="${sin ? 'mal' : ''}">${sin}</b><span>mensajes sin leer</span></div>`;
+}
+function pintarLista() {
+  const L = U.filter(u => !filtro || (nombreU(u) + ' ' + u.email).toLowerCase().includes(filtro))
+    .map(u => ({u, r: resumenU(u.id)}))
+    .sort((a, b) => (b.r.sinLeer > 0) - (a.r.sinLeer > 0) || ((b.r.ult?.creado || b.u.creado) > (a.r.ult?.creado || a.u.creado) ? 1 : -1));
+  $('usuarios').innerHTML = L.length ? L.map(({u, r}) => `<button type="button" class="adm-u ${u.id === SEL ? 'on' : ''}" data-u="${u.id}">
+      <span class="adm-av">${esc(nombreU(u).charAt(0).toUpperCase())}</span>
+      <span class="adm-n"><b>${esc(nombreU(u))}</b><small>${r.ult ? esc((r.ult.autor === YO ? 'Vos: ' : '') + r.ult.cuerpo.slice(0, 60)) : esc(u.email || '')}</small></span>
+      <span class="adm-m">${r.ult ? horaMsj(r.ult.creado) : ''}${r.sinLeer ? `<i>${r.sinLeer}</i>` : MOVC[u.id] ? '<em>portfolio</em>' : ''}</span></button>`).join('')
+    : '<p class="chat-nada">No hay usuarios todavía.</p>';
+  $('usuarios').onclick = ev => { const b = ev.target.closest('[data-u]'); if (b) elegir(b.dataset.u); };
+}
+function elegir(id) {
+  SEL = id; pintarLista(); history.replaceState(null, '', '?u=' + id);
+  const u = U.find(x => x.id === id);
+  $('det').innerHTML = `<div class="adm-cab"><button class="lnk adm-volver" type="button">‹ Usuarios</button><div><h2>${esc(nombreU(u))}</h2><p>${esc(u.email || '')} · alta ${new Date(u.creado).toLocaleDateString('es-AR')}</p></div></div>
+    <nav class="cta-tabs" role="tablist">${[['chat', 'Chat'], ['portfolio', 'Portfolio'], ['notas', 'Análisis'], ['actividad', 'Actividad']].map(([k, l]) => `<button role="tab" data-p="${k}" class="${k === PEST ? 'on' : ''}">${l}</button>`).join('')}</nav><div id="pest"></div>`;
+  RAIZ.classList.add('con-sel');
+  $('det').querySelector('.adm-volver').onclick = () => { RAIZ.classList.remove('con-sel'); };
+  $('det').querySelector('.cta-tabs').onclick = ev => { const b = ev.target.closest('[data-p]'); if (!b) return; PEST = b.dataset.p;
+    $('det').querySelectorAll('.cta-tabs button').forEach(x => x.classList.toggle('on', x === b)); pestana(); };
+  pestana();
+}
+async function pestana() {
+  if (cerrarChat) { cerrarChat(); cerrarChat = null; }
+  const u = U.find(x => x.id === SEL), C = $('pest');
+  if (PEST === 'chat') { cerrarChat = await armarChat(C, {dueno: SEL, otroNombre: nombreU(u).split(' ')[0], vacio: 'Todavía no hay mensajes. Podés escribirle vos primero.'});
+    MSJ.filter(m => m.user_id === SEL && m.autor !== YO).forEach(m => { m.leido = true; }); setTimeout(() => { pintarLista(); kpis(); }, 800); return; }
+  C.innerHTML = '<p class="lab-intro">Cargando…</p>';
+  if (PEST === 'portfolio') {
+    const [{data: mv}, mep, ipc] = await Promise.all([SB.from('movimientos').select('*').eq('user_id', SEL).order('fecha').order('id'), cargarSerie('dolar_mep'), cargarSerie('ipc_nivel').catch(() => [])]);
+    if (!mv || !mv.length) { C.innerHTML = '<div class="cta-vacio"><h2>No cargó movimientos</h2></div>'; return; }
+    const {filas, T} = valuarCartera(posicionesDe(mv, mep, ipc));
+    C.innerHTML = `<div class="cta-kpis"><div><span>Valor hoy</span><b>$ ${fM(T.valArs)}</b><small>US$ ${fM(T.valUsd)}</small></div>
+      <div><span>Última rueda</span><b class="${cl(T.diaPct)}">${fmtPct(T.diaPct)}</b><small>${fmtMonto(T.diaArs)}</small></div>
+      <div><span>Resultado en dólares</span><b class="${cl(T.resUsd)}">${fmtPct(T.resUsd)}</b><small>US$ ${fM(T.valUsd - T.costoUsd)}</small></div>
+      <div><span>Contra la inflación</span><b class="${cl(T.resReal)}">${fmtPct(T.resReal)}</b><small>resultado real</small></div></div>
+      <div class="tabla-wrap"><table class="t"><thead><tr><th>ACTIVO</th><th class="r">CANTIDAD</th><th class="r">VALOR ($)</th><th class="r">HOY</th><th class="r">RESULTADO US$</th><th class="r">PESO</th><th></th></tr></thead><tbody>
+      ${filas.map(p => `<tr><td>${S[p.id] ? `<a href="${urlSerie(p.id)}">${esc(nombreDe(p.id))}</a>` : esc(nombreDe(p.id))}</td><td class="r n">${fM(p.cant, p.cant % 1 ? 2 : 0)}</td><td class="r n">${fM(p.valArs)}</td>
+        <td class="r n ${cl(p.d.ars)}">${p.id === 'ARS' ? '' : fmtPct(p.d.ars)}</td><td class="r n ${p.valUsd >= p.costoUsd ? 'bien' : 'mal'}">${p.costoUsd ? fmtPct((p.valUsd / p.costoUsd - 1) * 100) : '–'}</td>
+        <td class="r n">${fM(p.valArs / T.valArs * 100, 1)}%</td><td class="r">${p.id === 'ARS' ? '' : `<button class="lnk" data-analizar="${p.id}" type="button">Dejar análisis</button>`}</td></tr>`).join('')}</tbody></table></div>
+      <p class="fuente">${mv.length} movimientos · último ${mv[mv.length - 1].fecha.split('-').reverse().join('/')}</p>`;
+    C.onclick = ev => { const b = ev.target.closest('[data-analizar]'); if (b) { PEST = 'notas'; $('det').querySelectorAll('.cta-tabs button').forEach(x => x.classList.toggle('on', x.dataset.p === 'notas')); pestana().then(() => { const f = $('fn'); f.activo.value = b.dataset.analizar; f.titulo.focus(); }); } };
+    return;
+  }
+  if (PEST === 'notas') {
+    const {data} = await SB.from('notas').select('*').eq('user_id', SEL).order('creado', {ascending: false});
+    const opciones = ['', 'USD', 'ARS', ...Object.keys(S).filter(esInvertible).sort((a, b) => tick(a).localeCompare(tick(b)))];
+    C.innerHTML = `<form class="cta-form" id="fn"><h2>Nuevo análisis</h2><div class="cta-grid">
+        <label class="ancho">Activo (opcional)<select name="activo">${opciones.map(id => `<option value="${id}">${id ? esc(nombreDe(id)) : 'General, sin activo'}</option>`).join('')}</select></label>
+        <label class="ancho">Título<input name="titulo" required maxlength="140" placeholder="Ej.: AL30, conviene rotar a GD30"></label>
+        <label class="ancho" style="grid-column:1/-1">Análisis<textarea name="cuerpo" required rows="6" maxlength="8000" placeholder="Lo que le querés explicar o recomendar"></textarea></label>
+        <div class="ancho cta-acc"><button class="boton" type="submit">Guardar y enviar</button><span id="fn-aviso" role="status"></span></div></div></form>
+      <h2 class="adm-h2">Análisis enviados</h2><div id="lista-n">${(data || []).length ? data.map(n => notaHTML(n, {admin: true})).join('') : '<p class="chat-nada">Todavía no le dejaste análisis.</p>'}</div>`;
+    $('fn').onsubmit = async ev => {
+      ev.preventDefault(); const f = ev.target;
+      const {error} = await SB.from('notas').insert({user_id: SEL, activo: f.activo.value || null, titulo: f.titulo.value.trim(), cuerpo: f.cuerpo.value.trim()});
+      if (error) { $('fn-aviso').textContent = 'No se pudo guardar: ' + error.message; return; }
+      pestana();
+    };
+    $('lista-n').onclick = async ev => { const b = ev.target.closest('[data-borrar-nota]'); if (!b || !confirm('¿Borrar este análisis? El usuario deja de verlo.')) return;
+      await SB.from('notas').delete().eq('id', b.dataset.borrarNota); pestana(); };
+    return;
+  }
+  if (PEST === 'actividad') {
+    const [{data: f}, {data: h}] = await Promise.all([SB.from('favoritos').select('serie_id').eq('user_id', SEL),
+      SB.from('historial').select('*').eq('user_id', SEL).order('creado', {ascending: false}).limit(60)]);
+    C.innerHTML = `<h2 class="adm-h2">Favoritos</h2><p>${(f || []).filter(x => S[x.serie_id]).map(x => `<a class="chip-s" href="${urlSerie(x.serie_id)}">${esc(S[x.serie_id].nombre)}</a>`).join(' ') || '<span class="chat-nada">Sin favoritos.</span>'}</p>
+      <h2 class="adm-h2">Últimas consultas</h2>${(h || []).length ? `<div class="tabla-wrap"><table class="t"><tbody>${h.map(x => `<tr><td>${new Date(x.creado).toLocaleString('es-AR', {dateStyle: 'short', timeStyle: 'short'})}</td>
+        <td>${x.tipo === 'serie' && S[x.valor] ? `Vio <a href="${urlSerie(x.valor)}">${esc(S[x.valor].nombre)}</a>` : x.tipo === 'busqueda' ? `Buscó “${esc(x.valor)}”` : esc(x.valor)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="chat-nada">Sin actividad registrada.</p>'}`;
+  }
+}
+iniciar().catch(e => { RAIZ.innerHTML = '<h1>Panel de administrador</h1><p class="lab-intro">No se pudo conectar con el servidor de cuentas.</p>'; console.error(e); });
+</script>
+</body>
+</html>
