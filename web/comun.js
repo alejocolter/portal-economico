@@ -301,31 +301,52 @@ function alternarFavorito(id) { const f = favoritos(), k = f.indexOf(id); if (k 
 // Las cantidades y los costos dependen solo de los movimientos: se calculan en Mi cuenta (o en segundo plano) y se
 // guardan en el navegador. El valor y la variación del día se recalculan con los precios de cada página, sin esperar al servidor.
 const CLASES = {acc_: ['accion', 'Acción'], ced_: ['cedear', 'CEDEAR'], sob_: ['bono', 'Bono soberano'], cer_: ['bono', 'Bono CER'], on_: ['on', 'Obligación negociable']};
-const claseDe = id => id === 'USD' ? 'dolar' : id === 'ARS' ? 'efectivo' : (CLASES[Object.keys(CLASES).find(p => id.startsWith(p))] || ['otro'])[0];
+// Universo completo de acciones y CEDEARs que cotizan (IOL): los que no están en el catálogo del portal se cargan como mk_SIMBOLO.
+// Se guarda en el navegador para valuar al instante y se renueva cada 10 minutos (cada minuto durante la rueda).
+let UNIV = {};
+try { const u = JSON.parse(localStorage.getItem('colter_univ') || 'null'); if (u && u.X) UNIV = u.X; } catch (e) { /* nada */ }
+function guardarUniverso(X) {
+  const U = {};
+  for (const [k, v] of Object.entries(X)) if (v.k === 'acciones' || v.k === 'cedears') U[k] = {p: v.p, v: v.v, n: v.n, m: v.m, k: v.k};
+  if (!Object.keys(U).length) return;
+  UNIV = U; try { localStorage.setItem('colter_univ', JSON.stringify({t: Date.now(), X: U})); } catch (e) { /* nada */ }
+}
+async function cargarUniverso(forzar = false) {
+  try { const u = JSON.parse(localStorage.getItem('colter_univ') || 'null'); if (!forzar && u && Date.now() - u.t < 6e5) return UNIV; } catch (e) { /* nada */ }
+  try { const r = await fetch(SUPA_URL + '/functions/v1/cotizaciones'); if (r.ok) { const d = await r.json(); if (d.precios) { guardarUniverso(d.precios); document.dispatchEvent(new CustomEvent('cartera')); } } } catch (e) { /* nada */ }
+  return UNIV;
+}
+const esMk = id => /^mk_/.test(id);
+const simMk = id => id.slice(3);
+const claseDe = id => id === 'USD' ? 'dolar' : id === 'ARS' ? 'efectivo' : esMk(id) ? (UNIV[simMk(id)]?.k === 'cedears' ? 'cedear' : 'accion') : (CLASES[Object.keys(CLASES).find(p => id.startsWith(p))] || ['otro'])[0];
 const esBono = id => /^(sob_|cer_|on_)/.test(id);
-const esInvertible = id => /^(acc_|ced_|sob_|cer_|on_)/.test(id) && !/_(usd|ars)$/.test(id);
+const esInvertible = id => (/^(acc_|ced_|sob_|cer_|on_)/.test(id) && !/_(usd|ars)$/.test(id)) || esMk(id);
 const baseInvertible = id => id.replace(/_(usd|ars)$/, '');
-const tick = id => (S[id]?.nombre.match(/\(([^)]+)\)\s*$/) || [])[1] || id.replace(/^[a-z]+_/, '');
-const nombreDe = id => id === 'USD' ? 'Dólares' : id === 'ARS' ? 'Pesos' : `${tick(id)} · ${(S[id]?.nombre || id).replace(/\s*\([^)]*\)\s*$/, '')}`;
+const tick = id => esMk(id) ? simMk(id) : (S[id]?.nombre.match(/\(([^)]+)\)\s*$/) || [])[1] || id.replace(/^[a-z]+_/, '');
+const nombreLimpio = n => String(n || '').replace(/^Cedear\s+/i, '');
+const nombreDe = id => id === 'USD' ? 'Dólares' : id === 'ARS' ? 'Pesos' : esMk(id) ? `${simMk(id)} · ${nombreLimpio(UNIV[simMk(id)]?.n) || 'sin cotización'}` : `${tick(id)} · ${(S[id]?.nombre || id).replace(/\s*\([^)]*\)\s*$/, '')}`;
 const MEP = () => S.dolar_mep.ultimo;
+// Especie en dólares (D) de una acción o CEDEAR: PAMP → PAMPD, YPFD → YPFDD
+const simD = sym => UNIV[sym + 'D'] ? sym + 'D' : null;
 function precioActual(id) {
   if (id === 'USD') return {ars: MEP(), usd: 1};
   if (id === 'ARS') return {ars: 1, usd: 1 / MEP()};
+  if (esMk(id)) { const x = UNIV[simMk(id)]; if (!x) return null; return {ars: x.p, usd: x.p / MEP()}; }
   const m = S[id]; if (!m) return null;
-  // Acciones y CEDEARs se pasan a dólares al MEP (como la especie D del broker); los bonos tienen precio propio en dólares
   const f = esBono(id) ? 100 : 1, par = esBono(id) && m.par && S[m.par] ? S[m.par].ultimo : null;
   const usd = m.moneda === 'USD' ? m.ultimo : (par ?? m.ultimo / MEP());
   const ars = m.moneda === 'USD' ? (par ?? m.ultimo * MEP()) : m.ultimo;
   return {ars: ars / f, usd: usd / f};
 }
-// Variación de la última rueda, medida en pesos y en dólares
+// Variación de la última rueda, medida en pesos y en dólares (MEP)
 function varDia(id) {
-  const dm = (S.dolar_mep.var && S.dolar_mep.var.dia) || 0, comp = (a, b) => ((1 + a / 100) * (1 + b / 100) - 1) * 100;
-  if (id === 'ARS') return {ars: 0, usd: (1 / (1 + dm / 100) - 1) * 100};
+  const dm = (S.dolar_mep.var && S.dolar_mep.var.dia) || 0, comp = (a, b) => ((1 + a / 100) * (1 + b / 100) - 1) * 100, enUsd = a => ((1 + a / 100) / (1 + dm / 100) - 1) * 100;
+  if (id === 'ARS') return {ars: 0, usd: enUsd(0)};
   if (id === 'USD') return {ars: dm, usd: 0};
+  if (esMk(id)) { const d = UNIV[simMk(id)]?.v || 0; return {ars: d, usd: enUsd(d)}; }
   const m = S[id]; if (!m) return {ars: 0, usd: 0};
   const d = (m.var && m.var.dia) || 0, par = esBono(id) && m.par && S[m.par] && S[m.par].var ? S[m.par].var.dia : null;
-  return m.moneda === 'USD' ? {usd: d, ars: par ?? comp(d, dm)} : {ars: d, usd: par ?? ((1 + d / 100) / (1 + dm / 100) - 1) * 100};
+  return m.moneda === 'USD' ? {usd: d, ars: par ?? comp(d, dm)} : {ars: d, usd: enUsd(d)};
 }
 const enFecha = (pts, f) => { let v = null; for (const p of pts) { if (p.f > f) break; v = p.y; } return v ?? (pts[0] && pts[0].y); };
 // Movimientos → posiciones (cantidad, costo en pesos, en dólares MEP del día de la compra y ajustado por inflación)
@@ -349,8 +370,9 @@ function posicionesDe(MOV, mepPts, ipcPts) {
 }
 // Posiciones → valor de hoy, resultado y variación del día
 function valuarCartera(c) {
+  if (c.pos.some(p => esMk(p.id) && !UNIV[simMk(p.id)]) && !valuarCartera.pide) { valuarCartera.pide = 1; cargarUniverso(true); }
   const filas = c.pos.map(p => {
-    const pa = precioActual(p.id) || {ars: 0, usd: 0}, d = varDia(p.id), valArs = p.cant * pa.ars, valUsd = p.cant * pa.usd;
+    const pa = precioActual(p.id) || {ars: 0, usd: 0}, d = varDia(p.id), valArs = p.cant * pa.ars, valUsd = valArs / MEP();   // en dólares: siempre al último MEP
     return {...p, pa, d, valArs, valUsd, diaArs: valArs * d.ars / (100 + d.ars), diaUsd: valUsd * d.usd / (100 + d.usd)};
   }).sort((a, b) => b.valArs - a.valArs);
   const T = {valArs: 0, valUsd: 0, costoArs: 0, costoUsd: 0, costoReal: 0, diaArs: 0, diaUsd: 0};
@@ -380,6 +402,7 @@ async function refrescarCartera() {
       sb.from('movimientos').select('fecha,tipo,activo,cantidad,precio,moneda,id').eq('user_id', ses.user.id).order('fecha').order('id'),
       cargarSerie('dolar_mep'), cargarSerie('ipc_nivel').catch(() => [])]);
     if (error) return null;
+    if (data.some(m => esMk(m.activo))) await cargarUniverso();
     const c = posicionesDe(data, mep, ipc); guardarCartera(c); return c;
   } catch (e) { return null; }
 }
@@ -494,6 +517,7 @@ async function preciosIOL() {
   let d;
   try { const r = await fetch(SUPA_URL + '/functions/v1/cotizaciones'); if (!r.ok) return false; d = await r.json(); } catch (e) { return false; }
   const X = d.precios || {}; if (!Object.keys(X).length) return false;
+  guardarUniverso(X);
   const hora = new Date(d.t).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false});
   let n = 0;
   // MEP y CCL con la misma regla que el portal: AL30 contra AL30D y AL30C

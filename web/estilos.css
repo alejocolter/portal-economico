@@ -799,3 +799,5 @@ html.es-app .por-cart{margin:0 0 14px}
 .pag-texto.adm{max-width:1240px}
 .adm .cta-kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .adm .cta-kpis b{font-size:24px;white-space:nowrap}
+.cta-mon{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--gris2)}
+.cta-mon small{font-size:13px}

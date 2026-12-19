@@ -51,10 +51,18 @@ const pctS = fmtPct, cl = v => v == null ? '' : v > 0.05 ? 'bien' : v < -0.05 ? 
 const hoyISO = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
 // ---------- instrumentos que se pueden cargar (helpers de cartera en comun.js)
-const INSTR = [{id: 'USD', etq: 'Dólares (billete o MEP)'}, {id: 'ARS', etq: 'Pesos (efectivo, cuenta o plazo fijo)'}].concat(
-  Object.keys(S).filter(esInvertible)
-    .map(k => ({id: k, etq: `${tick(k)} · ${S[k].nombre.replace(/\s*\([^)]*\)\s*$/, '')} · ${CLASES[Object.keys(CLASES).find(p => k.startsWith(p))][1]}`}))
-    .sort((a, b) => a.etq.localeCompare(b.etq, 'es')));
+// Catálogo del portal + todas las acciones y CEDEARs que cotizan en BYMA (vía IOL), en pesos o en dólares
+let INSTR = [];
+function armarINSTR() {
+  const base = [{id: 'USD', etq: 'Dólares (billete o MEP)'}, {id: 'ARS', etq: 'Pesos (efectivo, cuenta o plazo fijo)'}];
+  const cat = Object.keys(S).filter(k => /^(acc_|ced_|sob_|cer_|on_)/.test(k) && !/_(usd|ars)$/.test(k))
+    .map(k => ({id: k, etq: `${tick(k)} · ${S[k].nombre.replace(/\s*\([^)]*\)\s*$/, '')} · ${CLASES[Object.keys(CLASES).find(p => k.startsWith(p))][1]}`}));
+  const ya = new Set(cat.map(i => tick(i.id).toUpperCase()));
+  const mk = Object.entries(UNIV).filter(([sym, x]) => x.m === 'ARS' && !ya.has(sym))
+    .map(([sym, x]) => ({id: 'mk_' + sym, etq: `${sym} · ${nombreLimpio(x.n)} · ${x.k === 'cedears' ? 'CEDEAR' : 'Acción'}`}));
+  INSTR = base.concat([...cat, ...mk].sort((a, b) => a.etq.localeCompare(b.etq, 'es')));
+}
+armarINSTR();
 const ACTIVO_PEDIDO = new URLSearchParams(location.search).get('activo');
 
 // ---------- sesión
@@ -64,7 +72,7 @@ async function iniciar() {
   const {data} = await SB.auth.getSession(); SES = data.session;
   SB.auth.onAuthStateChange((ev, s) => { const antes = !!SES; SES = s; if (!!s !== antes) location.reload(); });
   if (!SES) return pantallaIngreso();
-  await sincronizarFavoritos();
+  await Promise.all([sincronizarFavoritos(), Promise.race([cargarUniverso(), new Promise(r => setTimeout(r, 4000))])]);
   pantallaCuenta();
 }
 
@@ -167,27 +175,34 @@ async function vPortfolio() {
   V.innerHTML = '<p class="lab-intro">Calculando…</p>'; await historia();
   const {filas, T} = calcular();
   const vacio = !filas.length, nN = estadoCuenta().sinLeer;
+  // Moneda en que se lee el portfolio: pesos o dólares al último MEP
+  const MON = (() => { try { return localStorage.getItem('colter_mon') === 'USD' ? 'USD' : 'ARS'; } catch (e) { return 'ARS'; } })(), U = MON === 'USD';
+  const sim = U ? 'US$' : '$', val = p => U ? p.valUsd : p.valArs, costo = p => U ? p.costoUsd : p.costoArs, dia = p => U ? p.d.usd : p.d.ars;
+  const pre = p => p.id === 'ARS' && !U ? '' : p.id === 'USD' && U ? '' : `${sim} ${fM(p.pa.ars * (esBono(p.id) ? 100 : 1) / (U ? MEP() : 1), U && p.pa.ars / MEP() < 100 ? 2 : 2)}`;
+  const res = p => costo(p) ? (val(p) / costo(p) - 1) * 100 : null;
   V.innerHTML = `${nN ? `<a class="cta-aviso" href="#mensajes">Tenés ${nN} mensaje${nN > 1 ? 's' : ''} o análisis nuevo${nN > 1 ? 's' : ''} ›</a>` : ''}${vacio ? `<div class="cta-vacio"><h2>Tu portfolio está vacío</h2><p>Cargá tu primera compra (acciones, CEDEARs, bonos, ONs, dólares o pesos) y el portal la valoriza sola con los precios del día.</p></div>` : `
+    <div class="cta-mon"><span>Ver en</span><div class="moneda" role="group" aria-label="Moneda del portfolio"><button type="button" data-mon="ARS" class="${U ? '' : 'on'}">Pesos</button><button type="button" data-mon="USD" class="${U ? 'on' : ''}">Dólares</button></div>${U ? `<small>al MEP de $ ${fM(MEP(), 2)}</small>` : ''}</div>
     <div class="cta-kpis">
-      <div><span>Valor hoy</span><b>$ ${fM(T.valArs)}</b><small>US$ ${fM(T.valUsd)}</small></div>
-      <div><span>Última rueda</span><b class="${cl(T.diaPct)}">${pctS(T.diaPct)}</b><small>${fmtMonto(T.diaArs)} · en dólares ${pctS(T.diaPctUsd)}</small></div>
+      <div><span>Valor hoy</span><b>${sim} ${fM(U ? T.valUsd : T.valArs)}</b><small>${U ? '$ ' + fM(T.valArs) : 'US$ ' + fM(T.valUsd)}</small></div>
+      <div><span>Última rueda</span><b class="${cl(U ? T.diaPctUsd : T.diaPct)}">${pctS(U ? T.diaPctUsd : T.diaPct)}</b><small>${U ? fmtMonto(T.diaUsd, 'US$') : fmtMonto(T.diaArs)}</small></div>
       <div><span>Resultado en pesos</span><b class="${cl(T.resArs)}">${pctS(T.resArs)}</b><small>$ ${fM(T.valArs - T.costoArs)}</small></div>
       <div><span>Resultado en dólares</span><b class="${cl(T.resUsd)}">${pctS(T.resUsd)}</b><small>US$ ${fM(T.valUsd - T.costoUsd)}</small></div>
       <div><span>Contra la inflación</span><b class="${cl(T.resReal)}">${pctS(T.resReal)}</b><small>resultado real</small></div>
     </div>
     <div class="cta-g2">
-      <div class="tabla-wrap"><table class="t"><thead><tr><th>ACTIVO</th><th class="r">CANTIDAD</th><th class="r">PRECIO</th><th class="r">VALOR ($)</th><th class="r">VALOR (US$)</th><th class="r">HOY</th><th class="r">RESULTADO</th><th class="r">PESO</th></tr></thead><tbody>
+      <div class="tabla-wrap"><table class="t"><thead><tr><th>ACTIVO</th><th class="r">CANTIDAD</th><th class="r">PRECIO</th><th class="r">VALOR (${sim})</th><th class="r">HOY</th><th class="r">RESULTADO</th><th class="r">PESO</th></tr></thead><tbody>
         ${filas.map(p => `<tr><td>${S[p.id] ? `<a href="${urlSerie(p.id)}">${esc(nombreDe(p.id))}</a>` : esc(nombreDe(p.id))}</td><td class="r n">${fM(p.cant, p.cant % 1 ? 2 : 0)}</td>
-          <td class="r n">${p.id === 'ARS' ? '' : '$ ' + fM(p.pa.ars * (esBono(p.id) ? 100 : 1), 2)}</td><td class="r n">${fM(p.valArs)}</td><td class="r n">${fM(p.valUsd)}</td><td class="r n ${cl(p.d.ars)}">${p.id === 'ARS' ? '' : pctS(p.d.ars)}</td>
-          <td class="r n ${p.valArs >= p.costoArs ? 'bien' : 'mal'}">${p.costoArs ? pctS((p.valArs / p.costoArs - 1) * 100) : '–'}</td><td class="r n">${fM(p.valArs / T.valArs * 100, 1)}%</td></tr>`).join('')}
+          <td class="r n">${pre(p)}</td><td class="r n">${fM(val(p))}</td><td class="r n ${cl(dia(p))}">${(p.id === 'ARS' && !U) || (p.id === 'USD' && U) ? '' : pctS(dia(p))}</td>
+          <td class="r n ${cl(res(p))}">${res(p) == null ? '–' : pctS(res(p))}</td><td class="r n">${fM(p.valArs / T.valArs * 100, 1)}%</td></tr>`).join('')}
       </tbody></table></div>
       <div class="cta-lista">${filas.map(p => `<a ${S[p.id] ? `href="${urlSerie(p.id)}"` : ''}><span class="cl-n"><b>${esc(p.id === 'USD' || p.id === 'ARS' ? nombreDe(p.id) : tick(p.id))}</b><small>${fM(p.cant, p.cant % 1 ? 2 : 0)} · ${fM(p.valArs / T.valArs * 100, 1)}%</small></span>
-        <span class="cl-v"><b>$ ${fM(p.valArs)}</b><small><i class="${cl(p.d.ars)}">${p.id === 'ARS' ? '' : 'hoy ' + pctS(p.d.ars)}</i> <i class="${p.valUsd >= p.costoUsd ? 'bien' : 'mal'}">${p.costoUsd ? 'US$ ' + pctS((p.valUsd / p.costoUsd - 1) * 100) : ''}</i></small></span></a>`).join('')}</div>
+        <span class="cl-v"><b>${sim} ${fM(val(p))}</b><small><i class="${cl(dia(p))}">${(p.id === 'ARS' && !U) || (p.id === 'USD' && U) ? '' : 'hoy ' + pctS(dia(p))}</i> <i class="${cl(res(p))}">${res(p) == null ? '' : pctS(res(p))}</i></small></span></a>`).join('')}</div>
       <div><div class="rotulo">COMPOSICIÓN</div><div class="grafico" style="height:240px"><canvas id="g-comp"></canvas></div></div>
     </div>
-    <p class="fuente">Valuado con los últimos precios del portal (BYMA para acciones, CEDEARs y bonos; dólar MEP para convertir). El costo en dólares usa el MEP del día de cada compra y el resultado real ajusta el costo por la inflación del INDEC. ${T.cobradoArs ? `Cobraste además $ ${fM(T.cobradoArs)} en rentas y dividendos.` : ''}</p>`}
+    <p class="fuente">Valuado con los últimos precios (BYMA y, para el resto de las acciones y CEDEARs, IOL). En dólares, todo se convierte al último dólar MEP. El costo en dólares usa el MEP del día de cada compra y el resultado real ajusta el costo por la inflación del INDEC. ${T.cobradoArs ? `Cobraste además $ ${fM(T.cobradoArs)} en rentas y dividendos.` : ''}</p>`}
     ${formMovimiento()}`;
   activarForm();
+  V.querySelectorAll('[data-mon]').forEach(b => b.onclick = () => { try { localStorage.setItem('colter_mon', b.dataset.mon); } catch (e) { /* nada */ } vPortfolio(); });
   if (!vacio) {
     const porClase = {}; filas.forEach(p => { const c = claseDe(p.id); porClase[c] = (porClase[c] || 0) + p.valArs; });
     const N = {accion: 'Acciones', cedear: 'CEDEARs', bono: 'Bonos', on: 'ONs', dolar: 'Dólares', efectivo: 'Pesos', otro: 'Otros'};
@@ -200,7 +215,7 @@ function formMovimiento() {
   return `<section class="cta-form" id="cargar"><h2>Cargar un movimiento</h2>
     <form id="fm" class="cta-grid">
       <label>Tipo<select name="tipo"><option value="compra">Compra</option><option value="venta">Venta</option><option value="dividendo">Dividendo o renta cobrada</option><option value="amortizacion">Amortización cobrada</option></select></label>
-      <label class="ancho">Activo<input name="activo" list="instr" placeholder="Escribí un ticker o nombre (GGAL, AL30, Apple, dólares…)" required autocomplete="off"></label>
+      <label class="ancho">Activo<input name="activo" list="instr" placeholder="Ticker o nombre: GGAL, PAMPD, AL30, Apple, dólares…" required autocomplete="off"></label>
       <label>Fecha<input name="fecha" type="date" required value="${hoyISO()}"></label>
       <label>Cantidad<input name="cantidad" inputmode="decimal" required placeholder="0"></label>
       <label><span id="lbl-precio">Precio por unidad</span><input name="precio" inputmode="decimal" placeholder="0"></label>
@@ -208,25 +223,39 @@ function formMovimiento() {
       <label class="ancho">Nota (opcional)<input name="notas" maxlength="200"></label>
       <div class="ancho cta-acc"><button class="boton" type="submit">Guardar</button><span id="fm-aviso" role="status"></span></div>
     </form>
-    <datalist id="instr">${INSTR.map(i => `<option value="${esc(i.etq)}">`).join('')}</datalist></section>`;
+    <datalist id="instr">${(armarINSTR(), INSTR).map(i => `<option value="${esc(i.etq)}">`).join('')}</datalist>
+    <p class="fuente">Acciones y CEDEARs se pueden cargar en pesos o en dólares: elegí la moneda, o escribí directo la especie en dólares (por ejemplo PAMPD o AAPLD).</p></section>`;
 }
 const numAR = t => { t = String(t || '').trim().replace(/\s/g, ''); if (!t) return null; if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); return +t; };
 function activarForm() {
   const f = $('fm'); if (!f) return;
-  const idDe = v => (INSTR.find(i => i.etq === v) || INSTR.find(i => tick(i.id).toLowerCase() === v.trim().toLowerCase()) || {}).id;
+  // Acepta la etiqueta de la lista, el ticker (GGAL) o la especie en dólares (GGALD, AAPLD): esta última fija la moneda en dólares
+  const idDe = v => {
+    const t = v.trim().toUpperCase(); let i = INSTR.find(i => i.etq === v) || INSTR.find(i => tick(i.id).toUpperCase() === t);
+    if (i) return {id: i.id};
+    const b = t.endsWith('D') && INSTR.find(i => (esMk(i.id) || /^(acc_|ced_)/.test(i.id)) && simD(tick(i.id).toUpperCase()) === t);
+    return b ? {id: b.id, usd: true} : {};
+  };
+  const precioEn = (id, mon) => {
+    const pa = precioActual(id); if (!pa || id === 'ARS') return '';
+    if (id === 'USD') return mon === 'ARS' ? fmtN(pa.ars, 2) : '';
+    const d = !esBono(id) && simD(tick(id).toUpperCase());
+    const v = mon === 'USD' ? (d ? UNIV[d].p : pa.usd) : pa.ars;
+    const x = v * (esBono(id) ? 100 : 1); return fmtN(x, x < 1 ? 4 : x < 100 ? 3 : 2);
+  };
   f.activo.addEventListener('change', () => {
-    const id = idDe(f.activo.value); if (!id) return;
+    const {id, usd: forzarUsd} = idDe(f.activo.value); if (!id) return;
+    if (forzarUsd) f.activo.value = INSTR.find(i => i.id === id).etq;
     $('lbl-precio').textContent = id === 'USD' ? 'Precio del dólar (opcional)' : id === 'ARS' ? 'Precio (no hace falta)' : esBono(id) ? 'Precio cada 100 de valor nominal' : 'Precio por unidad';
-    const pa = precioActual(id); const usd = S[id]?.moneda === 'USD';
-    f.moneda.value = id === 'USD' ? 'ARS' : usd ? 'USD' : 'ARS';
-    if (pa && id !== 'ARS') f.precio.value = fmtN((usd ? pa.usd : pa.ars) * (esBono(id) ? 100 : 1), 2);
-    if (id === 'ARS') f.precio.value = '';
+    f.moneda.value = id === 'USD' ? 'ARS' : forzarUsd || S[id]?.moneda === 'USD' ? 'USD' : 'ARS';
+    f.precio.value = precioEn(id, f.moneda.value);
   });
+  f.moneda.addEventListener('change', () => { const {id} = idDe(f.activo.value); if (id && id !== 'ARS') f.precio.value = precioEn(id, f.moneda.value); });
   const pedido = ACTIVO_PEDIDO && INSTR.find(i => i.id === ACTIVO_PEDIDO);
   if (pedido && IR_FORM) { f.activo.value = pedido.etq; f.activo.dispatchEvent(new Event('change')); }
   if (IR_FORM) { IR_FORM = false; setTimeout(() => { $('cargar').scrollIntoView({behavior: 'smooth', block: 'start'}); (pedido ? f.cantidad : f.activo).focus({preventScroll: true}); }, 60); }
   f.onsubmit = async ev => {
-    ev.preventDefault(); const av = $('fm-aviso'), id = idDe(f.activo.value);
+    ev.preventDefault(); const av = $('fm-aviso'), id = idDe(f.activo.value).id;
     if (!id) { av.textContent = 'Elegí un activo de la lista.'; return; }
     const cantidad = numAR(f.cantidad.value), precio = numAR(f.precio.value);
     if (!(cantidad > 0)) { av.textContent = 'La cantidad tiene que ser mayor a cero.'; return; }
