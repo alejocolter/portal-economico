@@ -40,12 +40,13 @@ async function buscarPaneles() {
 }
 async function consultar() {
   await entrar();
-  const lista = await buscarPaneles(), precios: Record<string, {p: number, v: number}> = {};
+  const lista = await buscarPaneles(), precios: Record<string, {p: number, v: number, n?: string, m?: string, k?: string}> = {};
   const res = await Promise.allSettled(lista.map(x => pedir(`/broker/market-data/screener?country=AR&asset_type=${encodeURIComponent(x.tipo)}&panel=${encodeURIComponent(x.panel)}&term=T1`)));
-  for (const x of res) if (x.status === 'fulfilled') for (const a of x.value ?? []) {
+  // n = nombre, m = moneda de cotización, k = tipo de activo (acciones, cedears, bonos…)
+  res.forEach((x, i) => { if (x.status === 'fulfilled') for (const a of x.value ?? []) {
     const s = String(a.instrument?.symbol ?? '').toUpperCase(), p = +(a.quotes?.last ?? 0);
-    if (s && p > 0) precios[s] = {p, v: +(a.quotes?.change_percent ?? 0)};
-  }
+    if (s && p > 0 && !precios[s]) precios[s] = {p, v: +(a.quotes?.change_percent ?? 0), n: a.instrument?.name ?? '', m: a.instrument?.currency ?? '', k: lista[i].tipo};
+  } });
   return {t: new Date().toISOString(), fuente: 'IOL', precios, n: Object.keys(precios).length, paneles: lista.length};
 }
 
