@@ -1,5 +1,5 @@
 # Estado de los datos
 
-Series: 36 · OK: 36 · Con problemas: 0
+Series: 338 · OK: 338 · Con problemas: 0 (graves: 0; el resto son errores puntuales con el dato todavía al día)
 
-_Actualizado: 12/12/2026 11:40_
+_Actualizado: 19/12/2026 10:57_
