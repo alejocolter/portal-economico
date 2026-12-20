@@ -322,6 +322,12 @@ async function cargarUniverso(forzar = false) {
   try { const r = await fetch(SUPA_URL + '/functions/v1/cotizaciones'); if (r.ok) { const d = await r.json(); if (d.precios) { guardarUniverso(d.precios); document.dispatchEvent(new CustomEvent('cartera')); } } } catch (e) { /* nada */ }
   return UNIV;
 }
+// Efectivo del portfolio: dólares (en cuenta o billete) y pesos (en cuenta, plazo fijo o billete). Se valúan igual,
+// pero se cargan y se muestran por separado.
+const esUSD = id => id === 'USD' || id === 'USD_BILLETE';
+const esARS = id => id === 'ARS' || id === 'ARS_BILLETE';
+const esCaja = id => esUSD(id) || esARS(id);
+const NOMBRE_CAJA = {USD: 'Dólares en cuenta', USD_BILLETE: 'Dólares billete', ARS: 'Pesos en cuenta', ARS_BILLETE: 'Pesos billete'};
 const esMk = id => /^mk_/.test(id);
 const kMk = id => (UNIV[id.slice(3)] || {}).k;
 // Activos de BYMA (tienen especies en pesos, MEP y cable): los del catálogo de Finanzas y los del universo de IOL
@@ -348,7 +354,7 @@ const precioEspecie = (id, mon) => { if (!esByma(id)) return null; const s = esp
 const simMk = id => id.slice(3);
 // Clases de IOL: acciones, cedears, bonos, obligaciones_negociables y letras
 const KMK = {acciones: ['accion', 'Acción'], cedears: ['cedear', 'CEDEAR'], bonos: ['bono', 'Bono'], obligaciones_negociables: ['on', 'Obligación negociable'], letras: ['letra', 'Letra']};
-const claseDe = id => id === 'USD' ? 'dolar' : id === 'ARS' ? 'efectivo' : esMk(id) ? (KMK[kMk(id)] || ['accion'])[0] : /^us_acc_/.test(id) ? 'accion'
+const claseDe = id => esUSD(id) ? 'dolar' : esARS(id) ? 'efectivo' : esMk(id) ? (KMK[kMk(id)] || ['accion'])[0] : /^us_acc_/.test(id) ? 'accion'
   : (CLASES[Object.keys(CLASES).find(p => id.startsWith(p))] || ['otro'])[0];
 // Bonos, ONs y letras cotizan cada 100 de valor nominal
 const esBono = id => /^(sob_|cer_|on_)/.test(id) || (esMk(id) && ['bonos', 'obligaciones_negociables', 'letras'].includes(kMk(id)));
@@ -357,13 +363,13 @@ const esInvertible = id => (/^(acc_|ced_|sob_|cer_|on_)/.test(id) && !/_(usd|ars
 const baseInvertible = id => id.replace(/_(usd|ars)$/, '');
 const tick = id => esMk(id) ? simMk(id) : (S[id]?.nombre.match(/\(([^)]+)\)\s*$/) || [])[1] || id.replace(/^[a-z]+_/, '');
 const nombreLimpio = n => String(n || '').replace(/^Cedear\s+/i, '');
-const nombreDe = id => id === 'USD' ? 'Dólares' : id === 'ARS' ? 'Pesos' : esMk(id) ? `${simMk(id)} · ${nombreLimpio(UNIV[simMk(id)]?.n) || 'sin cotización'}` : `${tickDe(id)} · ${(S[id]?.nombre || id).replace(/\s*\([^)]*\)\s*$/, '')}`;
+const nombreDe = id => esCaja(id) ? NOMBRE_CAJA[id] : esMk(id) ? `${simMk(id)} · ${nombreLimpio(UNIV[simMk(id)]?.n) || 'sin cotización'}` : `${tickDe(id)} · ${(S[id]?.nombre || id).replace(/\s*\([^)]*\)\s*$/, '')}`;
 const MEP = () => S.dolar_mep.ultimo;
 // Especie en dólares (D) de una acción o CEDEAR: PAMP → PAMPD, YPFD → YPFDD
 const simD = sym => UNIV[sym + 'D'] ? sym + 'D' : null;
 function precioActual(id) {
-  if (id === 'USD') return {ars: MEP(), usd: 1};
-  if (id === 'ARS') return {ars: 1, usd: 1 / MEP()};
+  if (esUSD(id)) return {ars: MEP(), usd: 1};
+  if (esARS(id)) return {ars: 1, usd: 1 / MEP()};
   if (esMk(id)) { const x = UNIV[simMk(id)]; if (!x) return null; const f = esBono(id) ? 100 : 1; return {ars: x.p / f, usd: x.p / f / MEP()}; }   // bonos, ONs y letras: cada 100 VN
   const m = S[id]; if (!m) return null;
   const f = esBono(id) ? 100 : 1, par = esBono(id) && m.par && S[m.par] ? S[m.par].ultimo : null;
@@ -376,8 +382,8 @@ function precioActual(id) {
 function varDia(id) {
   const dm = (S.dolar_mep.var && S.dolar_mep.var.dia) || 0, dc = (S.dolar_ccl.var && S.dolar_ccl.var.dia) || 0;
   const en = (a, b) => ((1 + a / 100) / (1 + b / 100) - 1) * 100, r = ars => ({ars, usd: en(ars, dm), ccl: en(ars, dc)});
-  if (id === 'ARS') return r(0);
-  if (id === 'USD') return {ars: dm, usd: 0, ccl: en(dm, dc)};
+  if (esARS(id)) return r(0);
+  if (esUSD(id)) return {ars: dm, usd: 0, ccl: en(dm, dc)};
   if (esMk(id)) return r(UNIV[simMk(id)]?.v || 0);
   const m = S[id]; if (!m) return {ars: 0, usd: 0, ccl: 0};
   const d = (m.var && m.var.dia) || 0, par = m.par && S[m.par] && S[m.par].var ? S[m.par].var.dia : null;
@@ -395,7 +401,7 @@ function posicionesDe(MOV, mepPts, ipcPts, cclPts = []) {
     const ipcF = ipcPts.length ? enFecha(ipcPts, m.fecha.slice(0, 7) + '-01') : null, ajuste = ipcF && ipcU ? ipcU / ipcF : 1;
     const cant = +m.cantidad, f = esBono(id) ? 100 : 1, pr = m.precio == null ? null : +m.precio / f;
     // Precio en pesos de la operación: en pesos tal cual; en dólar MEP × MEP del día; en cable × CCL del día
-    const prArs = pr == null ? (id === 'USD' ? mep : 1) : m.moneda === 'USD' ? pr * mep : m.moneda === 'CCL' ? pr * (ccl || mep) : pr;
+    const prArs = pr == null ? (esUSD(id) ? mep : 1) : m.moneda === 'USD' ? pr * mep : m.moneda === 'CCL' ? pr * (ccl || mep) : pr;
     const prUsd = prArs / mep, prCcl = ccl ? prArs / ccl : prUsd;
     if (m.tipo === 'compra' || m.tipo === 'deposito') { p.cant += cant; p.costoArs += cant * prArs; p.costoUsd += cant * prUsd; p.costoCcl += cant * prCcl; p.costoReal += cant * prArs * ajuste; }
     else if (m.tipo === 'venta' || m.tipo === 'retiro') {
@@ -457,7 +463,7 @@ function tarjetaCartera(c, {compacta = false} = {}) {
     <span class="mc-val">${fmtMonto(T.valArs)}</span><span class="mc-usd">${fmtMonto(T.valUsd, 'US$')}</span>
     <span class="mc-fila"><span>Última rueda</span><b class="${cl(T.diaPct)}">${fmtPct(T.diaPct)}</b><small>${fmtMonto(T.diaArs)}</small></span>
     <span class="mc-fila"><span>Resultado en dólares</span><b class="${cl(T.resUsd)}">${fmtPct(T.resUsd)}</b><small>${fmtMonto(T.valUsd - T.costoUsd, 'US$')}</small></span>
-    ${compacta ? '' : `<span class="mc-pos">${filas.slice(0, 4).map(p => `<span><i>${esc(p.id === 'USD' || p.id === 'ARS' ? nombreDe(p.id) : tick(p.id))}</i><b class="${cl(p.d.ars)}">${p.id === 'ARS' ? '' : fmtPct(p.d.ars)}</b></span>`).join('')}</span>`}
+    ${compacta ? '' : `<span class="mc-pos">${filas.slice(0, 4).map(p => `<span><i>${esc(esUSD(p.id) || esARS(p.id) ? nombreDe(p.id) : tick(p.id))}</i><b class="${cl(p.d.ars)}">${esARS(p.id) ? '' : fmtPct(p.d.ars)}</b></span>`).join('')}</span>`}
   </a>`;
 }
 
@@ -528,7 +534,7 @@ async function armarChat(cont, {dueno, otroNombre, vacio}) {
 }
 // Un análisis (nota) sobre un activo
 function notaHTML(n, {admin = false} = {}) {
-  const act = n.activo && S[n.activo] ? `<a class="nota-act" href="${urlSerie(n.activo)}">${esc(n.activo === 'USD' || n.activo === 'ARS' ? nombreDe(n.activo) : tick(n.activo))}</a>` : '';
+  const act = n.activo && S[n.activo] ? `<a class="nota-act" href="${urlSerie(n.activo)}">${esc(esUSD(n.activo) || esARS(n.activo) ? nombreDe(n.activo) : tick(n.activo))}</a>` : '';
   return `<article class="nota ${n.leida || admin ? '' : 'nueva'}" data-nota="${n.id}"><div class="nota-cab">${act}<b>${esc(n.titulo)}</b><span>${new Date(n.creado).toLocaleDateString('es-AR', {day: 'numeric', month: 'short', year: 'numeric'})}${admin ? (n.leida ? ' · leída' : ' · sin leer') : ''}</span></div>
     <div class="nota-c">${textoMsj(n.cuerpo)}</div>${admin ? `<button class="lnk" data-borrar-nota="${n.id}" type="button">Borrar</button>` : ''}</article>`;
 }

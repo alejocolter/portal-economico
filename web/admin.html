@@ -127,15 +127,15 @@ async function pestana() {
       <div><span>Contra la inflación</span><b class="${cl(T.resReal)}">${fmtPct(T.resReal)}</b><small>resultado real</small></div></div>
       <div class="tabla-wrap"><table class="t"><thead><tr><th>ACTIVO</th><th class="r">CANTIDAD</th><th class="r">VALOR ($)</th><th class="r">HOY</th><th class="r">RESULTADO US$</th><th class="r">PESO</th><th></th></tr></thead><tbody>
       ${filas.map(p => `<tr><td>${S[p.id] ? `<a href="${urlSerie(p.id)}">${esc(nombreDe(p.id))}</a>` : esc(nombreDe(p.id))}</td><td class="r n">${fM(p.cant, p.cant % 1 ? 2 : 0)}</td><td class="r n">${fM(p.valArs)}</td>
-        <td class="r n ${cl(p.d.ars)}">${p.id === 'ARS' ? '' : fmtPct(p.d.ars)}</td><td class="r n ${p.valUsd >= p.costoUsd ? 'bien' : 'mal'}">${p.costoUsd ? fmtPct((p.valUsd / p.costoUsd - 1) * 100) : '–'}</td>
-        <td class="r n">${fM(p.valArs / T.valArs * 100, 1)}%</td><td class="r">${p.id === 'ARS' ? '' : `<button class="lnk" data-analizar="${p.id}" type="button">Dejar análisis</button>`}</td></tr>`).join('')}</tbody></table></div>
+        <td class="r n ${cl(p.d.ars)}">${esARS(p.id) ? '' : fmtPct(p.d.ars)}</td><td class="r n ${p.valUsd >= p.costoUsd ? 'bien' : 'mal'}">${p.costoUsd ? fmtPct((p.valUsd / p.costoUsd - 1) * 100) : '–'}</td>
+        <td class="r n">${fM(p.valArs / T.valArs * 100, 1)}%</td><td class="r">${esARS(p.id) ? '' : `<button class="lnk" data-analizar="${p.id}" type="button">Dejar análisis</button>`}</td></tr>`).join('')}</tbody></table></div>
       <p class="fuente">${mv.length} movimientos · último ${mv[mv.length - 1].fecha.split('-').reverse().join('/')}</p>`;
     C.onclick = ev => { const b = ev.target.closest('[data-analizar]'); if (b) { PEST = 'notas'; $('det').querySelectorAll('.cta-tabs button').forEach(x => x.classList.toggle('on', x.dataset.p === 'notas')); pestana().then(() => { const f = $('fn'); f.activo.value = b.dataset.analizar; f.titulo.focus(); }); } };
     return;
   }
   if (PEST === 'notas') {
     const {data} = await SB.from('notas').select('*').eq('user_id', SEL).order('creado', {ascending: false});
-    const opciones = ['', 'USD', 'ARS', ...Object.keys(S).filter(esInvertible).sort((a, b) => tick(a).localeCompare(tick(b)))];
+    const opciones = ['', 'USD', 'USD_BILLETE', 'ARS', 'ARS_BILLETE', ...Object.keys(S).filter(esInvertible).sort((a, b) => tick(a).localeCompare(tick(b)))];
     C.innerHTML = `<form class="cta-form" id="fn"><h2>Nuevo análisis</h2><div class="cta-grid">
         <label class="ancho">Activo (opcional)<select name="activo">${opciones.map(id => `<option value="${id}">${id ? esc(nombreDe(id)) : 'General, sin activo'}</option>`).join('')}</select></label>
         <label class="ancho">Título<input name="titulo" required maxlength="140" placeholder="Ej.: AL30, conviene rotar a GD30"></label>
