@@ -801,3 +801,15 @@ html.es-app .por-cart{margin:0 0 14px}
 .adm .cta-kpis b{font-size:24px;white-space:nowrap}
 .cta-mon{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--gris2)}
 .cta-mon small{font-size:13px}
+/* Internacional: estado de Wall Street, punto en vivo y tabla de las 50 empresas */
+.vivo-ny{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:-6px 0 14px;font-size:13px;color:var(--gris2)}
+.vivo-ny:empty{display:none}
+.vivo-ny span:first-child{font-weight:600;color:var(--gris2)}.vivo-ny span.on{color:#1E9E5A}
+.vivo-ny .fu{font-size:12px;opacity:.8}
+.pto-vivo{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1E9E5A;margin-left:4px;vertical-align:middle;box-shadow:0 0 0 3px rgba(30,158,90,.18)}
+.t-acc th[data-ord]{cursor:pointer;user-select:none}
+.t-acc th[data-ord][data-on="desc"]::after{content:" ↓"}.t-acc th[data-ord][data-on="asc"]::after{content:" ↑"}
+.t-acc .rk{color:var(--gris2);font-size:12px}
+.t-acc .tk{font-size:13px;font-weight:700;color:var(--tinta);margin-right:4px}
+.t-acc .fh{display:block;font-size:11px;font-weight:400;margin-top:2px}
+@media (max-width:640px){.t-acc .nom a{font-size:13px}.vivo-ny .fu{display:none}}

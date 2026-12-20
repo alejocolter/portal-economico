@@ -110,7 +110,9 @@ SECCIONES_INT = [
      ["us_ipc_ia", "us_ipc_nucleo_ia"], []),
     ("bolsas", "Bolsas del mundo", "Wall Street, Europa, Japón y emergentes, con el Merval en dólares para comparar.",
      ["int_sp500", "int_nasdaq", "idx_merval_usd"], ["br_ibovespa", "idx_merval_usd"]),
-    ("monedas", "Monedas", "El dólar frente al mundo y las monedas de la región.",
+    ("us_acciones", "Las 50 empresas más grandes de EE.UU.", "Las acciones de mayor capitalización del S&P 500, con precio en vivo durante la rueda de Nueva York.",
+     ["us_acc_aapl", "us_acc_nvda", "us_acc_msft"], []),
+    ("monedas", "Monedas y bitcoin", "El dólar frente al mundo, las monedas de la región y bitcoin, que cotiza todos los días.",
      ["int_dxy"], []),
     ("commodities", "Materias primas", "Petróleo, metales y granos: los precios que definen buena parte de lo que exporta Argentina.",
      ["com_oro"], ["com_wti", "com_brent", "com_soja_cbot", "com_maiz_cbot", "com_trigo_cbot"]),
@@ -143,6 +145,8 @@ def frase_int(slug: str, meta: dict) -> str:
         if slug == "bolsas":
             return (f"El S&P 500 está en <b>{num(u('int_sp500'), 0)} puntos</b>: <b>{sg(vv('int_sp500', 'ytd'))}%</b> en el año "
                     f"y {sg(vv('int_sp500', 'anio'))}% en doce meses. El Merval en dólares lleva {sg(vv('idx_merval_usd', 'ytd'))}% en el año.")
+        if slug == "us_acciones":
+            return ""   # la frase se arma en la página con los precios en vivo
         if slug == "monedas":
             return (f"El índice dólar (DXY) está en <b>{num(u('int_dxy'))}</b>, {sg(vv('int_dxy', 'anio'))}% en doce meses. "
                     f"Un dólar vale <b>{num(u('int_brl'), 2)} reales</b> y un euro, <b>US$ {num(u('int_eurusd'), 3)}</b>.")
@@ -176,6 +180,8 @@ def construir(db: Path, salida: Path) -> None:
         meta[sid] = {"nombre": s.nombre, "unidad": unidad, "frecuencia": s.frecuencia,
                      "fuente": s.fuente_nombre or s.fuente, "descripcion": s.descripcion,
                      "seccion": s.categoria, "subtema": s.subtema}
+        if s.categoria == "Internacional" and s.extra.get("ticker"):
+            meta[sid]["ticker"] = s.extra["ticker"]
         if s.categoria in ("Mercados", "Provincias"):
             meta[sid].update({k: s.extra[k] for k in ("provincia", "region") if s.extra.get(k)})
             meta[sid].update({k: s.extra[k] for k in ("ticker", "ley", "vence", "emisor", "amortizacion", "flujo", "frec_meses")

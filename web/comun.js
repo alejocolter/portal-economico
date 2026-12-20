@@ -527,7 +527,7 @@ function aplicarVivo(id, valorN, pct, fuente, cuando) {
   const prev = isFinite(pct) ? valorN / (1 + pct / 100) : null;
   m.ultimo = valorN; m.vivo = `${fuente} ${cuando || ''}`.trim();
   if (prev != null) { const bp = m.unidad.toLowerCase().includes('puntos básicos'); m.var_ant = bp ? Math.round(valorN - prev) : pct; m.var = {...(m.var || {}), dia: pct}; }
-  try { const V = JSON.parse(localStorage.getItem('colter_vivo') || '{}'); V[id] = {t: Date.now(), m: {ultimo: m.ultimo, var_ant: m.var_ant, var: m.var, vivo: m.vivo}};
+  try { const V = JSON.parse(localStorage.getItem('colter_vivo') || '{}'); V[id] = {t: Date.now(), m: {ultimo: m.ultimo, var_ant: m.var_ant, var: m.var, vivo: m.vivo, fecha: m.fecha}};
     localStorage.setItem('colter_vivo', JSON.stringify(V)); } catch (e) { /* nada */ }
   return true;
 }
@@ -562,6 +562,44 @@ async function preciosIOL() {
   }
   return n > 0;
 }
+// Mercados del mundo (función "mundo" de Supabase, Yahoo Finance, un dato por minuto): las 50 empresas más grandes del
+// S&P 500, índices de Wall Street, rendimientos del Tesoro, bitcoin y futuros de fondos federales.
+const MUNDO_IDS = {'^GSPC': 'int_sp500', '^IXIC': 'int_nasdaq', '^DJI': 'int_dow', '^VIX': 'int_vix', 'DX-Y.NYB': 'int_dxy', 'BTC-USD': 'int_btc',
+  '^FVX': 'us_t5a', '^TNX': 'us_t10a', '^TYX': 'us_t30a'};
+let MUNDO = null;
+try { MUNDO = JSON.parse(localStorage.getItem('colter_mundo') || 'null'); } catch (e) { /* nada */ }
+const idMundo = sim => MUNDO_IDS[sim] || (S['us_acc_' + sim.toLowerCase().replace('-', '_')] ? 'us_acc_' + sim.toLowerCase().replace('-', '_') : null);
+const fechaNY = ts => new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York'}).format(new Date(ts * 1000));
+function aplicarMundo(id, x, hora) {
+  const m = S[id]; if (!m || !(x.p > 0)) return false;
+  const f = x.ts ? fechaNY(x.ts) : m.fecha;
+  if (m.fecha && f < m.fecha) return false;   // nunca un dato más viejo que el del portal
+  m._base ??= {ultimo: m.ultimo, var: {...(m.var || {})}};
+  const B = m._base, tasa = esTasa(m);
+  // En el año y en 12 meses: se mueven con el precio de hoy respecto del último cierre que tiene el portal
+  const mover = v => v == null ? null : tasa ? v + (x.p - B.ultimo) : ((1 + v / 100) * (x.p / B.ultimo) - 1) * 100;
+  m.ultimo = x.p; m.fecha = f; m.vivo = `Yahoo Finance ${hora}`;
+  m.var_ant = tasa ? x.c : x.v;
+  m.var = {...B.var, dia: m.var_ant, ytd: mover(B.var.ytd), anio: mover(B.var.anio), mes: mover(B.var.mes), semana: mover(B.var.semana)};
+  try { const V = JSON.parse(localStorage.getItem('colter_vivo') || '{}'); V[id] = {t: Date.now(), m: {ultimo: m.ultimo, var_ant: m.var_ant, var: m.var, vivo: m.vivo, fecha: m.fecha}};
+    localStorage.setItem('colter_vivo', JSON.stringify(V)); } catch (e) { /* nada */ }
+  return true;
+}
+async function preciosMundo() {
+  let d;
+  try { const r = await fetch(SUPA_URL + '/functions/v1/mundo'); if (!r.ok) return false; d = await r.json(); } catch (e) { return false; }
+  if (!d || !d.precios) return false;
+  MUNDO = d; try { localStorage.setItem('colter_mundo', JSON.stringify(d)); } catch (e) { /* nada */ }
+  const hora = new Date(d.t).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false});
+  let n = 0;
+  for (const [sim, x] of Object.entries(d.precios)) { const id = idMundo(sim); if (id) n += aplicarMundo(id, x, hora); }
+  document.dispatchEvent(new CustomEvent('mundo'));
+  return n > 0;
+}
+// Estado de Wall Street según Yahoo: PRE (antes de la apertura), REGULAR (abierta), POST y CLOSED
+const ESTADO_NY = {PRE: 'Preapertura', PREPRE: 'Preapertura', REGULAR: 'Abierto', POST: 'Fuera de hora', POSTPOST: 'Cerrado', CLOSED: 'Cerrado'};
+const quiereMundo = () => { const pag = location.pathname.split('/').pop() || 'index.html', id = new URLSearchParams(location.search).get('id');
+  return ['internacional.html', 'index.html'].includes(pag) || (pag === 'serie.html' && S[id]?.seccion === 'Internacional'); };
 async function enVivo() {
   if (enVivo.t) return; enVivo.t = 1;
   const num = x => parseFloat(String(x).replace(/\./g, '').replace(',', '.'));
@@ -576,6 +614,7 @@ async function enVivo() {
     if (dl.status === 'fulfilled' && S.dolar_blue) { const b = dl.value, ant = S.dolar_blue._cierre ??= S.dolar_blue.ultimo;
       ok = aplicarVivo('dolar_blue', +b.venta, (b.venta / ant - 1) * 100, 'DolarAPI', new Date(b.fechaActualizacion).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false})) || ok; }
     if (ruedaAbierta()) ok = (await preciosIOL()) || ok;
+    if (quiereMundo()) ok = (await preciosMundo()) || ok;
     if (ok) { VIVO.hora = new Date().toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false}); document.dispatchEvent(new CustomEvent('vivo')); document.dispatchEvent(new CustomEvent('cartera')); }
   };
   tick(); setInterval(tick, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });

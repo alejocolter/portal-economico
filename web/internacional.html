@@ -51,6 +51,7 @@
         <h1>El mundo, visto desde Argentina</h1>
         <a class="boton-desc" href="descargas/internacional-completa.xlsx" download>⇩ Descargar todas las series (Excel)</a>
       </div>
+      <div class="vivo-ny" id="vivo-ny"></div>
       <div class="heroes" id="heroes"></div>
       <div class="rotulo" style="margin-top:34px">SECCIONES</div>
       <div id="mosaico"></div>
@@ -68,6 +69,7 @@ armarCabecera();
 document.getElementById('fecha').textContent = P.fecha_txt;
 const I = P.internacional || {secciones: []};
 const pct = (v, m) => v == null ? '–' : variacion(v, m);
+const pb = v => v == null ? '–' : (Math.round(v * 100) > 0 ? '+' : Math.round(v * 100) < 0 ? '−' : '') + fmtN(Math.abs(Math.round(v * 100)), 0) + ' pb';
 const clase = v => v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '';
 // Unidad corta para las unidades que formatear() no abrevia
 const UC = {'USD por onza': 'US$/oz', 'USD por tonelada': 'US$/tn', 'USD por barril': 'US$/barril', 'USD por millón de BTU': 'US$/MMBTU',
@@ -77,17 +79,39 @@ const val = id => { const [v, u] = valor(id); return [v, u || UC[S[id].unidad] |
 const vars = id => { const m = S[id], v = m.var;   // diarias: día, en el año, 12 meses · mensuales: último mes, -, interanual
   return v ? [v.dia, v.ytd, v.anio] : [m.var_ant, null, m.var_ia]; };
 
-// ---------- números del día
-const fed = S.us_fed_techo;
-const HEROES = [
-  fed && {id: 'us_fed_techo', l: 'Tasa de la Fed', v: `${fmtN(fed.ultimo - 0.25, 2)}–${fmtN(fed.ultimo, 2)}`, u: '%', d: `rango objetivo · ${fechaTxt(fed.fecha, 'D')}`},
-  S.us_t10a && {id: 'us_t10a', l: 'Treasury a 10 años', v: fmtN(S.us_t10a.ultimo, 2), u: '%', d: `${pct(S.us_t10a.var_ia, S.us_t10a)} en un año`},
-  S.int_sp500 && {id: 'int_sp500', l: 'S&P 500', v: fmtN(S.int_sp500.ultimo, 0), u: 'pts', d: `${pct(S.int_sp500.var.dia, S.int_sp500)} en el día · ${pct(S.int_sp500.var.ytd, S.int_sp500)} en el año`},
-  S.int_dxy && {id: 'int_dxy', l: 'Índice dólar (DXY)', v: fmtN(S.int_dxy.ultimo, 2), u: 'pts', d: `${pct(S.int_dxy.var.anio, S.int_dxy)} en un año`},
-].filter(Boolean);
-document.getElementById('heroes').innerHTML = HEROES.map(h => `<a class="hero" href="${urlSerie(h.id)}" title="${esc(S[h.id].descripcion)}"><div class="l">${h.l}</div>
-  <div class="v n">${h.v}<small> ${h.u}</small></div><div class="d n">${h.d}</div>
-  <div class="fuente"><b>Fuente:</b> ${esc(S[h.id].fuente.split(',')[0].replace(/\s*\(.*\)/, ''))}</div></a>`).join('');
+// ---------- números del día (se vuelven a pintar con cada dato en vivo)
+function pintarHeroes() {
+  const fed = S.us_fed_techo, sp = S.int_sp500, bt = S.int_btc, t10 = S.us_t10a;
+  const HEROES = [
+    fed && {id: 'us_fed_techo', l: 'Tasa de la Fed', v: `${fmtN(fed.ultimo - 0.25, 2)}–${fmtN(fed.ultimo, 2)}`, u: '%', d: esperaFed() || `rango objetivo · ${fechaTxt(fed.fecha, 'D')}`},
+    t10 && {id: 'us_t10a', l: 'Treasury a 10 años', v: fmtN(t10.ultimo, 2), u: '%', d: `<span class="${clase(t10.var_ant)}">${pb(t10.var_ant)}</span> en el día · ${pb(t10.var_ia)} en un año`},
+    sp && {id: 'int_sp500', l: 'S&P 500', v: fmtN(sp.ultimo, 0), u: 'pts', d: `<span class="${clase(sp.var.dia)}">${pct(sp.var.dia, sp)}</span> en el día · ${pct(sp.var.ytd, sp)} en el año`},
+    bt && {id: 'int_btc', l: 'Bitcoin', v: fmtN(bt.ultimo, 0), u: 'US$', d: `<span class="${clase(bt.var.dia)}">${pct(bt.var.dia, bt)}</span> en 24 h · ${pct(bt.var.anio, bt)} en un año`},
+  ].filter(Boolean);
+  document.getElementById('heroes').innerHTML = HEROES.map(h => `<a class="hero" href="${urlSerie(h.id)}" title="${esc(S[h.id].descripcion)}"><div class="l">${h.l}${S[h.id].vivo ? ' <i class="pto-vivo" title="En vivo"></i>' : ''}</div>
+    <div class="v n">${h.v}<small> ${h.u}</small></div><div class="d n">${h.d}</div>
+    <div class="fuente"><b>Fuente:</b> ${esc(S[h.id].vivo || S[h.id].fuente.split(',')[0].replace(/\s*\(.*\)/, ''))}</div></a>`).join('');
+}
+// Estado de Wall Street y hora del último dato en vivo
+function pintarEstado() {
+  const el = document.getElementById('vivo-ny'); if (!MUNDO) { el.innerHTML = ''; return; }
+  const e = MUNDO.estado || 'CLOSED', ab = e === 'REGULAR', hora = new Date(MUNDO.t).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false});
+  el.innerHTML = `<span class="${ab ? 'on' : ''}">● Wall Street: ${ESTADO_NY[e] || e}</span><span>Precios en vivo de las ${hora} h · se actualizan cada minuto${ab ? '' : ' (bitcoin cotiza todos los días)'}</span><span class="fu">Yahoo Finance · rueda de Nueva York de 11:30 a 18 h de Argentina</span>`;
+}
+// Tasa que espera el mercado: futuros de fondos federales (100 − precio)
+const MESL = 'FGHJKMNQUVXZ';
+function futurosFed() {
+  if (!MUNDO || !MUNDO.futuros) return [];
+  return MUNDO.futuros.map(sim => { const x = MUNDO.precios[sim]; if (!x) return null;
+    const mes = MESL.indexOf(sim[2]), anio = 2000 + +sim.slice(3, 5);
+    return {sim, mes, anio, l: `${MESES[mes]}-${String(anio).slice(2)}`, tasa: 100 - x.p}; }).filter(Boolean);
+}
+function esperaFed() {
+  const F = futurosFed(), fed = S.us_fed_techo; if (F.length < 7 || !fed) return '';
+  const f = F[6], d = f.tasa - (S.us_effr ? S.us_effr.ultimo : fed.ultimo - 0.125);
+  return `El mercado espera ${fmtN(f.tasa, 2)}% para ${f.l} (${d >= 0 ? '+' : '−'}${fmtN(Math.abs(d * 100), 0)} pb)`;
+}
+pintarHeroes();
 const NUM = k => String(k + 1).padStart(2, '0');
 document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Resumen</a>' +
   I.secciones.map((s, k) => `<a href="#${s.slug}" data-sec="${s.slug}"><span class="num-i">${NUM(k)} · </span>${esc(s.nombre)}</a>`).join('');
@@ -102,12 +126,38 @@ function filaHTML(id) {
     <td class="r val n">${v} <span class="u">${esc(u)}</span></td><td class="r n oc ${clase(a)}">${pct(a, m)}</td><td class="r n oc ${clase(b)}">${pct(b, m)}</td>
     <td class="r n ${clase(c)}">${pct(c, m)}</td><td class="r fe oc">${fechaTxt(m.fecha, m.frecuencia)}</td><td class="r mas">Ver serie ›</td></tr>`;
 }
+// Las 50 más grandes: orden por capitalización de la última consulta en vivo (o el del catálogo si todavía no hay)
+const ACC = I.secciones.find(s => s.slug === 'us_acciones');
+const idAcc = sim => 'us_acc_' + sim.toLowerCase().replace('-', '_');
+const ordenAcc = () => ((MUNDO && MUNDO.top && MUNDO.top.length) ? MUNDO.top.map(idAcc).filter(id => S[id]) : (ACC ? ACC.series : [])).slice(0, 50);
+const capDe = id => MUNDO && MUNDO.precios[S[id].ticker] ? MUNDO.precios[S[id].ticker].cap : null;
+const fmtCap = v => v == null ? '–' : v >= 1e12 ? `US$ ${fmtN(v / 1e12, 2)} billones` : `US$ ${fmtN(v / 1e9, 0)} mil M`;
+let ordenT = {k: 'cap', asc: false};
+function filaAcc(id, k) {
+  const m = S[id], v = m.var || {}, x = MUNDO && MUNDO.precios[m.ticker], fh = x && (MUNDO.estado === 'PRE' || MUNDO.estado === 'PREPRE' ? (x.pre && ['Pre', x.pre, x.prev]) : MUNDO.estado !== 'REGULAR' && x.post && ['Post', x.post, x.postv]);
+  return `<tr class="fila" data-id="${id}"><td class="r n rk">${k + 1}</td><th scope="row" class="nom"><a href="${urlSerie(id)}"><b class="tk">${esc(m.ticker)}</b> ${esc(m.nombre.replace(/\s*\([^)]*\)\s*$/, ''))}</a></th>
+    <td class="r val n">${fmtN(m.ultimo, 2)}${fh ? `<span class="fu fh">${fh[0]}: ${fmtN(fh[1], 2)} <span class="${clase(fh[2])}">${pct(fh[2], m)}</span></span>` : ''}</td>
+    <td class="r n ${clase(v.dia)}">${pct(v.dia, m)}</td><td class="r n oc ${clase(v.ytd)}">${pct(v.ytd, m)}</td><td class="r n oc ${clase(v.anio)}">${pct(v.anio, m)}</td>
+    <td class="r n oc">${fmtCap(capDe(id))}</td></tr>`;
+}
+function tablaAcc() {
+  if (!ACC) return; const ids = ordenAcc(), pos = Object.fromEntries(ids.map((id, k) => [id, k]));
+  const val = {cap: id => capDe(id) ?? -pos[id], dia: id => S[id].var?.dia, ytd: id => S[id].var?.ytd, anio: id => S[id].var?.anio, precio: id => S[id].ultimo, nom: id => S[id].ticker};
+  const L = ids.slice().sort((a, b) => { const x = val[ordenT.k](a), y = val[ordenT.k](b); if (x == null) return 1; if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * (ordenT.asc ? 1 : -1); });
+  document.getElementById('t-acc').innerHTML = L.map(id => filaAcc(id, pos[id])).join('');
+  document.querySelectorAll('[data-ord]').forEach(th => th.dataset.on = th.dataset.ord === ordenT.k ? (ordenT.asc ? 'asc' : 'desc') : '');
+  const conDia = ids.filter(id => S[id].var?.dia != null), suben = conDia.filter(id => S[id].var.dia > 0).length;
+  const mej = conDia.slice().sort((a, b) => S[b].var.dia - S[a].var.dia), g = id => `<b>${S[id].ticker}</b> (${pct(S[id].var.dia, S[id])})`;
+  document.getElementById('frase-acc').innerHTML = conDia.length ? `En la última rueda subieron <b>${suben}</b> de las ${ids.length}. La que más subió fue ${g(mej[0])} y la que más bajó, ${g(mej[mej.length - 1])}.`
+    + (capDe(ids[0]) ? ` La más grande es <b>${esc(S[ids[0]].nombre.replace(/\s*\(.*$/, ''))}</b>, que vale ${fmtCap(capDe(ids[0]))}.` : '') : '';
+}
 document.getElementById('temas').innerHTML = I.secciones.map((s, k) => {
   const f0 = S[s.grafico[0]].frecuencia;
-  estado[s.slug] = {sel: s.grafico.slice(), per: f0 === 'D' ? '1A' : '5A', tr: s.slug === 'bolsas' && s.grafico.length > 1 ? 'Base 100' : 'Nivel'};
+  estado[s.slug] = {sel: s.grafico.slice(), per: f0 === 'D' ? '1A' : '5A', tr: ['bolsas', 'us_acciones'].includes(s.slug) && s.grafico.length > 1 ? 'Base 100' : 'Nivel'};
   return `<section class="tema" id="${s.slug}">
     <div class="tema-cab"><span class="num">${NUM(k)}</span><h2>${esc(s.nombre)}</h2><span class="intro">${esc(s.intro)}</span></div>
-    ${s.frase ? `<p class="frase">${s.frase}</p>` : ''}
+    ${s.slug === 'us_acciones' ? '<p class="frase" id="frase-acc"></p>' : s.frase ? `<p class="frase">${s.frase}</p>` : ''}
     <div class="controles">
       <div class="chips" data-chips="${s.slug}"></div>
       <div class="seg" data-per="${s.slug}">${Object.keys(PERIODOS).map(p => `<button data-p="${p}">${p}</button>`).join('')}</div>
@@ -116,19 +166,27 @@ document.getElementById('temas').innerHTML = I.secciones.map((s, k) => {
     <div class="grafico"><canvas id="g-${s.slug}" aria-label="Gráfico de ${esc(s.nombre)}" role="img"></canvas></div>
     <div class="aviso" id="a-${s.slug}"></div>
     <div class="fuente" id="f-${s.slug}"></div>
+    ${s.slug === 'us_acciones' ? `<div class="tabla-wrap"><table class="t t-acc"><thead><tr><th scope="col" class="r" style="width:5%">#</th><th scope="col" data-ord="nom" style="width:31%">EMPRESA</th>
+      <th scope="col" class="r" data-ord="precio" style="width:16%">PRECIO (US$)</th><th scope="col" class="r" data-ord="dia" style="width:10%">DÍA</th><th scope="col" class="r oc" data-ord="ytd" style="width:11%">EN EL AÑO</th>
+      <th scope="col" class="r oc" data-ord="anio" style="width:11%">12 MESES</th><th scope="col" class="r oc" data-ord="cap" style="width:16%">CAPITALIZACIÓN</th></tr></thead><tbody id="t-acc"></tbody></table></div>
+      <div class="fuente">Las 50 de mayor capitalización entre las más grandes del S&P 500, según la última consulta. Tocá un encabezado para ordenar. Fuente: Yahoo Finance; la historia diaria de cada acción está en su página.</div>` : `
     <div class="tabla-wrap"><table class="t"><thead><tr><th scope="col" style="width:36%">SERIE</th><th scope="col" class="r" style="width:17%">ÚLTIMO DATO</th>
       <th scope="col" class="r oc" style="width:10%" title="Diarias: variación del día · mensuales: contra el mes anterior">ÚLT. VAR.</th><th scope="col" class="r oc" style="width:10%">EN EL AÑO</th>
       <th scope="col" class="r" style="width:10%">12 MESES</th><th scope="col" class="r oc" style="width:10%">FECHA</th><th scope="col" class="r" style="width:7%"></th></tr></thead>
-      <tbody>${s.series.map(filaHTML).join('')}</tbody></table></div>
+      <tbody data-tb="${s.slug}">${s.series.map(filaHTML).join('')}</tbody></table></div>`}
     ${s.slug === 'us_tasas' && I.curva ? `<div class="rotulo" style="margin-top:28px">CURVA DE RENDIMIENTOS DEL TESORO DE ESTADOS UNIDOS · ${fechaTxt(I.curva.fecha, 'D')}</div>
       <div class="grafico" style="height:280px"><canvas id="g-curva" role="img" aria-label="Rendimiento de los bonos del Tesoro de Estados Unidos según el plazo, hoy, hace un mes y hace un año"></canvas></div>
       <div class="fuente">Rendimiento de cada plazo hoy, hace un mes y hace un año. Cuando los plazos cortos rinden más que los largos, la curva está invertida. Fuente: Tesoro de Estados Unidos.</div>` : ''}
+    ${s.slug === 'us_tasas' ? `<div id="fed-esp" hidden><div class="rotulo" style="margin-top:28px">LO QUE EL MERCADO ESPERA DE LA FED · EN VIVO</div>
+      <p class="frase" id="fed-frase" style="font-size:16px"></p>
+      <div class="grafico" style="height:260px"><canvas id="g-fed" role="img" aria-label="Tasa de fondos federales esperada para cada mes según los futuros"></canvas></div>
+      <div class="fuente">Tasa promedio de fondos federales que descuenta el mercado para cada mes, calculada como 100 menos el precio del futuro de 30 días (CME, vía Yahoo Finance). La banda es el rango que fijó la Fed hoy.</div></div>` : ''}
     <div class="desc"><span>⇩ Todas las series internacionales</span><a href="descargas/internacional-completa.xlsx" download>Excel</a></div>
   </section>`;
 }).join('');
 document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Datos al ${P.actualizado}.
   Fuentes: Reserva Federal de Nueva York, Tesoro de Estados Unidos, Oficina de Estadísticas Laborales (vía FRED), Banco Central de Brasil e IBGE, y Yahoo Finance para bolsas, monedas y materias primas.
-  Los precios de mercado son de cierre de cada rueda. Cada serie indica su fuente. Esta página es de uso informativo.`;
+  Bolsas, acciones, bonos del Tesoro, bitcoin y futuros de la Fed se actualizan cada minuto mientras la página está abierta; la historia de cada serie es de cierre diario. Cada serie indica su fuente. Esta página es de uso informativo.`;
 
 // ---------- curva del Tesoro
 function curva() {
@@ -142,13 +200,32 @@ function curva() {
       scales: {x: {grid: {display: false}, ticks: {color: '#8C97AB'}}, y: {grid: {color: '#EEF1F5'}, ticks: {color: '#8C97AB', callback: v => fmtN(v, 1) + '%'}}}}});
 }
 
+let gFed = null;
+function graficoFed() {
+  const F = futurosFed(), box = document.getElementById('fed-esp'), fed = S.us_fed_techo; if (!box || F.length < 3 || !fed) return;
+  box.hidden = false;
+  const hoy = S.us_effr ? S.us_effr.ultimo : fed.ultimo - 0.125, ult = F[F.length - 1], max = F.reduce((a, b) => b.tasa > a.tasa ? b : a), min = F.reduce((a, b) => b.tasa < a.tasa ? b : a);
+  const mov = ult.tasa - hoy, cuartos = Math.round(mov / 0.25);
+  document.getElementById('fed-frase').innerHTML = `Hoy la tasa efectiva está en <b>${fmtN(hoy, 2)}%</b>. Para ${ult.l} el mercado descuenta <b>${fmtN(ult.tasa, 2)}%</b>: `
+    + (Math.abs(cuartos) >= 1 ? `el equivalente a <b>${Math.abs(cuartos)} ${cuartos > 0 ? 'suba' : 'baja'}${Math.abs(cuartos) > 1 ? 's' : ''} de 0,25 puntos</b> en los próximos doce meses.` : 'prácticamente sin cambios en los próximos doce meses.')
+    + (max.tasa - min.tasa > 0.2 ? ` El punto más ${mov >= 0 ? 'alto' : 'bajo'} del camino es ${fmtN((mov >= 0 ? max : min).tasa, 2)}% en ${(mov >= 0 ? max : min).l}.` : '');
+  const banda = (v, l) => ({label: l, data: F.map(() => v), borderColor: 'rgba(140,151,171,.7)', borderDash: [4, 4], borderWidth: 1, pointRadius: 0});
+  const cfg = {type: 'line', data: {labels: F.map(f => f.l), datasets: [
+      {label: 'Tasa esperada', data: F.map(f => +f.tasa.toFixed(3)), borderColor: COLORES[0], backgroundColor: COLORES[0], borderWidth: 2.5, pointRadius: 3, tension: .2},
+      banda(fed.ultimo, 'Techo del rango actual'), banda(fed.ultimo - 0.25, 'Piso del rango actual')]},
+    options: {maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
+      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Schibsted Grotesk', size: 12}}}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 2)}%`}}},
+      scales: {x: {grid: {display: false}, ticks: {color: '#8C97AB'}}, y: {grid: {color: '#EEF1F5'}, ticks: {color: '#8C97AB', callback: v => fmtN(v, 2) + '%'}}}}};
+  if (gFed) { gFed.data = cfg.data; gFed.update(); } else gFed = new Chart(document.getElementById('g-fed'), cfg);
+}
+
 // ---------- gráficos de cada sección
 const graficos = {};
 async function dibujar(slug) {
   const s = I.secciones.find(x => x.slug === slug), e = estado[slug];
   document.querySelectorAll(`[data-per="${slug}"] button`).forEach(b => b.classList.toggle('on', b.dataset.p === e.per));
   document.querySelectorAll(`[data-tr="${slug}"] button`).forEach(b => b.classList.toggle('on', b.dataset.t === e.tr));
-  document.querySelector(`[data-chips="${slug}"]`).innerHTML = s.series.map(id => {
+  document.querySelector(`[data-chips="${slug}"]`).innerHTML = (slug === 'us_acciones' ? [...new Set([...ordenAcc().slice(0, 10), ...e.sel])] : s.series).map(id => {
     const k = e.sel.indexOf(id);
     return `<button class="chip ${k >= 0 ? 'on' : ''}" data-chip="${id}">${k >= 0 ? `<i style="background:${COLORES[k % COLORES.length]}"></i>` : ''}${esc(S[id].nombre)}</button>`;
   }).join('');
@@ -158,7 +235,7 @@ async function dibujar(slug) {
   graficos[slug] = crearGrafico(document.getElementById('g-' + slug), series, {tr: e.tr, desde, previo: graficos[slug]});
   document.getElementById('a-' + slug).textContent = graficos[slug].$unidades.length > 2 ? 'Las series elegidas tienen más de dos unidades distintas: probá "Base 100" para compararlas.' : '';
   document.getElementById('f-' + slug).innerHTML = '<b>Fuente:</b> ' + esc([...new Set(e.sel.map(id => S[id].fuente))].join(' · '));
-  if (slug === 'us_tasas') curva();
+  if (slug === 'us_tasas') { curva(); graficoFed(); }
 }
 const vistos = new Set();
 const obsG = new IntersectionObserver(ents => ents.forEach(en => {
@@ -182,10 +259,22 @@ document.addEventListener('click', ev => {
 });
 // Resumen: mosaico de secciones y pestañas
 document.getElementById('mosaico').innerHTML = mosaicoHTML(I.secciones.map((sec, k) => {
-  const id = sec.grafico[0], [v, u] = val(id);
+  const id = sec.slug === 'us_acciones' ? ordenAcc()[0] : sec.grafico[0], [v, u] = val(id);
   return {id: sec.slug, num: NUM(k), nombre: sec.nombre, desc: sec.intro.split(/[.:]/)[0],
           dato: `${esc(S[id].nombre)}: <b>${v}</b> <span class="u">${esc(u)}</span>`};
 }));
+document.addEventListener('click', ev => {
+  const th = ev.target.closest('[data-ord]'); if (!th) return;
+  ordenT = ordenT.k === th.dataset.ord ? {k: th.dataset.ord, asc: !ordenT.asc} : {k: th.dataset.ord, asc: th.dataset.ord === 'nom'}; tablaAcc();
+});
+// Datos en vivo: cada minuto se repintan las cifras, las tablas, el estado de Wall Street y la tasa esperada de la Fed
+function refrescar() {
+  pintarHeroes(); pintarEstado(); tablaAcc();
+  document.querySelectorAll('[data-tb]').forEach(tb => { const s = I.secciones.find(x => x.slug === tb.dataset.tb); tb.innerHTML = s.series.map(filaHTML).join(''); });
+  if (vistos.has('us_tasas')) graficoFed();
+}
+document.addEventListener('mundo', refrescar);
+pintarEstado(); tablaAcc();
 pestanas();
 </script>
 </body>
