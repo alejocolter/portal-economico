@@ -122,7 +122,7 @@ document.getElementById('pie-indice').innerHTML = `Datos al ${P.actualizado}<br>
 const estado = {};
 function filaHTML(id) {
   const m = S[id], [v, u] = val(id), [a, b, c] = vars(id);
-  return `<tr class="fila" data-id="${id}"><th scope="row" class="nom"><a href="${urlSerie(id)}">${esc(m.nombre)}</a><span class="fu"><b>Fuente:</b> ${esc(m.fuente)}</span><span class="fu solo-movil">Dato de ${fechaTxt(m.fecha, m.frecuencia)}</span></th>
+  return `<tr class="fila" data-id="${id}"><th scope="row" class="nom"><a href="${urlSerie(id)}">${esc(m.nombre)}</a>${btnActivo(id)}<span class="fu"><b>Fuente:</b> ${esc(m.fuente)}</span><span class="fu solo-movil">Dato de ${fechaTxt(m.fecha, m.frecuencia)}</span></th>
     <td class="r val n">${v} <span class="u">${esc(u)}</span></td><td class="r n oc ${clase(a)}">${pct(a, m)}</td><td class="r n oc ${clase(b)}">${pct(b, m)}</td>
     <td class="r n ${clase(c)}">${pct(c, m)}</td><td class="r fe oc">${fechaTxt(m.fecha, m.frecuencia)}</td><td class="r mas">Ver serie ›</td></tr>`;
 }
@@ -135,7 +135,7 @@ const fmtCap = v => v == null ? '–' : v >= 1e12 ? `US$ ${fmtN(v / 1e12, 2)} bi
 let ordenT = {k: 'cap', asc: false};
 function filaAcc(id, k) {
   const m = S[id], v = m.var || {}, x = MUNDO && MUNDO.precios[m.ticker], fh = x && (MUNDO.estado === 'PRE' || MUNDO.estado === 'PREPRE' ? (x.pre && ['Pre', x.pre, x.prev]) : MUNDO.estado !== 'REGULAR' && x.post && ['Post', x.post, x.postv]);
-  return `<tr class="fila" data-id="${id}"><td class="r n rk">${k + 1}</td><th scope="row" class="nom"><a href="${urlSerie(id)}"><b class="tk">${esc(m.ticker)}</b> ${esc(m.nombre.replace(/\s*\([^)]*\)\s*$/, ''))}</a></th>
+  return `<tr class="fila" data-id="${id}"><td class="r n rk">${k + 1}</td><th scope="row" class="nom"><a href="${urlSerie(id)}"><b class="tk">${esc(m.ticker)}</b> ${esc(m.nombre.replace(/\s*\([^)]*\)\s*$/, ''))}</a>${btnActivo(id)}</th>
     <td class="r val n">${fmtN(m.ultimo, 2)}${fh ? `<span class="fu fh">${fh[0]}: ${fmtN(fh[1], 2)} <span class="${clase(fh[2])}">${pct(fh[2], m)}</span></span>` : ''}</td>
     <td class="r n ${clase(v.dia)}">${pct(v.dia, m)}</td><td class="r n oc ${clase(v.ytd)}">${pct(v.ytd, m)}</td><td class="r n oc ${clase(v.anio)}">${pct(v.anio, m)}</td>
     <td class="r n oc">${fmtCap(capDe(id))}</td></tr>`;

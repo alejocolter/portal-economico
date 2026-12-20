@@ -151,7 +151,7 @@ function crearGrafico(canvas, series, {tr = 'Nivel', desde, barras = false, prev
 function armarCabecera() {
   const sub = document.querySelector('.subnav div'), pag = location.pathname.split('/').pop();
   if (sub && !sub.querySelector('.der')) sub.insertAdjacentHTML('beforeend', `<span class="der"></span>` +
-    [['calendario.html', 'Calendario'], ['glosario.html', 'Glosario']].map(([h, l]) => `<a href="${h}" class="${pag === h ? 'on' : ''}">${l}</a>`).join(''));
+    [['lista.html', 'Mi lista'], ['calendario.html', 'Calendario'], ['glosario.html', 'Glosario']].map(([h, l]) => `<a href="${h}" class="${pag === h ? 'on' : ''}">${l}</a>`).join(''));
   const barra = document.querySelector('header.top .barra');
   if (barra && !document.getElementById('tema')) {
     const ses = sesionLocal(), nom = ses ? (ses.user.user_metadata?.full_name || ses.user.email || '?') : '';
@@ -286,16 +286,17 @@ async function sincronizarFavoritos() {
     const {data, error} = await sb.from('favoritos').select('serie_id').eq('user_id', uid); if (error) return;
     const rem = data.map(r => r.serie_id), loc = favoritos(), faltan = loc.filter(id => !rem.includes(id));
     if (faltan.length) await sb.from('favoritos').upsert(faltan.map(serie_id => ({user_id: uid, serie_id})));
-    localStorage.setItem('colter_favs', JSON.stringify([...new Set([...loc, ...rem])].filter(id => S[id]).slice(0, 60)));
+    localStorage.setItem('colter_favs', JSON.stringify([...new Set([...loc, ...rem])].filter(id => S[id] || esMk(id)).slice(0, 100)));
   } catch (e) { /* sin conexión: queda lo local */ }
 }
 function registrarHistorial(tipo, valor) {
   const ses = sesionLocal(); if (!ses || !valor) return;
   supa().then(sb => sb.from('historial').insert({user_id: ses.user.id, tipo, valor: String(valor).slice(0, 200)})).catch(() => {});
 }
-function favoritos() { try { return JSON.parse(localStorage.getItem('colter_favs') || '[]').filter(id => S[id]); } catch (e) { return []; } }
+function favoritos() { try { return JSON.parse(localStorage.getItem('colter_favs') || '[]').filter(id => S[id] || /^mk_/.test(id)); } catch (e) { return []; } }
 function alternarFavorito(id) { const f = favoritos(), k = f.indexOf(id); if (k >= 0) f.splice(k, 1); else f.unshift(id);
-  try { localStorage.setItem('colter_favs', JSON.stringify(f.slice(0, 60))); } catch (e) { /* nada */ }
+  try { localStorage.setItem('colter_favs', JSON.stringify(f.slice(0, 100))); } catch (e) { /* nada */ }
+  document.dispatchEvent(new CustomEvent('favoritos'));
   const ses = sesionLocal();
   if (ses) supa().then(sb => k < 0 ? sb.from('favoritos').upsert({user_id: ses.user.id, serie_id: id}) : sb.from('favoritos').delete().eq('user_id', ses.user.id).eq('serie_id', id)).catch(() => {});
   return k < 0; }
@@ -307,13 +308,14 @@ const CLASES = {acc_: ['accion', 'Acción'], ced_: ['cedear', 'CEDEAR'], sob_: [
 // Universo completo de acciones y CEDEARs que cotizan (IOL): los que no están en el catálogo del portal se cargan como mk_SIMBOLO.
 // Se guarda en el navegador para valuar al instante y se renueva cada 10 minutos (cada minuto durante la rueda).
 let UNIV = {};
-try { const u = JSON.parse(localStorage.getItem('colter_univ') || 'null'); if (u && u.X) UNIV = u.X; } catch (e) { /* nada */ }
+try { const u = JSON.parse(localStorage.getItem('colter_univ') || 'null'); if (u && u.X) UNIV = u.X; if (u && u.v !== 2) localStorage.removeItem('colter_univ'); } catch (e) { /* nada */ }
 function guardarUniverso(X) {
   const U = {};
   // Acciones y CEDEARs con nombre (se pueden cargar en el portfolio); del resto, precio y moneda para cotejar especies D y C
-  for (const [k, v] of Object.entries(X)) U[k] = v.k === 'acciones' || v.k === 'cedears' ? {p: v.p, v: v.v, n: v.n, m: v.m, k: v.k} : {p: v.p, v: v.v, m: v.m, k: v.k};
+  // Las especies en pesos guardan el nombre (se pueden seguir y cargar en el portfolio); las D y C, solo precio y moneda
+  for (const [k, v] of Object.entries(X)) U[k] = v.m === 'ARS' ? {p: v.p, v: v.v, n: v.n, m: v.m, k: v.k} : {p: v.p, v: v.v, m: v.m, k: v.k};
   if (!Object.keys(U).length) return;
-  UNIV = U; try { localStorage.setItem('colter_univ', JSON.stringify({t: Date.now(), X: U})); } catch (e) { /* nada */ }
+  UNIV = U; try { localStorage.setItem('colter_univ', JSON.stringify({t: Date.now(), v: 2, X: U})); } catch (e) { /* nada */ }
 }
 async function cargarUniverso(forzar = false) {
   try { const u = JSON.parse(localStorage.getItem('colter_univ') || 'null'); if (!forzar && u && Date.now() - u.t < 6e5) return UNIV; } catch (e) { /* nada */ }
@@ -321,6 +323,12 @@ async function cargarUniverso(forzar = false) {
   return UNIV;
 }
 const esMk = id => /^mk_/.test(id);
+const kMk = id => (UNIV[id.slice(3)] || {}).k;
+// Activos de BYMA (tienen especies en pesos, MEP y cable): los del catálogo de Finanzas y los del universo de IOL
+const esByma = id => esMk(id) || /^(acc|ced|sob|cer|on|let)_/.test(id);
+const esOnId = id => /^on_/.test(id) || (esMk(id) && kMk(id) === 'obligaciones_negociables');
+// Moneda en que cotiza una serie: la que indica el catálogo o, si no, la de su unidad (USD por onza, USD…)
+const monedaDe = id => { if (esMk(id)) return 'ARS'; const m = S[id]; return !m ? 'ARS' : m.moneda || (/^USD\b/.test(m.unidad || '') ? 'USD' : 'ARS'); };
 // Especie real según la moneda en que se mira: pesos (AAPL, AL30, YMCXO), dólar MEP (AAPLD, AL30D, YMCXD) o cable (AAPLC, AL30C, YMCXC).
 // Se coteja contra las especies que cotizan; si la variante no existe (por ejemplo un bono CER en dólares) devuelve null.
 function especie(raiz, mon, on = false) {
@@ -332,30 +340,36 @@ function especie(raiz, mon, on = false) {
   return hay(raiz + suf) ? raiz + suf : null;
 }
 // Raíz (ticker sin la letra de la moneda) de una serie del portal o de un activo cargado
-const raizDe = id => esMk(id) ? id.slice(3) : ((S[id]?.nombre || '').match(/\(([A-Z0-9]+)\)\s*$/) || [])[1] || id.replace(/^[a-z]+_/, '').replace(/_(usd|ars)$/, '').toUpperCase();
+const raizDe = id => esMk(id) ? (esOnId(id) ? id.slice(3).replace(/O$/, '') : id.slice(3)) : ((S[id]?.nombre || '').match(/\(([A-Z0-9]+)\)\s*$/) || [])[1] || id.replace(/^[a-z]+_/, '').replace(/_(usd|ars)$/, '').toUpperCase();
 // Ticker a mostrar para una serie según la moneda: si no hay especie en esa moneda, queda la raíz
-const tickerEn = (id, mon) => especie(raizDe(id), mon, /^on_/.test(id)) || raizDe(id);
+const tickerEn = (id, mon) => (esByma(id) && especie(raizDe(id), mon, esOnId(id))) || raizDe(id);
 // Precio real de la especie en dólares (D o C) si cotiza; si no, null
-const precioEspecie = (id, mon) => { const s = especie(raizDe(id), mon, /^on_/.test(id)); return s && UNIV[s] && UNIV[s].m === 'USD' ? UNIV[s].p : null; };
+const precioEspecie = (id, mon) => { if (!esByma(id)) return null; const s = especie(raizDe(id), mon, esOnId(id)); return s && UNIV[s] && UNIV[s].m === 'USD' ? UNIV[s].p : null; };
 const simMk = id => id.slice(3);
-const claseDe = id => id === 'USD' ? 'dolar' : id === 'ARS' ? 'efectivo' : esMk(id) ? (UNIV[simMk(id)]?.k === 'cedears' ? 'cedear' : 'accion') : (CLASES[Object.keys(CLASES).find(p => id.startsWith(p))] || ['otro'])[0];
-const esBono = id => /^(sob_|cer_|on_)/.test(id);
-const esInvertible = id => (/^(acc_|ced_|sob_|cer_|on_)/.test(id) && !/_(usd|ars)$/.test(id)) || esMk(id);
+// Clases de IOL: acciones, cedears, bonos, obligaciones_negociables y letras
+const KMK = {acciones: ['accion', 'Acción'], cedears: ['cedear', 'CEDEAR'], bonos: ['bono', 'Bono'], obligaciones_negociables: ['on', 'Obligación negociable'], letras: ['letra', 'Letra']};
+const claseDe = id => id === 'USD' ? 'dolar' : id === 'ARS' ? 'efectivo' : esMk(id) ? (KMK[kMk(id)] || ['accion'])[0] : /^us_acc_/.test(id) ? 'accion'
+  : (CLASES[Object.keys(CLASES).find(p => id.startsWith(p))] || ['otro'])[0];
+// Bonos, ONs y letras cotizan cada 100 de valor nominal
+const esBono = id => /^(sob_|cer_|on_)/.test(id) || (esMk(id) && ['bonos', 'obligaciones_negociables', 'letras'].includes(kMk(id)));
+// Lo que se puede cargar en el portfolio: todo lo que se compra y se vende en un mercado
+const esInvertible = id => (/^(acc_|ced_|sob_|cer_|on_)/.test(id) && !/_(usd|ars)$/.test(id)) || esMk(id) || /^(us_acc_|com_)/.test(id) || id === 'int_btc';
 const baseInvertible = id => id.replace(/_(usd|ars)$/, '');
 const tick = id => esMk(id) ? simMk(id) : (S[id]?.nombre.match(/\(([^)]+)\)\s*$/) || [])[1] || id.replace(/^[a-z]+_/, '');
 const nombreLimpio = n => String(n || '').replace(/^Cedear\s+/i, '');
-const nombreDe = id => id === 'USD' ? 'Dólares' : id === 'ARS' ? 'Pesos' : esMk(id) ? `${simMk(id)} · ${nombreLimpio(UNIV[simMk(id)]?.n) || 'sin cotización'}` : `${tick(id)} · ${(S[id]?.nombre || id).replace(/\s*\([^)]*\)\s*$/, '')}`;
+const nombreDe = id => id === 'USD' ? 'Dólares' : id === 'ARS' ? 'Pesos' : esMk(id) ? `${simMk(id)} · ${nombreLimpio(UNIV[simMk(id)]?.n) || 'sin cotización'}` : `${tickDe(id)} · ${(S[id]?.nombre || id).replace(/\s*\([^)]*\)\s*$/, '')}`;
 const MEP = () => S.dolar_mep.ultimo;
 // Especie en dólares (D) de una acción o CEDEAR: PAMP → PAMPD, YPFD → YPFDD
 const simD = sym => UNIV[sym + 'D'] ? sym + 'D' : null;
 function precioActual(id) {
   if (id === 'USD') return {ars: MEP(), usd: 1};
   if (id === 'ARS') return {ars: 1, usd: 1 / MEP()};
-  if (esMk(id)) { const x = UNIV[simMk(id)]; if (!x) return null; return {ars: x.p, usd: x.p / MEP()}; }
+  if (esMk(id)) { const x = UNIV[simMk(id)]; if (!x) return null; const f = esBono(id) ? 100 : 1; return {ars: x.p / f, usd: x.p / f / MEP()}; }   // bonos, ONs y letras: cada 100 VN
   const m = S[id]; if (!m) return null;
   const f = esBono(id) ? 100 : 1, par = esBono(id) && m.par && S[m.par] ? S[m.par].ultimo : null;
-  const usd = m.moneda === 'USD' ? m.ultimo : (par ?? m.ultimo / MEP());
-  const ars = m.moneda === 'USD' ? (par ?? m.ultimo * MEP()) : m.ultimo;
+  const mon = monedaDe(id);
+  const usd = mon === 'USD' ? m.ultimo : (par ?? m.ultimo / MEP());
+  const ars = mon === 'USD' ? (par ?? m.ultimo * MEP()) : m.ultimo;
   return {ars: ars / f, usd: usd / f};
 }
 // Variación de la última rueda, medida en pesos y en dólares (MEP)
@@ -368,7 +382,7 @@ function varDia(id) {
   const m = S[id]; if (!m) return {ars: 0, usd: 0, ccl: 0};
   const d = (m.var && m.var.dia) || 0, par = m.par && S[m.par] && S[m.par].var ? S[m.par].var.dia : null;
   // Bonos en dólares: la variación en pesos es la de su especie en pesos (o el precio en dólares por el MEP)
-  return m.moneda === 'USD' ? r(par ?? ((1 + d / 100) * (1 + dm / 100) - 1) * 100) : r(d);
+  return monedaDe(id) === 'USD' ? r(par ?? ((1 + d / 100) * (1 + dm / 100) - 1) * 100) : r(d);
 }
 const enFecha = (pts, f) => { let v = null; for (const p of pts) { if (p.f > f) break; v = p.y; } return v ?? (pts[0] && pts[0].y); };
 // Movimientos → posiciones (cantidad, costo en pesos, en dólares MEP del día de la compra y ajustado por inflación)
@@ -447,7 +461,7 @@ function tarjetaCartera(c, {compacta = false} = {}) {
   </a>`;
 }
 
-try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') || 0) > 6e5) { sessionStorage.setItem('colter_sync', Date.now()); setTimeout(() => { sincronizarFavoritos(); refrescarEstadoCuenta(); if (!/cuenta\.html$/.test(location.pathname)) refrescarCartera(); }, 1500); } } catch (e) { /* nada */ }
+try { if (sesionLocal() && Date.now() - (+sessionStorage.getItem('colter_sync') || 0) > 6e5) { sessionStorage.setItem('colter_sync', Date.now()); setTimeout(() => { sincronizarFavoritos(); sincronizarLista(); refrescarEstadoCuenta(); if (!/cuenta\.html$/.test(location.pathname)) refrescarCartera(); }, 1500); } } catch (e) { /* nada */ }
 
 // ---------------------------------------------------------------- web instalable (funciona sin conexión con los últimos datos)
 // La app instalada (y una pestaña que quedó abierta) vuelve del segundo plano con la página vieja:
@@ -599,7 +613,8 @@ async function preciosMundo() {
 // Estado de Wall Street según Yahoo: PRE (antes de la apertura), REGULAR (abierta), POST y CLOSED
 const ESTADO_NY = {PRE: 'Preapertura', PREPRE: 'Preapertura', REGULAR: 'Abierto', POST: 'Fuera de hora', POSTPOST: 'Cerrado', CLOSED: 'Cerrado'};
 const quiereMundo = () => { const pag = location.pathname.split('/').pop() || 'index.html', id = new URLSearchParams(location.search).get('id');
-  return ['internacional.html', 'index.html'].includes(pag) || (pag === 'serie.html' && S[id]?.seccion === 'Internacional'); };
+  return ['internacional.html', 'index.html', 'lista.html'].includes(pag) || (pag === 'serie.html' && S[id]?.seccion === 'Internacional')
+    || (typeof lista === 'function' && lista().some(x => S[x]?.seccion === 'Internacional') && pag !== 'cuenta.html'); };
 async function enVivo() {
   if (enVivo.t) return; enVivo.t = 1;
   const num = x => parseFloat(String(x).replace(/\./g, '').replace(',', '.'));
@@ -632,9 +647,9 @@ function armarPanelCuenta(nom) {
       ${c ? tarjetaCartera(c) : '<div class="mi-cart cargando">Cargando tu portfolio…</div>'}
       <div class="pc-acc"><a href="cuenta.html#cargar" class="boton">Cargar una operación</a><a href="cuenta.html#movimientos" class="boton-sec">Movimientos</a></div>
       <div class="pc-tit">Tus favoritos</div>
-      ${F.length ? `<div class="pc-favs">${F.map(id => `<a href="${urlSerie(id)}"><span>${esc(S[id].nombre.replace(/\s*\(.*\)$/, ''))}</span><b>${valor(id).join(' ')}</b><small class="${(S[id].var_ant || 0) > 0 ? 'bien' : (S[id].var_ant || 0) < 0 ? 'mal' : ''}">${variacion(S[id].var_ant, S[id])}</small></a>`).join('')}</div>`
+      ${F.length ? `<div class="pc-favs">${F.map(id => { const a = activo(id); if (!a) return ''; return `<a href="${S[id] ? urlSerie(id) : 'lista.html'}"><span>${esc(S[id] ? S[id].nombre.replace(/\s*\(.*\)$/, '') : a.tick + ' · ' + a.nombre)}</span><b>${precioTxt(a).join(' ')}</b><small class="${(a.v || 0) > 0 ? 'bien' : (a.v || 0) < 0 ? 'mal' : ''}">${varTxt(a)}</small></a>`; }).join('')}</div>`
         : '<p class="pc-nada">Tocá la estrella de cualquier serie para tenerla acá.</p>'}
-      <div class="pc-pie"><a href="cuenta.html#favoritos">Todos los favoritos</a><a href="cuenta.html#historial">Historial</a></div>`;
+      <div class="pc-pie"><a href="lista.html">Mi lista</a><a href="cuenta.html#favoritos">Todos los favoritos</a><a href="cuenta.html#historial">Historial</a></div>`;
     const e = estadoCuenta();
     pan.querySelector('.pc-cab').insertAdjacentHTML('afterend', e.admin
       ? `<a class="pc-msj" href="admin.html">Panel de administrador${e.sinLeer ? ` <b>${e.sinLeer} sin leer</b>` : ''} ›</a>`
@@ -686,7 +701,7 @@ function armarApp() {
   const ACCESOS = [['Dólares', 'Mayorista, MEP, CCL y blue', 'economia.html#tipo-de-cambio', 1], ['Inflación', 'Mensual, interanual y esperada', 'economia.html#precios', 2],
     ['Bonos', 'Bonares, Globales y CER', 'finanzas.html#soberanos', 2], ['Acciones', 'Merval y CEDEARs', 'finanzas.html#acciones', 1],
     ['Provincias', 'Empleo y exportaciones', 'economia.html#provincias', 1], ['Calculadoras', 'Plazo fijo, cuotas, alquiler', 'laboratorio.html#herramientas', 2],
-    ['Calendario', 'Próximas publicaciones', 'calendario.html', 2], ['Internacional', 'Fed, Wall Street, monedas', 'internacional.html', 1]];
+    ['Mi lista', 'Tus activos en vivo', 'lista.html', 2], ['Internacional', 'Fed, Wall Street, monedas', 'internacional.html', 1]];
   const pintar = () => {
     const t = q.value.trim();
     if (!t) {
@@ -711,4 +726,258 @@ function armarApp() {
     const r = ev.target.closest('[data-r]'); if (r) { q.value = r.dataset.r; pintar(); return; }
     const a = ev.target.closest('[data-q]'); if (a) { guardar(a.dataset.q); registrarHistorial('busqueda', a.dataset.q); }
   });
+}
+
+// ================================================================ ACTIVOS: lista de seguimiento, favoritos y portfolio
+// Todo lo que cotiza en un mercado se puede seguir: series de Finanzas e Internacional, dólares, riesgo país y
+// cualquier especie de BYMA vía IOL (mk_SIMBOLO: acciones, CEDEARs, bonos, ONs y letras).
+const TICK_CORTO = {tc_mayorista: 'MAYORISTA', dolar_mep: 'MEP', dolar_ccl: 'CCL', dolar_blue: 'BLUE', riesgo_pais: 'RIESGO PAÍS', int_sp500: 'S&P 500', int_nasdaq: 'NASDAQ',
+  int_dow: 'DOW', int_vix: 'VIX', int_dxy: 'DXY', int_btc: 'BTC', int_eurusd: 'EUR/USD', int_brl: 'USD/BRL', int_cny: 'USD/CNY', int_jpy: 'USD/JPY', int_mxn: 'USD/MXN',
+  int_clp: 'USD/CLP', com_oro: 'ORO', com_plata: 'PLATA', com_cobre: 'COBRE', com_gas_hh: 'GAS HH', com_wti: 'WTI', com_brent: 'BRENT', com_soja_cbot: 'SOJA CBOT',
+  com_maiz_cbot: 'MAÍZ CBOT', com_trigo_cbot: 'TRIGO CBOT', com_soja_ros: 'SOJA ROS', idx_msci_merval: 'MERVAL', idx_merval_usd: 'MERVAL US$', br_ibovespa: 'IBOV',
+  us_t10a: 'UST 10A', us_t2a: 'UST 2A', us_t30a: 'UST 30A', us_effr: 'FED', us_fed_techo: 'FED', int_eurostoxx: 'STOXX 50', int_nikkei: 'NIKKEI', int_emergentes: 'EEM'};
+function tickDe(id) {
+  if (esMk(id)) return id.slice(3);
+  const m = S[id]; if (!m) return id;
+  if (TICK_CORTO[id]) return TICK_CORTO[id];
+  const t = m.ticker || (m.nombre.match(/\(([A-Z0-9][A-Z0-9.\-]*)\)\s*$/) || [])[1];
+  return t ? t + (/_usd$/.test(id) ? ' US$' : /_ars$/.test(id) ? ' $' : '') : m.nombre.split(/[ (]/)[0].toUpperCase().slice(0, 12);
+}
+const esCotizable = id => esMk(id) || (!!S[id] && (['Mercados', 'Internacional'].includes(S[id].seccion) || /^(dolar_|tc_)/.test(id) || id === 'riesgo_pais'));
+function claseTxt(id) {
+  if (esMk(id)) return (KMK[kMk(id)] || [, 'Activo'])[1];
+  const m = S[id] || {}, sub = m.subtema || '';
+  if (/^us_acc_/.test(id)) return 'Acción EE.UU.';
+  if (/^com_/.test(id)) return 'Materia prima';
+  if (id === 'int_btc') return 'Cripto';
+  if (/^(dolar_|tc_)/.test(id)) return 'Dólar';
+  const c = CLASES[Object.keys(CLASES).find(p => id.startsWith(p))]; if (c) return c[1];
+  return {monedas: 'Moneda', bolsas: 'Índice', us_tasas: 'Tasa', us_curva: 'Tasa', brasil: 'Brasil'}[sub] || m.seccion || '';
+}
+// Datos de un activo para mostrar: ticker, nombre, precio, variación del día, moneda
+function activo(id) {
+  if (esMk(id)) {
+    const x = UNIV[id.slice(3)];
+    return {id, tick: id.slice(3), nombre: nombreLimpio(x?.n) || 'Sin cotización ahora', clase: claseTxt(id), mon: 'ARS', p: x ? x.p : null, v: x ? x.v : null, hist: false, fuente: 'IOL'};
+  }
+  const m = S[id]; if (!m) return null;
+  return {id, tick: tickDe(id), nombre: m.nombre.replace(/\s*\([^)]*\)\s*$/, ''), clase: claseTxt(id), mon: monedaDe(id), p: m.ultimo,
+    // tasas y puntos básicos: la variación es en puntos (var_ant); el resto, en % del día
+    v: esTasa(m) || /puntos básicos/i.test(m.unidad || '') ? m.var_ant : m.var && m.var.dia != null ? m.var.dia : m.var_ant, hist: true, m, fuente: m.vivo || m.fuente};
+}
+const decPrecio = p => Math.abs(p) >= 1000 ? 2 : Math.abs(p) >= 1 ? 2 : 4;
+function precioTxt(a) {
+  if (a.p == null) return ['–', ''];
+  if (a.m) { const [v, u] = valor(a.id); return [v, u]; }
+  return [fmtN(a.p, decPrecio(a.p)), a.mon === 'USD' ? 'US$' : '$'];
+}
+const varTxt = a => a.v == null ? '–' : a.m ? variacion(a.v, a.m) : fmtPct(a.v);
+const varCls = a => a.v == null || Math.abs(a.v) < 1e-9 ? '' : a.v > 0 ? 'alza' : 'cae';
+// Todos los activos que se pueden buscar para agregar (catálogo + universo de IOL sin repetir lo que ya está en el catálogo)
+function todosLosActivos() {
+  const cat = Object.keys(S).filter(id => esCotizable(id));
+  const ya = new Set(cat.filter(esByma).map(id => raizDe(id).toUpperCase()));
+  const mk = Object.entries(UNIV).filter(([sym, x]) => x.m === 'ARS' && x.n && !ya.has(x.k === 'obligaciones_negociables' ? sym.replace(/O$/, '') : sym)).map(([sym]) => 'mk_' + sym);
+  return [...cat, ...mk];
+}
+// Búsqueda por texto libre (sin acentos): primero los que empiezan con lo escrito, después los que lo contienen
+const normT = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function buscarTexto(t, ids) { const n = normT(t); if (n.length < 2) return [];
+  return ids.map(id => { const e = normT(etqActivo(id)), nm = normT(activo(id).nombre); return [id, e.startsWith(n) ? 0 : nm.startsWith(n) ? 1 : e.includes(' ' + n) ? 2 : e.includes(n) ? 3 : 9]; })
+    .filter(x => x[1] < 9).sort((a, b) => a[1] - b[1] || etqActivo(a[0]).length - etqActivo(b[0]).length).map(x => x[0]); }
+const etqActivo = id => { const a = activo(id); return a ? `${a.tick} · ${a.nombre} · ${a.clase}` : id; };
+
+// ---------- lista de seguimiento (en el navegador y en la cuenta: preferencias.datos.lista)
+const LISTA_SUGERIDA = ['dolar_mep', 'dolar_ccl', 'riesgo_pais', 'acc_GGAL', 'acc_YPFD', 'sob_AL30', 'sob_GD30', 'int_sp500', 'us_acc_nvda', 'us_acc_aapl', 'int_btc', 'com_oro', 'com_soja_cbot'];
+function estadoLista() { try { const x = JSON.parse(localStorage.getItem('colter_lista') || 'null'); if (x && Array.isArray(x.ids)) return x; } catch (e) { /* nada */ } return {ids: [], inicio: 'resumen', t: 0}; }
+function lista() { return estadoLista().ids.filter(id => S[id] || esMk(id)); }
+const inicioConLista = () => estadoLista().inicio === 'lista';
+function guardarLista(cambios, subir = true) {
+  const x = {...estadoLista(), ...cambios, t: Date.now()};
+  x.ids = [...new Set(x.ids)].slice(0, 150);
+  try { localStorage.setItem('colter_lista', JSON.stringify(x)); } catch (e) { /* nada */ }
+  document.dispatchEvent(new CustomEvent('lista'));
+  const ses = sesionLocal();
+  if (subir && ses) { clearTimeout(guardarLista.t); guardarLista.t = setTimeout(() => subirLista(x), 800); }
+}
+async function subirLista(x) {
+  const ses = sesionLocal(); if (!ses) return;
+  try { const sb = await supa(), uid = ses.user.id;
+    const {data} = await sb.from('preferencias').select('datos').eq('user_id', uid).maybeSingle();
+    await sb.from('preferencias').upsert({user_id: uid, datos: {...(data?.datos || {}), lista: x.ids, inicio: x.inicio, lista_t: x.t}, actualizado: new Date().toISOString()});
+  } catch (e) { /* sin conexión: queda en el navegador */ }
+}
+// Al entrar: gana la versión más nueva (la del navegador o la de la cuenta)
+async function sincronizarLista() {
+  const ses = sesionLocal(); if (!ses) return;
+  try { const sb = await supa();
+    const {data, error} = await sb.from('preferencias').select('datos').eq('user_id', ses.user.id).maybeSingle(); if (error) return;
+    const d = data?.datos || {}, loc = estadoLista();
+    if (Array.isArray(d.lista) && (d.lista_t || 0) > (loc.t || 0)) {
+      try { localStorage.setItem('colter_lista', JSON.stringify({ids: d.lista, inicio: d.inicio || 'resumen', t: d.lista_t})); } catch (e) { /* nada */ }
+      document.dispatchEvent(new CustomEvent('lista'));
+    } else if (loc.t && (loc.t > (d.lista_t || 0))) subirLista(loc);
+  } catch (e) { /* nada */ }
+}
+const enLista = id => lista().includes(id);
+function alternarLista(id) { const L = lista(), k = L.indexOf(id); if (k >= 0) L.splice(k, 1); else L.push(id); guardarLista({ids: L}); return k < 0; }
+
+// ---------- botón "+" de cada activo: lista, favoritos y portfolio
+// Activo que se carga en el portfolio: la serie misma o, si es la versión en otra moneda (GGAL en US$), la original
+const invDe = id => esInvertible(id) ? id : esInvertible(baseInvertible(id)) && S[baseInvertible(id)] ? baseInvertible(id) : null;
+const btnActivo = id => (esCotizable(id) || invDe(id)) ? `<button type="button" class="b-act${enLista(id) ? ' on' : ''}" data-act="${esc(id)}" title="Agregar a mi lista, a favoritos o al portfolio" aria-label="Opciones de ${esc(tickDe(id))}">${enLista(id) ? '✓' : '+'}</button>` : '';
+function cerrarMenuActivo() { document.querySelectorAll('.act-menu').forEach(x => x.remove()); }
+function abrirMenuActivo(b) {
+  cerrarMenuActivo();
+  const id = b.dataset.act, a = activo(id); if (!a) return;
+  const L = enLista(id), F = favoritos().includes(id), ses = sesionLocal(), inv = invDe(id);
+  const m = document.createElement('div'); m.className = 'act-menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<div class="am-cab"><b>${esc(a.tick)}</b><span>${esc(a.nombre)}</span></div>
+    <button type="button" role="menuitem" data-am="lista">${L ? '✓ En mi lista · quitar' : '＋ Agregar a mi lista'}</button>
+    <button type="button" role="menuitem" data-am="fav">${F ? '★ En favoritos · quitar' : '☆ Agregar a favoritos'}</button>
+    ${inv ? `<a role="menuitem" href="${ses ? `cuenta.html?activo=${encodeURIComponent(inv)}${/_usd$/.test(id) ? '&mon=USD' : ''}#cargar` : 'cuenta.html'}">${ses ? '💼 Cargar en el portfolio' : '💼 Ingresá para cargarlo en tu portfolio'}</a>` : ''}
+    ${S[id] ? `<a role="menuitem" href="${urlSerie(id)}">📈 Ver la serie y su historia</a>` : ''}
+    <a role="menuitem" href="lista.html${L ? '#' + encodeURIComponent(id) : ''}">☰ Ir a mi lista</a>`;
+  document.body.appendChild(m);
+  const r = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  if (innerWidth > 640) {
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    m.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  }
+  m.addEventListener('click', ev => {
+    const o = ev.target.closest('[data-am]'); if (!o) return;
+    if (o.dataset.am === 'lista') alternarLista(id); else alternarFavorito(id);
+    document.querySelectorAll(`[data-act="${CSS.escape(id)}"]`).forEach(x => { const on = enLista(id); x.classList.toggle('on', on); x.textContent = on ? '✓' : '+'; });
+    cerrarMenuActivo();
+  });
+  setTimeout(() => m.querySelector('button')?.focus(), 0);
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]');
+  if (b) { ev.preventDefault(); ev.stopPropagation(); if (document.querySelector('.act-menu') && abrirMenuActivo.ult === b) { cerrarMenuActivo(); abrirMenuActivo.ult = null; } else { abrirMenuActivo.ult = b; abrirMenuActivo(b); } return; }
+  if (!ev.target.closest('.act-menu')) { cerrarMenuActivo(); abrirMenuActivo.ult = null; }
+}, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrarMenuActivo(); });
+addEventListener('scroll', () => { if (innerWidth > 640) cerrarMenuActivo(); }, {passive: true});
+
+// ---------- panel de seguimiento al estilo de una terminal: lista a la izquierda, gráfico del elegido a la derecha
+const PER_LISTA = {'1M': 31, '3M': 92, '6M': 183, '1A': 366, '5A': 1827, 'Todo': 1e5};
+function armarLista(cont, {inicio = false} = {}) {
+  let sel = decodeURIComponent(location.hash.slice(1)) || null, per = '6M', arr = null;
+  const st = {abierto: null};
+  const pintarFila = (id, k) => { const a = activo(id); if (!a) return '';
+    const [v, u] = precioTxt(a);
+    return `<div class="sg-fila${id === sel ? ' on' : ''}" data-sg="${esc(id)}" draggable="true" role="button" tabindex="0" aria-label="${esc(a.tick + ', ' + a.nombre)}">
+      <span class="sg-tk"><b>${esc(a.tick)}</b><small>${esc(a.nombre)}</small></span>
+      <span class="sg-p n">${v}<small> ${esc(u)}</small></span>
+      <span class="sg-v n ${varCls(a)}">${varTxt(a)}</span></div>`; };
+  const detalle = id => { const a = activo(id); if (!a) return '';
+    const [v, u] = precioTxt(a), m = a.m, V = m && m.var ? m.var : {}, F = favoritos().includes(id), ses = sesionLocal();
+    const st2 = (l, x) => x == null ? '' : `<span><small>${l}</small><b class="${x > 0 ? 'alza' : x < 0 ? 'cae' : ''}">${m ? variacion(x, m) : fmtPct(x)}</b></span>`;
+    return `<div class="sg-det-cab"><div><div class="sg-det-tk">${esc(a.tick)} <span class="sg-clase">${esc(a.clase)}${a.mon === 'USD' ? ' · US$' : ''}</span></div><div class="sg-det-nom">${esc(a.nombre)}</div></div>
+        <div class="sg-det-p"><span class="n">${v}<small> ${esc(u)}</small></span><b class="n ${varCls(a)}">${varTxt(a)}</b></div></div>
+      <div class="sg-stats">${st2('Semana', V.semana)}${st2('Mes', V.mes)}${st2('En el año', V.ytd)}${st2('12 meses', V.anio)}
+        <span class="sg-fu"><small>Fuente</small>${esc(m ? (m.vivo || m.fuente || '').split(',')[0] : 'IOL · ' + (UNIV[id.slice(3)] ? 'precio de la última consulta' : 'sin cotización'))}${m ? ' · ' + fechaTxt(m.fecha, m.frecuencia) : ''}</span></div>
+      ${a.hist ? `<div class="sg-per">${Object.keys(PER_LISTA).map(p => `<button type="button" data-per="${p}" class="${p === per ? 'on' : ''}">${p}</button>`).join('')}</div>
+        <div class="sg-graf" id="sg-graf"><div class="sg-cargando">Cargando…</div></div>`
+        : `<div class="sg-sinhist">Este activo cotiza en BYMA pero todavía no tiene historia diaria en el portal: se muestra el precio y la variación de la última consulta a IOL.</div>`}
+      <div class="sg-acc">
+        <button type="button" class="boton-sec" data-sgfav="${esc(id)}">${F ? '★ En favoritos' : '☆ Favorito'}</button>
+        ${invDe(id) ? `<a class="boton-sec" href="${ses ? `cuenta.html?activo=${encodeURIComponent(invDe(id))}#cargar` : 'cuenta.html'}">💼 ${ses ? 'Cargar en el portfolio' : 'Ingresá para el portfolio'}</a>` : ''}
+        ${m ? `<a class="boton-sec" href="${urlSerie(id)}">Ver la serie ›</a>` : ''}
+        <button type="button" class="lnk sg-quitar" data-sgquitar="${esc(id)}">Quitar de la lista</button></div>`; };
+  async function grafico(id) {
+    const el = cont.querySelector('#sg-graf'); if (!el || !S[id]) return;
+    let pts; try { pts = await cargarSerie(id); } catch (e) { el.innerHTML = '<div class="sg-cargando">No se pudo cargar la historia.</div>'; return; }
+    if (sel !== id || !cont.contains(el)) return;
+    const m = S[id], desde = Date.now() - PER_LISTA[per] * 864e5;
+    let a = pts.filter(p => p.x >= desde && p.y != null);
+    const hoy = Date.parse((m.fecha || '') + 'T12:00:00');
+    if (a.length && m.ultimo != null && hoy > a[a.length - 1].x) a = [...a, {x: hoy, f: m.fecha, y: m.ultimo}];
+    else if (a.length && m.vivo && m.ultimo != null) a = [...a.slice(0, -1), {...a[a.length - 1], y: m.ultimo}];
+    if (a.length < 2) { el.innerHTML = '<div class="sg-cargando">Sin datos para este período.</div>'; return; }
+    const W = 640, H = 240, ys = a.map(p => p.y), mn = Math.min(...ys), mx = Math.max(...ys), pad = (mx - mn) * .08 || Math.abs(mx) * .01 || 1;
+    const y0 = mn - pad, y1 = mx + pad, x0 = a[0].x, x1 = a[a.length - 1].x;
+    const X = x => (x - x0) / ((x1 - x0) || 1) * W, Y = y => H - (y - y0) / (y1 - y0) * H;
+    const tasa = esTasa(m), cambio = tasa ? a[a.length - 1].y - a[0].y : (a[a.length - 1].y / a[0].y - 1) * 100;
+    const col = cambio >= 0 ? 'var(--sube, #1E9E5A)' : 'var(--baja, #D64545)';
+    const lin = a.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join(' ');
+    const marcas = [0, .5, 1].map(t => y0 + (y1 - y0) * t);
+    const fmt = y => tasa ? fmtN(y, 2) : fmtN(y, Math.abs(y) >= 1000 ? 0 : Math.abs(y) >= 10 ? 2 : 4);
+    el.innerHTML = `<div class="sg-cambio">${per === 'Todo' ? 'Desde el inicio' : 'Últimos ' + {'1M': 'treinta días', '3M': 'tres meses', '6M': 'seis meses', '1A': 'doce meses', '5A': 'cinco años'}[per]}: <b class="${cambio >= 0 ? 'alza' : 'cae'}">${cambio >= 0 ? '+' : '−'}${fmtN(Math.abs(cambio), tasa ? 2 : 1)}${tasa ? ' pp' : '%'}</b></div>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="sg-svg" role="img" aria-label="Evolución de ${esc(m.nombre)}">
+        <defs><linearGradient id="sg-gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+        ${marcas.map(y => `<line x1="0" x2="${W}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" class="sg-grid"/>`).join('')}
+        <path d="${lin} L${W} ${H} L0 ${H} Z" fill="url(#sg-gr)"/><path d="${lin}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        <line class="sg-cruz" x1="0" x2="0" y1="0" y2="${H}" visibility="hidden"/></svg>
+      <div class="sg-ejes">${marcas.slice().reverse().map(y => `<span>${fmt(y)}</span>`).join('')}</div>
+      <div class="sg-fechas"><span>${fechaTxt(a[0].f, 'D')}</span><span>${fechaTxt(a[a.length - 1].f, 'D')}</span></div>
+      <div class="sg-tip" hidden></div>`;
+    const svg = el.querySelector('svg'), cruz = el.querySelector('.sg-cruz'), tip = el.querySelector('.sg-tip');
+    const mover = ev => { const r = svg.getBoundingClientRect(), cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width;
+      const xv = x0 + cx * (x1 - x0); let k = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i].x - xv) < Math.abs(a[k].x - xv)) k = i;
+      const p = a[k]; cruz.setAttribute('x1', X(p.x)); cruz.setAttribute('x2', X(p.x)); cruz.setAttribute('visibility', 'visible');
+      tip.hidden = false; tip.innerHTML = `<b>${fmt(p.y)}</b> ${fechaTxt(p.f, 'D')}`; tip.style.left = Math.min(Math.max(X(p.x) / W * r.width, 50), r.width - 50) + 'px'; };
+    svg.addEventListener('mousemove', mover); svg.addEventListener('touchmove', mover, {passive: true});
+    svg.addEventListener('mouseleave', () => { cruz.setAttribute('visibility', 'hidden'); tip.hidden = true; });
+  }
+  const datalist = () => { if (cont.querySelector('#sg-opc').childElementCount) return;
+    cont.querySelector('#sg-opc').innerHTML = todosLosActivos().map(id => `<option value="${esc(etqActivo(id))}">`).join(''); };
+  const resolver = t => { t = t.trim(); if (!t) return null; const T = t.toUpperCase(), ids = todosLosActivos();
+    return ids.find(id => etqActivo(id) === t) || ids.filter(id => tickDe(id).toUpperCase() === T).sort((a, b) => /^us_acc_/.test(a) - /^us_acc_/.test(b))[0]
+      || ids.find(id => esByma(id) && [especie(raizDe(id), 'MEP', esOnId(id)), especie(raizDe(id), 'CCL', esOnId(id)), especie(raizDe(id), 'ARS', esOnId(id))].includes(T))
+      || buscarTexto(t, ids)[0] || null; };
+  function pintar() {
+    const L = lista(), ancho = innerWidth > 860;
+    if (sel && !L.includes(sel)) sel = null;
+    if (!sel && ancho) sel = L[0] || null;   // en el celular la lista arranca cerrada: se toca una fila para ver el gráfico
+    cont.innerHTML = `<div class="sg">
+      <div class="sg-cab"><div><h2>Mi lista</h2><span>${L.length ? `${L.length} activo${L.length > 1 ? 's' : ''} · ${sesionLocal() ? 'guardada en tu cuenta' : 'guardada en este navegador'} · precios en vivo cada minuto` : 'Seguí acciones, bonos, CEDEARs, dólares, commodities y bitcoin en un solo lugar'}</span></div>
+        <label class="sg-inicio"><input type="checkbox" id="sg-ini" ${inicioConLista() ? 'checked' : ''}> Usar como inicio</label></div>
+      <label class="sg-buscar"><span aria-hidden="true">＋</span><input id="sg-add" list="sg-opc" placeholder="Agregar: ticker o nombre (GGAL, AL30, AAPL, bitcoin…)" autocomplete="off" aria-label="Agregar un activo a la lista"><datalist id="sg-opc"></datalist></label>
+      ${L.length ? `<div class="sg-cuerpo">
+        <div class="sg-lista" role="list"><div class="sg-tit"><span>Activo</span><span>Último</span><span>Día</span></div>
+          ${L.map((id, k) => pintarFila(id, k) + (!ancho && id === sel ? `<div class="sg-det sg-det-movil">${detalle(id)}</div>` : '')).join('')}</div>
+        ${ancho && sel ? `<div class="sg-det">${detalle(sel)}</div>` : ''}</div>`
+      : `<div class="sg-vacia"><p>Tu lista está vacía. Agregá activos con el buscador de arriba o con el botón <b class="b-act-demo">+</b> de cada tabla.</p>
+          <button type="button" class="boton" id="sg-sugerir">Empezar con una lista sugerida</button>
+          <span>${LISTA_SUGERIDA.filter(id => S[id]).map(tickDe).join(' · ')}</span></div>`}
+      </div>`;
+    if (sel && (ancho || cont.querySelector('.sg-det-movil'))) grafico(sel);
+  }
+  // valores en vivo: se actualizan las filas y la cabecera del detalle sin redibujar el gráfico
+  function refrescar() {
+    if (cont.querySelector('.sg-add-foco') || document.activeElement === cont.querySelector('#sg-add')) return;
+    cont.querySelectorAll('.sg-fila').forEach(f => { const h = pintarFila(f.dataset.sg); if (h) f.outerHTML = h; });
+    const d = cont.querySelector('.sg-det-p'), a = sel && activo(sel);
+    if (d && a) { const [v, u] = precioTxt(a); d.innerHTML = `<span class="n">${v}<small> ${esc(u)}</small></span><b class="n ${varCls(a)}">${varTxt(a)}</b>`; }
+  }
+  cont.addEventListener('click', ev => {
+    const f = ev.target.closest('.sg-fila');
+    if (f) { sel = (innerWidth <= 860 && sel === f.dataset.sg) ? null : f.dataset.sg; history.replaceState(null, '', sel && !inicio ? '#' + encodeURIComponent(sel) : location.pathname + location.search); pintar(); return; }
+    const p = ev.target.closest('[data-per]'); if (p) { per = p.dataset.per; cont.querySelectorAll('.sg-per button').forEach(b => b.classList.toggle('on', b === p)); grafico(sel); return; }
+    const q = ev.target.closest('[data-sgquitar]'); if (q) { alternarLista(q.dataset.sgquitar); return; }
+    const fv = ev.target.closest('[data-sgfav]'); if (fv) { alternarFavorito(fv.dataset.sgfav); pintar(); return; }
+    if (ev.target.id === 'sg-sugerir') guardarLista({ids: LISTA_SUGERIDA.filter(id => S[id])});
+  });
+  cont.addEventListener('keydown', ev => { const f = ev.target.closest('.sg-fila'); if (f && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); f.click(); } });
+  cont.addEventListener('change', ev => {
+    if (ev.target.id === 'sg-ini') { guardarLista({inicio: ev.target.checked ? 'lista' : 'resumen'}); return; }
+    if (ev.target.id === 'sg-add') { const id = resolver(ev.target.value); if (!id) { ev.target.setCustomValidity('No encontré ese activo'); ev.target.reportValidity(); return; }
+      // se redibuja después del evento: el campo todavía tiene el foco y no se puede reemplazar en medio del cambio
+      ev.target.setCustomValidity(''); sel = id; setTimeout(() => { if (!enLista(id)) guardarLista({ids: [...lista(), id]}); else pintar(); }, 0); }
+  });
+  cont.addEventListener('focusin', ev => { if (ev.target.id === 'sg-add') { if (!Object.keys(UNIV).length) cargarUniverso().then(() => { cont.querySelector('#sg-opc').innerHTML = ''; datalist(); }); datalist(); } });
+  // ordenar arrastrando
+  cont.addEventListener('dragstart', ev => { const f = ev.target.closest('.sg-fila'); if (!f) return; arr = f.dataset.sg; f.classList.add('arr'); ev.dataTransfer.effectAllowed = 'move'; });
+  cont.addEventListener('dragover', ev => { if (!arr) return; const f = ev.target.closest('.sg-fila'); if (f) { ev.preventDefault(); cont.querySelectorAll('.sg-fila').forEach(x => x.classList.toggle('sobre', x === f)); } });
+  cont.addEventListener('drop', ev => { const f = ev.target.closest('.sg-fila'); if (!f || !arr) return; ev.preventDefault();
+    const L = lista().filter(x => x !== arr); L.splice(L.indexOf(f.dataset.sg) + (ev.offsetY > f.offsetHeight / 2 ? 1 : 0), 0, arr); arr = null; guardarLista({ids: L}); });
+  cont.addEventListener('dragend', () => { arr = null; cont.querySelectorAll('.sobre,.arr').forEach(x => x.classList.remove('sobre', 'arr')); });
+  ['vivo', 'mundo', 'cartera'].forEach(e => document.addEventListener(e, refrescar));
+  document.addEventListener('lista', pintar); document.addEventListener('favoritos', () => { if (cont.querySelector('[data-sgfav]')) pintar(); });
+  let w0 = innerWidth > 860; addEventListener('resize', () => { if ((innerWidth > 860) !== w0) { w0 = !w0; pintar(); } });
+  pintar();
+  if (lista().some(esMk)) cargarUniverso().then(refrescar);
+  return {pintar};
 }

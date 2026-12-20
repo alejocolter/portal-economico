@@ -259,7 +259,7 @@ function pintarTabla(slug) {
   tb.innerHTML = `<thead><tr>${T.cols.map(x => `<th scope="col" class="${x.r ? 'r' : ''} ${x.oc ? 'oc' : ''} ${x.k === T.col ? 'ord' : ''}" data-col="${x.k}" style="${x.w ? 'width:' + x.w : ''}">${x.l}</th>`).join('')}</tr></thead>
     <tbody>${filas.map(id => `<tr class="${T.link === false ? '' : 'fila'}" data-id="${id}">${T.cols.map((x, i) => {
       const h = x.h(id);
-      return i === 0 ? `<th scope="row" class="nom">${h}</th>` : `<td class="${x.r ? 'r n' : ''} ${x.oc ? 'oc' : ''} ${x.c ? x.c(id) : ''}">${h}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+      return i === 0 ? `<th scope="row" class="nom">${h}${T.link === false ? '' : btnActivo(id)}</th>` : `<td class="${x.r ? 'r n' : ''} ${x.oc ? 'oc' : ''} ${x.c ? x.c(id) : ''}">${h}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
 }
 
 // ---------- acciones y CEDEARs

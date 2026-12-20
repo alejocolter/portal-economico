@@ -55,11 +55,11 @@ const hoyISO = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10
 let INSTR = [];
 function armarINSTR() {
   const base = [{id: 'USD', etq: 'Dólares (billete o MEP)'}, {id: 'ARS', etq: 'Pesos (efectivo, cuenta o plazo fijo)'}];
-  const cat = Object.keys(S).filter(k => /^(acc_|ced_|sob_|cer_|on_)/.test(k) && !/_(usd|ars)$/.test(k))
-    .map(k => ({id: k, etq: `${tick(k)} · ${S[k].nombre.replace(/\s*\([^)]*\)\s*$/, '')} · ${CLASES[Object.keys(CLASES).find(p => k.startsWith(p))][1]}`}));
-  const ya = new Set(cat.map(i => tick(i.id).toUpperCase()));
-  const mk = Object.entries(UNIV).filter(([sym, x]) => x.m === 'ARS' && !ya.has(sym))
-    .map(([sym, x]) => ({id: 'mk_' + sym, etq: `${sym} · ${nombreLimpio(x.n)} · ${x.k === 'cedears' ? 'CEDEAR' : 'Acción'}`}));
+  // Catálogo (Finanzas, acciones de EE.UU., bitcoin y commodities) + todas las especies en pesos de BYMA vía IOL
+  const cat = Object.keys(S).filter(k => S[k] && esInvertible(k)).map(k => ({id: k, etq: etqActivo(k)}));
+  const ya = new Set(cat.filter(i => esByma(i.id)).map(i => raizDe(i.id).toUpperCase()));
+  const mk = Object.entries(UNIV).filter(([sym, x]) => x.m === 'ARS' && x.n && !ya.has(x.k === 'obligaciones_negociables' ? sym.replace(/O$/, '') : sym))
+    .map(([sym]) => ({id: 'mk_' + sym, etq: etqActivo('mk_' + sym)}));
   INSTR = base.concat([...cat, ...mk].sort((a, b) => a.etq.localeCompare(b.etq, 'es')));
 }
 armarINSTR();
@@ -239,10 +239,11 @@ function activarForm() {
   const f = $('fm'); if (!f) return;
   // Acepta la etiqueta de la lista, el ticker (GGAL) o la especie en dólares (GGALD, AAPLD): esta última fija la moneda en dólares
   const idDe = v => {
-    const t = v.trim().toUpperCase(); let i = INSTR.find(i => i.etq === v) || INSTR.find(i => tick(i.id).toUpperCase() === t);
+    // Por ticker: primero lo que cotiza en BYMA (AAPL es el CEDEAR) y después la acción de EE.UU.
+    const t = v.trim().toUpperCase(); let i = INSTR.find(i => i.etq === v) || INSTR.filter(i => tickDe(i.id).toUpperCase() === t || tick(i.id).toUpperCase() === t).sort((a, b) => /^us_acc_/.test(a.id) - /^us_acc_/.test(b.id))[0];
     if (i) return {id: i.id};
     // Especie en dólares (…D) o cable (…C) de cualquier activo de la lista, o especie en pesos de una ON (…O)
-    for (const it of INSTR) { if (it.id === 'USD' || it.id === 'ARS') continue; const on = /^on_/.test(it.id), r = raizDe(it.id);
+    for (const it of INSTR) { if (it.id === 'USD' || it.id === 'ARS' || !esByma(it.id)) continue; const on = esOnId(it.id), r = raizDe(it.id);
       if (especie(r, 'MEP', on) === t) return {id: it.id, mon: 'USD'};
       if (especie(r, 'CCL', on) === t) return {id: it.id, mon: 'CCL'};
       if (on && r + 'O' === t) return {id: it.id, mon: 'ARS'}; }
@@ -260,12 +261,13 @@ function activarForm() {
     const {id, mon} = idDe(f.activo.value); if (!id) return;
     if (mon) f.activo.value = INSTR.find(i => i.id === id).etq;
     $('lbl-precio').textContent = id === 'USD' ? 'Precio del dólar (opcional)' : id === 'ARS' ? 'Precio (no hace falta)' : esBono(id) ? 'Precio cada 100 de valor nominal' : 'Precio por unidad';
-    f.moneda.value = id === 'USD' ? 'ARS' : mon || (S[id]?.moneda === 'USD' ? 'USD' : 'ARS');
+    f.moneda.value = id === 'USD' ? 'ARS' : mon || (monedaDe(id) === 'USD' ? 'USD' : 'ARS');
     f.precio.value = precioEn(id, f.moneda.value);
   });
   f.moneda.addEventListener('change', () => { const {id} = idDe(f.activo.value); if (id && id !== 'ARS') f.precio.value = precioEn(id, f.moneda.value); });
   const pedido = ACTIVO_PEDIDO && INSTR.find(i => i.id === ACTIVO_PEDIDO);
-  if (pedido && IR_FORM) { f.activo.value = pedido.etq; f.activo.dispatchEvent(new Event('change')); }
+  if (pedido && IR_FORM) { f.activo.value = pedido.etq; f.activo.dispatchEvent(new Event('change'));
+    const mp = new URLSearchParams(location.search).get('mon'); if (mp && esByma(pedido.id)) { f.moneda.value = mp; f.moneda.dispatchEvent(new Event('change')); } }
   if (IR_FORM) { IR_FORM = false; setTimeout(() => { $('cargar').scrollIntoView({behavior: 'smooth', block: 'start'}); (pedido ? f.cantidad : f.activo).focus({preventScroll: true}); }, 60); }
   f.onsubmit = async ev => {
     ev.preventDefault(); const av = $('fm-aviso'), id = idDe(f.activo.value).id;
@@ -297,7 +299,7 @@ function vFavoritos() {
   const F = favoritos();
   $('vista').innerHTML = F.length ? `<p class="lab-intro">Se guardan en tu cuenta: los ves igual en la computadora y en el celular. Se agregan o quitan con la estrella de cada serie.</p>
     <div class="tabla-wrap"><table class="t"><thead><tr><th>SERIE</th><th class="r">ÚLTIMO</th><th>FECHA</th><th></th></tr></thead><tbody>
-    ${F.map(id => `<tr><td><a href="${urlSerie(id)}">${esc(S[id].nombre)}</a></td><td class="r n">${valor(id).join(' ')}</td><td>${esc(S[id].fecha)}</td><td class="r"><button class="lnk" data-q="${id}" type="button">Quitar</button></td></tr>`).join('')}
+    ${F.map(id => { const a = activo(id); return `<tr><td><a href="${S[id] ? urlSerie(id) : 'lista.html'}">${esc(S[id] ? S[id].nombre : a.tick + ' · ' + a.nombre)}</a></td><td class="r n">${precioTxt(a).join(' ')}</td><td>${esc(S[id] ? S[id].fecha : 'IOL')}</td><td class="r"><button class="lnk" data-q="${id}" type="button">Quitar</button></td></tr>`; }).join('')}
     </tbody></table></div>` : '<div class="cta-vacio"><h2>No tenés favoritos</h2><p>Entrá a cualquier serie y tocá “Guardar en favoritos”.</p></div>';
   $('vista').onclick = ev => { const b = ev.target.closest('[data-q]'); if (b) { alternarFavorito(b.dataset.q); vFavoritos(); } };
 }

@@ -55,7 +55,8 @@
 <main class="por-main">
   <section class="por-cart" id="mi-cartera" aria-label="Tu portfolio" hidden></section>
   <section class="app-hoy" id="app-hoy" aria-label="Hoy"></section>
-  <div class="por-tit"><h2>Resumen del día</h2><button class="lnk" id="res-mas" type="button">Ver resumen completo ›</button></div>
+  <section class="por-lista" id="mi-lista" aria-label="Mi lista de seguimiento" hidden></section>
+  <div class="por-tit" id="res-tit"><h2>Resumen del día</h2><button class="lnk" id="res-mas" type="button">Ver resumen completo ›</button></div>
   <div class="res-corto" id="res-corto"></div>
   <div class="resumen" id="resumen" hidden></div>
 
@@ -146,7 +147,7 @@ document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
     document.getElementById('app-spark-txt').textContent = `Último año · ${vr >= 0 ? '+' : '−'}${fmtN(Math.abs(vr), 1)}%`;
   });
 })();
-{ const F = favoritos();
+{ const F = favoritos().filter(id => S[id]);
   if (F.length) document.getElementById('favs').innerHTML = `<div class="por-tit"><h2>Tus favoritos</h2><span>${sesionLocal() ? 'Guardados en tu cuenta' : 'Guardados en este navegador'} · se agregan con la estrella de cada serie</span></div>
     <div class="resumen favs">${F.slice(0, 12).map(id => itemHTML([id, S[id].nombre.replace(/\s*\(.*\)$/, '')])).join('')}</div>`;
   else document.getElementById('favs').innerHTML = `<div class="app-sinfav"><h2>Tus favoritos</h2><p>Todavía no guardaste series. Entrá a cualquiera y tocá la estrella para tenerla acá.</p></div>`; }
@@ -159,6 +160,15 @@ document.getElementById('resumen').innerHTML = GRUPOS.map(([t, items]) =>
   const c = carteraLocal(); if (!c || Date.now() - c.t > 6e5) refrescarCartera();
 })();
 document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span class="res-act">Actualizado ${P.actualizado} · variación contra el dato anterior</span>`);
+// ---------- Mi lista como inicio: quien lo elige ve su lista de seguimiento en lugar del resumen del día
+(() => {
+  const el = document.getElementById('mi-lista'), main = document.querySelector('.por-main'); let armada = false;
+  document.getElementById('res-mas').insertAdjacentHTML('beforebegin', '<button class="lnk res-usar" id="res-usar" type="button">Usar mi lista como inicio</button>');
+  document.getElementById('res-usar').onclick = () => guardarLista({inicio: 'lista'});
+  const aplicar = () => { const on = inicioConLista(); main.classList.toggle('con-lista', on); el.hidden = !on;
+    if (on && !armada) { armada = true; armarLista(el, {inicio: true}); } };
+  aplicar(); document.addEventListener('lista', aplicar);
+})();
 // ---------- Noticias del día (carrusel)
 (() => {
   // De la más nueva a la más vieja: las nuevas entran por la izquierda y las anteriores se van corriendo a la derecha

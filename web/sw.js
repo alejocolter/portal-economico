@@ -2,7 +2,7 @@
 // Páginas y datos: primero la red (para tener lo más nuevo) y, si no hay señal, la copia guardada.
 // Estilos, scripts, fuentes e íconos: primero la copia guardada (cambian poco).
 const VERSION = 'colter-__VERSION__';
-const BASE = ['./', 'index.html', 'economia.html', 'finanzas.html', 'laboratorio.html', 'serie.html', 'estilos.css', 'comun.js', 'manifest.webmanifest', 'iconos/icono-192.png'];
+const BASE = ['./', 'index.html', 'economia.html', 'finanzas.html', 'laboratorio.html', 'serie.html', 'lista.html', 'internacional.html', 'estilos.css', 'comun.js', 'manifest.webmanifest', 'iconos/icono-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -516,7 +516,7 @@ def construir(db: Path, salida: Path) -> None:
     for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
                             ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html"),
                             ("calendario.html", "calendario.html"), ("glosario.html", "glosario.html"), ("cuenta.html", "cuenta.html"), ("privacidad.html", "privacidad.html"), ("admin.html", "admin.html"),
-                            ("internacional.html", "internacional.html")):
+                            ("internacional.html", "internacional.html"), ("lista.html", "lista.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
         html = html.replace("</head>", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
                             '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
