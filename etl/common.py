@@ -30,7 +30,7 @@ def rueda_abierta() -> bool:
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "catalog" / "series.yaml"
-CATALOGOS_EXTRA = [ROOT / "catalog" / "mercados.yaml", ROOT / "catalog" / "renta_fija.yaml", ROOT / "catalog" / "provincias.yaml"]
+CATALOGOS_EXTRA = [ROOT / "catalog" / "mercados.yaml", ROOT / "catalog" / "renta_fija.yaml", ROOT / "catalog" / "provincias.yaml", ROOT / "catalog" / "internacional.yaml"]
 DB_PATH = Path(os.environ.get("PORTAL_DB", ROOT / "data" / "portal.duckdb"))
 
 # Días sin dato nuevo tolerados por defecto, según frecuencia

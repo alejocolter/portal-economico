@@ -37,6 +37,8 @@ function formatear(v, m) {
   if (ul === 'usd') return [fmtN(v, v < 10 ? 3 : 2), 'US$'];
   if (ul === 'usd por 100 vn') return [fmtN(v, 2), 'US$ c/100 VN'];
   if (ul === 'ars por 100 vn') return [fmtN(v, 2), '$ c/100 VN'];
+  if (ul === 'puntos porcentuales') return [fmtN(v, 2), 'pp'];
+  if (ul === 'puntos' && m.seccion === 'Internacional') return [fmtN(v, Math.abs(m.ultimo) < 1000 ? 2 : 0), 'pts'];
   if (ul.startsWith('puntos')) return [fmtN(v, ul.includes('usd') ? 1 : 0), ul.includes('usd') ? 'pts USD' : 'pts'];
   if (ul.includes('puntos básicos')) return [fmtN(v, 0), 'pb'];
   if (ul.startsWith('%') || ul.includes('pea')) return [fmtN(v, ul.includes('pea') ? 1 : 2), '%'];
@@ -645,7 +647,7 @@ function armarApp() {
   const ACCESOS = [['Dólares', 'Mayorista, MEP, CCL y blue', 'economia.html#tipo-de-cambio', 1], ['Inflación', 'Mensual, interanual y esperada', 'economia.html#precios', 2],
     ['Bonos', 'Bonares, Globales y CER', 'finanzas.html#soberanos', 2], ['Acciones', 'Merval y CEDEARs', 'finanzas.html#acciones', 1],
     ['Provincias', 'Empleo y exportaciones', 'economia.html#provincias', 1], ['Calculadoras', 'Plazo fijo, cuotas, alquiler', 'laboratorio.html#herramientas', 2],
-    ['Calendario', 'Próximas publicaciones', 'calendario.html', 2], ['Glosario', 'Qué significa cada término', 'glosario.html', 1]];
+    ['Calendario', 'Próximas publicaciones', 'calendario.html', 2], ['Internacional', 'Fed, Wall Street, monedas', 'internacional.html', 1]];
   const pintar = () => {
     const t = q.value.trim();
     if (!t) {

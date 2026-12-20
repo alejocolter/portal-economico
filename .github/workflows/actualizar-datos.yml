@@ -62,7 +62,7 @@ jobs:
         run: |
           if [ "${{ github.event.schedule }}" = "7,27,47 13-21 * * 1-5" ] || [ "${{ inputs.intradia }}" = "true" ]; then
             # Corrida horaria: solo las cotizaciones que cambian durante el día
-            python -m etl.run --solo tc_mayorista tc_minorista dolar_mep dolar_ccl dolar_blue riesgo_pais --categoria Mercados
+            python -m etl.run --solo tc_mayorista tc_minorista dolar_mep dolar_ccl dolar_blue riesgo_pais --categoria Mercados Internacional
           else
             python -m etl.run ${{ inputs.completo && '--completo' || '' }}
           fi

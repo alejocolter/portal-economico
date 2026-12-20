@@ -102,6 +102,61 @@ def redondear(v: float) -> float:
 
 
 # ---------------------------------------------------------------- armado
+# Secciones de la página Internacional: (subtema, nombre, intro, series del gráfico inicial, series de otras categorías)
+SECCIONES_INT = [
+    ("us_tasas", "Tasas de Estados Unidos", "La tasa de la Reserva Federal y lo que rinden los bonos del Tesoro: el costo del dólar en el mundo.",
+     ["us_fed_techo", "us_t2a", "us_t10a"], []),
+    ("us_economia", "Economía de Estados Unidos", "Inflación, desempleo y creación de empleo: los datos que mira la Fed para decidir la tasa.",
+     ["us_ipc_ia", "us_ipc_nucleo_ia"], []),
+    ("bolsas", "Bolsas del mundo", "Wall Street, Europa, Japón y emergentes, con el Merval en dólares para comparar.",
+     ["int_sp500", "int_nasdaq", "idx_merval_usd"], ["br_ibovespa", "idx_merval_usd"]),
+    ("monedas", "Monedas", "El dólar frente al mundo y las monedas de la región.",
+     ["int_dxy"], []),
+    ("commodities", "Materias primas", "Petróleo, metales y granos: los precios que definen buena parte de lo que exporta Argentina.",
+     ["com_oro"], ["com_wti", "com_brent", "com_soja_cbot", "com_maiz_cbot", "com_trigo_cbot"]),
+    ("brasil", "Brasil", "El principal socio comercial de Argentina: tasa, inflación, bolsa y real.",
+     ["br_selic", "br_ipca_ia"], ["int_brl"]),
+]
+CURVA_EEUU = [("us_t1m", "1 mes", 1 / 12), ("us_t3m", "3 meses", 0.25), ("us_t6m", "6 meses", 0.5), ("us_t1a", "1 año", 1),
+              ("us_t2a", "2 años", 2), ("us_t3a", "3 años", 3), ("us_t5a", "5 años", 5), ("us_t7a", "7 años", 7),
+              ("us_t10a", "10 años", 10), ("us_t20a", "20 años", 20), ("us_t30a", "30 años", 30)]
+
+
+def frase_int(slug: str, meta: dict) -> str:
+    """Frase de resumen de cada sección Internacional; vacía si falta algún dato."""
+    m = lambda i: meta.get(i) or {}  # noqa: E731
+    u = lambda i: m(i).get("ultimo")  # noqa: E731
+    vv = lambda i, h: (m(i).get("var") or {}).get(h)  # noqa: E731
+    sg = lambda x: ("+" if x > 0 else "−" if x < 0 else "") + num(abs(x))  # noqa: E731
+    try:
+        if slug == "us_tasas":
+            pend = u("us_pendiente")
+            return (f"La Fed tiene la tasa en el rango de <b>{num(meta['us_fed_techo']['ultimo'] - 0.25, 2)}% a "
+                    f"{num(u('us_fed_techo'), 2)}%</b>. El bono del Tesoro a 10 años rinde <b>{num(u('us_t10a'), 2)}%</b>, "
+                    f"{num(abs(m('us_t10a')['var_ia']), 2)} puntos {'más' if m('us_t10a')['var_ia'] >= 0 else 'menos'} que hace un año"
+                    + (f", y la curva está {'invertida' if pend < 0 else 'con pendiente positiva'} "
+                       f"({sg(pend * 100).split(',')[0]} puntos básicos entre 2 y 10 años)." if pend is not None else "."))
+        if slug == "us_economia":
+            return (f"La inflación de Estados Unidos fue <b>{num(u('us_ipc_ia'))}%</b> interanual en "
+                    f"{mes_txt(pd.Timestamp(m('us_ipc_ia')['fecha']), 'M')} (núcleo: <b>{num(u('us_ipc_nucleo_ia'))}%</b>) "
+                    f"y el desempleo está en <b>{num(u('us_desempleo'))}%</b>.")
+        if slug == "bolsas":
+            return (f"El S&P 500 está en <b>{num(u('int_sp500'), 0)} puntos</b>: <b>{sg(vv('int_sp500', 'ytd'))}%</b> en el año "
+                    f"y {sg(vv('int_sp500', 'anio'))}% en doce meses. El Merval en dólares lleva {sg(vv('idx_merval_usd', 'ytd'))}% en el año.")
+        if slug == "monedas":
+            return (f"El índice dólar (DXY) está en <b>{num(u('int_dxy'))}</b>, {sg(vv('int_dxy', 'anio'))}% en doce meses. "
+                    f"Un dólar vale <b>{num(u('int_brl'), 2)} reales</b> y un euro, <b>US$ {num(u('int_eurusd'), 3)}</b>.")
+        if slug == "commodities":
+            return (f"El petróleo Brent cotiza a <b>US$ {num(u('com_brent'))}</b> el barril, el oro a <b>US$ {num(u('com_oro'), 0)}</b> "
+                    f"la onza ({sg(vv('com_oro', 'anio'))}% en un año) y la soja en Chicago a <b>US$ {num(u('com_soja_cbot'), 0)}</b> la tonelada.")
+        if slug == "brasil":
+            return (f"La Selic está en <b>{num(u('br_selic'), 2)}%</b> y la inflación de Brasil fue <b>{num(u('br_ipca_ia'), 2)}%</b> "
+                    f"interanual en {mes_txt(pd.Timestamp(m('br_ipca_ia')['fecha']), 'M')}. El real cotiza a {num(u('int_brl'), 2)} por dólar.")
+    except (KeyError, TypeError, ValueError):
+        return ""
+    return ""
+
+
 def construir(db: Path, salida: Path) -> None:
     con = duckdb.connect(str(db), read_only=True)
     cat = {s.id: s for s in cargar_catalogo()}
@@ -235,6 +290,17 @@ def construir(db: Path, salida: Path) -> None:
                                        "frecuencia contados desde el vencimiento." if m["subtema"] == "ons" else "")}
         m["tir_id"] = tid
 
+    # Internacional: pendiente de la curva de Estados Unidos (10 años menos 2 años)
+    if not datos.get("us_t10a", pd.Series(dtype=float)).empty and not datos.get("us_t2a", pd.Series(dtype=float)).empty:
+        datos["us_pendiente"] = (datos["us_t10a"] - datos["us_t2a"]).dropna()
+        meta["us_pendiente"] = {"nombre": "Pendiente de la curva (10 años menos 2 años)", "unidad": "puntos porcentuales",
+                                "frecuencia": "D", "seccion": "Internacional", "subtema": "us_tasas",
+                                "fuente": "Cálculo propio sobre la curva del Tesoro de Estados Unidos",
+                                "descripcion": "Diferencia entre la tasa del bono del Tesoro a 10 años y la del bono a 2 años. "
+                                               "Normalmente es positiva: prestar a más plazo paga más. Cuando se vuelve "
+                                               "negativa (curva invertida) el mercado espera bajas de tasa, y en el pasado "
+                                               "eso anticipó varias recesiones en Estados Unidos."}
+
     # Último dato y variaciones
     for sid, s in datos.items():
         m = meta[sid]
@@ -242,7 +308,7 @@ def construir(db: Path, salida: Path) -> None:
         if s.empty:
             m.update(ultimo=None, fecha=None, var_ant=None, var_ia=None)
             continue
-        tasa = es_tasa(m["unidad"])
+        tasa = es_tasa(m["unidad"]) or m["unidad"] == "puntos porcentuales"
         m.update(ultimo=float(s.iloc[-1]), fecha=s.index[-1].strftime("%Y-%m-%d"), desde=s.index[0].strftime("%Y-%m-%d"),
                  var_ant=variacion(s.iloc[-1], s.iloc[-2], tasa) if len(s) > 1 else None,
                  var_ia=variacion(s.iloc[-1], hace_un_año(s, m["frecuencia"]), tasa), tasa=tasa)
@@ -261,11 +327,19 @@ def construir(db: Path, salida: Path) -> None:
             return None
         return float((s.iloc[-1] / base.iloc[-1] - 1) * 100)
 
+    def dif_desde(s: pd.Series, dias: int | None = None, ytd: bool = False):
+        s = s.dropna()
+        base = s[s.index < pd.Timestamp(s.index[-1].year, 1, 1)] if ytd else s[s.index <= s.index[-1] - pd.Timedelta(days=dias)]
+        return None if len(s) < 2 or base.empty else float(s.iloc[-1] - base.iloc[-1])
+
     for sid, m in meta.items():
-        if (m["seccion"] == "Mercados" or sid in DOLARES) and sid in datos:
+        if (m["seccion"] in ("Mercados", "Internacional") or sid in DOLARES) and sid in datos:
             s_ = datos[sid]
             m["var"] = {"dia": m.get("var_ant"), "semana": var_desde(s_, 7), "mes": var_desde(s_, 30),
                         "ytd": var_desde(s_, ytd=True), "anio": var_desde(s_, 365)}
+            if m["seccion"] == "Internacional" and m.get("tasa"):   # en las tasas, la variación es en puntos porcentuales
+                m["var"] = {"dia": m.get("var_ant"), "semana": dif_desde(s_, 7), "mes": dif_desde(s_, 30),
+                            "ytd": dif_desde(s_, ytd=True), "anio": dif_desde(s_, 365)}
 
     # Archivos de datos por serie
     (salida / "data").mkdir(parents=True, exist_ok=True)
@@ -375,8 +449,34 @@ def construir(db: Path, salida: Path) -> None:
     _, act_not, filas_not = ultima_instantanea(con, "noticias")
     temas_not = {k: v["nombre"] for k, v in yaml.safe_load((ROOT / "catalog" / "noticias.yaml").read_text(encoding="utf-8"))["temas"].items()}
 
+    # Internacional: secciones, curva del Tesoro y frase de resumen
+    hay = lambda i: i in meta and i in datos and not datos[i].empty  # noqa: E731
+    internacional = {"secciones": [], "curva": None}
+    for slug, nombre, intro, graf, extra in SECCIONES_INT:
+        ids = [i for i in [k for k, m in meta.items() if m["seccion"] == "Internacional" and m["subtema"] == slug] + extra if hay(i)]
+        if ids:
+            internacional["secciones"].append({"slug": slug, "nombre": nombre, "intro": intro, "series": ids,
+                                               "grafico": [g for g in graf if hay(g)] or ids[:1]})
+    if hay("us_t10a"):
+        fc = datos["us_t10a"].index[-1]
+        def en(i, f):
+            x = datos[i][datos[i].index <= f]
+            return round(float(x.iloc[-1]), 3) if len(x) else None
+        internacional["curva"] = {"fecha": fc.strftime("%Y-%m-%d"), "puntos": [
+            {"id": i, "plazo": pl, "anios": a, "hoy": en(i, fc), "mes": en(i, fc - pd.Timedelta(days=30)),
+             "anio": en(i, fc - pd.Timedelta(days=365))} for i, pl, a in CURVA_EEUU if hay(i)]}
+    for sec in internacional["secciones"]:
+        sec["frase"] = frase_int(sec["slug"], meta)
+
     # Archivos para descargar (Excel y CSV por sección y completos)
     descargas = escribir_descargas(salida, datos, meta, secciones, grupos_merc, letras, futuros)
+    completo_int, todas_int = {}, []
+    for sec in internacional["secciones"]:
+        completo_int[sec["nombre"][:31]] = (_hoja(sec["series"], datos, meta), True)
+        todas_int += [i for i in sec["series"] if i not in todas_int]
+    if completo_int:
+        completo_int["Series"] = (_ficha(todas_int, meta), False)
+        _xlsx(completo_int, salida / "descargas" / "internacional-completa.xlsx")
 
     estado = con.execute("SELECT estado, count(*) FROM estado GROUP BY 1").fetchall()
     al_dia = sum(n for e, n in estado if e == "ok")
@@ -401,6 +501,7 @@ def construir(db: Path, salida: Path) -> None:
         "glosario": [dict(t, ver=[v for v in t.get("ver", []) if v in meta])
                      for t in yaml.safe_load((ROOT / "catalog" / "glosario.yaml").read_text(encoding="utf-8"))["terminos"]],
         "rem_sendero": sendero or None,
+        "internacional": internacional,
         "noticias": {"act": act_not, "items": filas_not, "temas": temas_not},
         "descargas": descargas,
         "series": meta,
@@ -408,7 +509,8 @@ def construir(db: Path, salida: Path) -> None:
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
     for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
                             ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html"),
-                            ("calendario.html", "calendario.html"), ("glosario.html", "glosario.html"), ("cuenta.html", "cuenta.html"), ("privacidad.html", "privacidad.html"), ("admin.html", "admin.html")):
+                            ("calendario.html", "calendario.html"), ("glosario.html", "glosario.html"), ("cuenta.html", "cuenta.html"), ("privacidad.html", "privacidad.html"), ("admin.html", "admin.html"),
+                            ("internacional.html", "internacional.html")):
         html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
         html = html.replace("</head>", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
                             '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'

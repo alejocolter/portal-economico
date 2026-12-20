@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
+<title>Internacional · Colter Económico</title>
+<meta name="description" content="Tasas de la Fed y del Tesoro de Estados Unidos, bolsas del mundo, monedas, materias primas y Brasil, actualizados todos los días.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="top">
+  <div class="barra">
+    <a class="logo" href="index.html" aria-label="Colter Económico, inicio">colter económico<span aria-hidden="true"></span></a>
+    <nav class="region" aria-label="Región">
+      <a href="index.html">Inicio</a>
+      <a href="economia.html">Argentina</a>
+      <a href="internacional.html" class="on">Internacional</a>
+    </nav>
+    <label class="buscar">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input data-buscar list="lista-series" placeholder="Buscar una serie (ej.: UVA, reservas)" aria-label="Buscar una serie">
+    </label>
+  </div>
+  <div class="cinta"><div id="cinta"></div></div>
+  <nav class="subnav" aria-label="Internacional"><div>
+    <a class="on" aria-current="page" href="internacional.html">Panorama</a>
+    <a href="laboratorio.html">Laboratorio</a>
+  </div></nav>
+</header>
+<datalist id="lista-series"></datalist>
+
+<div class="cuerpo">
+  <aside class="indice">
+    <nav aria-label="Índice">
+      <div class="rotulo">SECCIONES</div>
+      <div id="indice"></div>
+      <div class="pie" id="pie-indice"></div>
+      <div class="pie desc-todo"><a href="descargas/internacional-completa.xlsx" download>⇩ Descargar todas las series (Excel)</a></div>
+    </nav>
+  </aside>
+  <main>
+    <section id="hoy">
+      <label class="buscador-movil"><input data-buscar list="lista-series" placeholder="Buscar una serie (ej.: S&P, Treasury)" aria-label="Buscar una serie"></label>
+      <div class="fecha" id="fecha"></div>
+      <div class="titulo-moneda">
+        <h1>El mundo, visto desde Argentina</h1>
+        <a class="boton-desc" href="descargas/internacional-completa.xlsx" download>⇩ Descargar todas las series (Excel)</a>
+      </div>
+      <div class="heroes" id="heroes"></div>
+      <div class="rotulo" style="margin-top:34px">SECCIONES</div>
+      <div id="mosaico"></div>
+    </section>
+    <div id="temas"></div>
+    <footer id="pie"></footer>
+  </main>
+</div>
+
+<script>const P = /*__PORTAL__*/null;</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="comun.js"></script>
+<script>
+armarCabecera();
+document.getElementById('fecha').textContent = P.fecha_txt;
+const I = P.internacional || {secciones: []};
+const pct = (v, m) => v == null ? '–' : variacion(v, m);
+const clase = v => v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+// Unidad corta para las unidades que formatear() no abrevia
+const UC = {'USD por onza': 'US$/oz', 'USD por tonelada': 'US$/tn', 'USD por barril': 'US$/barril', 'USD por millón de BTU': 'US$/MMBTU',
+  'USD por euro': 'US$ por €', 'reales por USD': 'R$ por US$', 'yuanes por USD': '¥ por US$', 'yenes por USD': '¥ por US$',
+  'pesos mexicanos por USD': 'MXN por US$', 'pesos chilenos por USD': 'CLP por US$', 'USD por cuotaparte': 'US$', 'miles de puestos': 'mil puestos'};
+const val = id => { const [v, u] = valor(id); return [v, u || UC[S[id].unidad] || S[id].unidad]; };
+const vars = id => { const m = S[id], v = m.var;   // diarias: día, en el año, 12 meses · mensuales: último mes, -, interanual
+  return v ? [v.dia, v.ytd, v.anio] : [m.var_ant, null, m.var_ia]; };
+
+// ---------- números del día
+const fed = S.us_fed_techo;
+const HEROES = [
+  fed && {id: 'us_fed_techo', l: 'Tasa de la Fed', v: `${fmtN(fed.ultimo - 0.25, 2)}–${fmtN(fed.ultimo, 2)}`, u: '%', d: `rango objetivo · ${fechaTxt(fed.fecha, 'D')}`},
+  S.us_t10a && {id: 'us_t10a', l: 'Treasury a 10 años', v: fmtN(S.us_t10a.ultimo, 2), u: '%', d: `${pct(S.us_t10a.var_ia, S.us_t10a)} en un año`},
+  S.int_sp500 && {id: 'int_sp500', l: 'S&P 500', v: fmtN(S.int_sp500.ultimo, 0), u: 'pts', d: `${pct(S.int_sp500.var.dia, S.int_sp500)} en el día · ${pct(S.int_sp500.var.ytd, S.int_sp500)} en el año`},
+  S.int_dxy && {id: 'int_dxy', l: 'Índice dólar (DXY)', v: fmtN(S.int_dxy.ultimo, 2), u: 'pts', d: `${pct(S.int_dxy.var.anio, S.int_dxy)} en un año`},
+].filter(Boolean);
+document.getElementById('heroes').innerHTML = HEROES.map(h => `<a class="hero" href="${urlSerie(h.id)}" title="${esc(S[h.id].descripcion)}"><div class="l">${h.l}</div>
+  <div class="v n">${h.v}<small> ${h.u}</small></div><div class="d n">${h.d}</div>
+  <div class="fuente"><b>Fuente:</b> ${esc(S[h.id].fuente.split(',')[0].replace(/\s*\(.*\)/, ''))}</div></a>`).join('');
+const NUM = k => String(k + 1).padStart(2, '0');
+document.getElementById('indice').innerHTML = '<a href="#hoy" data-sec="hoy" class="on">Resumen</a>' +
+  I.secciones.map((s, k) => `<a href="#${s.slug}" data-sec="${s.slug}"><span class="num-i">${NUM(k)} · </span>${esc(s.nombre)}</a>`).join('');
+const nInt = I.secciones.reduce((n, s) => n + s.series.length, 0);
+document.getElementById('pie-indice').innerHTML = `Datos al ${P.actualizado}<br>${nInt} series`;
+
+// ---------- secciones
+const estado = {};
+function filaHTML(id) {
+  const m = S[id], [v, u] = val(id), [a, b, c] = vars(id);
+  return `<tr class="fila" data-id="${id}"><th scope="row" class="nom"><a href="${urlSerie(id)}">${esc(m.nombre)}</a><span class="fu"><b>Fuente:</b> ${esc(m.fuente)}</span><span class="fu solo-movil">Dato de ${fechaTxt(m.fecha, m.frecuencia)}</span></th>
+    <td class="r val n">${v} <span class="u">${esc(u)}</span></td><td class="r n oc ${clase(a)}">${pct(a, m)}</td><td class="r n oc ${clase(b)}">${pct(b, m)}</td>
+    <td class="r n ${clase(c)}">${pct(c, m)}</td><td class="r fe oc">${fechaTxt(m.fecha, m.frecuencia)}</td><td class="r mas">Ver serie ›</td></tr>`;
+}
+document.getElementById('temas').innerHTML = I.secciones.map((s, k) => {
+  const f0 = S[s.grafico[0]].frecuencia;
+  estado[s.slug] = {sel: s.grafico.slice(), per: f0 === 'D' ? '1A' : '5A', tr: s.slug === 'bolsas' && s.grafico.length > 1 ? 'Base 100' : 'Nivel'};
+  return `<section class="tema" id="${s.slug}">
+    <div class="tema-cab"><span class="num">${NUM(k)}</span><h2>${esc(s.nombre)}</h2><span class="intro">${esc(s.intro)}</span></div>
+    ${s.frase ? `<p class="frase">${s.frase}</p>` : ''}
+    <div class="controles">
+      <div class="chips" data-chips="${s.slug}"></div>
+      <div class="seg" data-per="${s.slug}">${Object.keys(PERIODOS).map(p => `<button data-p="${p}">${p}</button>`).join('')}</div>
+      <div class="seg" data-tr="${s.slug}" style="margin-left:0">${['Nivel', 'Interanual', 'Base 100'].map(t => `<button data-t="${t}">${t}</button>`).join('')}</div>
+    </div>
+    <div class="grafico"><canvas id="g-${s.slug}" aria-label="Gráfico de ${esc(s.nombre)}" role="img"></canvas></div>
+    <div class="aviso" id="a-${s.slug}"></div>
+    <div class="fuente" id="f-${s.slug}"></div>
+    <div class="tabla-wrap"><table class="t"><thead><tr><th scope="col" style="width:36%">SERIE</th><th scope="col" class="r" style="width:17%">ÚLTIMO DATO</th>
+      <th scope="col" class="r oc" style="width:10%" title="Diarias: variación del día · mensuales: contra el mes anterior">ÚLT. VAR.</th><th scope="col" class="r oc" style="width:10%">EN EL AÑO</th>
+      <th scope="col" class="r" style="width:10%">12 MESES</th><th scope="col" class="r oc" style="width:10%">FECHA</th><th scope="col" class="r" style="width:7%"></th></tr></thead>
+      <tbody>${s.series.map(filaHTML).join('')}</tbody></table></div>
+    ${s.slug === 'us_tasas' && I.curva ? `<div class="rotulo" style="margin-top:28px">CURVA DE RENDIMIENTOS DEL TESORO DE ESTADOS UNIDOS · ${fechaTxt(I.curva.fecha, 'D')}</div>
+      <div class="grafico" style="height:280px"><canvas id="g-curva" role="img" aria-label="Rendimiento de los bonos del Tesoro de Estados Unidos según el plazo, hoy, hace un mes y hace un año"></canvas></div>
+      <div class="fuente">Rendimiento de cada plazo hoy, hace un mes y hace un año. Cuando los plazos cortos rinden más que los largos, la curva está invertida. Fuente: Tesoro de Estados Unidos.</div>` : ''}
+    <div class="desc"><span>⇩ Todas las series internacionales</span><a href="descargas/internacional-completa.xlsx" download>Excel</a></div>
+  </section>`;
+}).join('');
+document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Datos al ${P.actualizado}.
+  Fuentes: Reserva Federal de Nueva York, Tesoro de Estados Unidos, Oficina de Estadísticas Laborales (vía FRED), Banco Central de Brasil e IBGE, y Yahoo Finance para bolsas, monedas y materias primas.
+  Los precios de mercado son de cierre de cada rueda. Cada serie indica su fuente. Esta página es de uso informativo.`;
+
+// ---------- curva del Tesoro
+function curva() {
+  const C = I.curva, el = document.getElementById('g-curva'); if (!C || !el || el.$hecho) return; el.$hecho = true;
+  const ds = [['hoy', 'Hoy', 0, []], ['mes', 'Hace un mes', 1, [5, 4]], ['anio', 'Hace un año', 2, [2, 3]]].map(([k, l, c, d]) => ({label: l, data: C.puntos.map(p => p[k]),
+    borderColor: COLORES[c], backgroundColor: COLORES[c], borderDash: d, borderWidth: k === 'hoy' ? 2.5 : 1.5, pointRadius: k === 'hoy' ? 3 : 0, tension: .25, spanGaps: true}));
+  new Chart(el, {type: 'line', data: {labels: C.puntos.map(p => p.plazo), datasets: ds},
+    options: {maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
+      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Schibsted Grotesk', size: 12}}},
+        tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 2)}%`}}},
+      scales: {x: {grid: {display: false}, ticks: {color: '#8C97AB'}}, y: {grid: {color: '#EEF1F5'}, ticks: {color: '#8C97AB', callback: v => fmtN(v, 1) + '%'}}}}});
+}
+
+// ---------- gráficos de cada sección
+const graficos = {};
+async function dibujar(slug) {
+  const s = I.secciones.find(x => x.slug === slug), e = estado[slug];
+  document.querySelectorAll(`[data-per="${slug}"] button`).forEach(b => b.classList.toggle('on', b.dataset.p === e.per));
+  document.querySelectorAll(`[data-tr="${slug}"] button`).forEach(b => b.classList.toggle('on', b.dataset.t === e.tr));
+  document.querySelector(`[data-chips="${slug}"]`).innerHTML = s.series.map(id => {
+    const k = e.sel.indexOf(id);
+    return `<button class="chip ${k >= 0 ? 'on' : ''}" data-chip="${id}">${k >= 0 ? `<i style="background:${COLORES[k % COLORES.length]}"></i>` : ''}${esc(S[id].nombre)}</button>`;
+  }).join('');
+  const desde = Date.now() - PERIODOS[e.per] * DIA;
+  const datos = await Promise.all(e.sel.map(cargarSerie));
+  const series = e.sel.map((id, k) => ({id, pts: transformar(datos[k], S[id], e.tr, desde).filter(p => p.x >= desde)}));
+  graficos[slug] = crearGrafico(document.getElementById('g-' + slug), series, {tr: e.tr, desde, previo: graficos[slug]});
+  document.getElementById('a-' + slug).textContent = graficos[slug].$unidades.length > 2 ? 'Las series elegidas tienen más de dos unidades distintas: probá "Base 100" para compararlas.' : '';
+  document.getElementById('f-' + slug).innerHTML = '<b>Fuente:</b> ' + esc([...new Set(e.sel.map(id => S[id].fuente))].join(' · '));
+  if (slug === 'us_tasas') curva();
+}
+const vistos = new Set();
+const obsG = new IntersectionObserver(ents => ents.forEach(en => {
+  if (en.isIntersecting && !vistos.has(en.target.id)) { vistos.add(en.target.id); dibujar(en.target.id); }
+}), {rootMargin: '300px'});
+I.secciones.forEach(s => obsG.observe(document.getElementById(s.slug)));
+
+document.addEventListener('click', ev => {
+  const chip = ev.target.closest('[data-chip]');
+  if (chip) {
+    const slug = chip.closest('section').id, e = estado[slug], id = chip.dataset.chip, k = e.sel.indexOf(id);
+    if (k >= 0) { if (e.sel.length > 1) e.sel.splice(k, 1); } else e.sel.push(id);
+    return dibujar(slug);
+  }
+  const per = ev.target.closest('[data-p]');
+  if (per) { const slug = per.closest('section').id; estado[slug].per = per.dataset.p; return dibujar(slug); }
+  const tr = ev.target.closest('[data-t]');
+  if (tr) { const slug = tr.closest('section').id; estado[slug].tr = tr.dataset.t; return dibujar(slug); }
+  const fila = ev.target.closest('tr.fila');
+  if (fila && !ev.target.closest('a')) location.href = urlSerie(fila.dataset.id);
+});
+// Resumen: mosaico de secciones y pestañas
+document.getElementById('mosaico').innerHTML = mosaicoHTML(I.secciones.map((sec, k) => {
+  const id = sec.grafico[0], [v, u] = val(id);
+  return {id: sec.slug, num: NUM(k), nombre: sec.nombre, desc: sec.intro.split(/[.:]/)[0],
+          dato: `${esc(S[id].nombre)}: <b>${v}</b> <span class="u">${esc(u)}</span>`};
+}));
+pestanas();
+</script>
+</body>
+</html>

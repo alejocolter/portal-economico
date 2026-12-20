@@ -18,7 +18,7 @@
     <nav class="region" aria-label="Región">
       <a href="index.html">Inicio</a>
       <a href="economia.html" class="on">Argentina</a>
-      <span title="En preparación">Internacional<small>pronto</small></span>
+      <a href="internacional.html">Internacional</a>
     </nav>
     <label class="buscar">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -117,10 +117,17 @@ if (!M) {
 }
 const GM = P.mercados.find(g => g.series.includes(ID) || (M.par && g.series.includes(M.par)) || (M.bono && g.series.includes(M.bono)));
 const PROV = M.seccion === 'Provincias' ? (P.provincias.provincias.find(p => p.slug === M.provincia) || {slug: '', nombre: M.region ? 'Inflación por región' : 'Provincias'}) : null;
-const SEC = P.secciones.find(s => s.series.includes(ID)) || (GM && {slug: GM.slug, nombre: GM.nombre, series: GM.series, mercados: true}) ||
+const GI = M.seccion === 'Internacional' && P.internacional ? P.internacional.secciones.find(s => s.series.includes(ID)) : null;
+const SEC = P.secciones.find(s => s.series.includes(ID)) || (GI && {slug: GI.slug, nombre: GI.nombre, series: GI.series, int: true}) || (GM && {slug: GM.slug, nombre: GM.nombre, series: GM.series, mercados: true}) ||
   (PROV && {slug: PROV.slug, nombre: PROV.nombre, prov: true, series: Object.keys(S).filter(k => S[k].seccion === 'Provincias' && (M.provincia ? S[k].provincia === M.provincia : !!S[k].region))}) ||
   {slug: '', nombre: M.seccion || 'Series', series: [ID]};
-const PAG = SEC.mercados ? 'finanzas.html' : SEC.prov ? 'economia.html' : 'economia.html';
+const PAG = SEC.int ? 'internacional.html' : SEC.mercados ? 'finanzas.html' : SEC.prov ? 'economia.html' : 'economia.html';
+if (SEC.int) {   // serie internacional: la región activa es Internacional y la subnavegación es la de esa página
+  document.querySelectorAll('.region a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === 'internacional.html'));
+  const sub = document.querySelector('.subnav div'); sub.parentElement.setAttribute('aria-label', 'Internacional');
+  sub.querySelectorAll('a:not(.der ~ a)').forEach(a => { if (a.getAttribute('href') !== 'laboratorio.html') a.remove(); });
+  sub.insertAdjacentHTML('afterbegin', '<a href="internacional.html" class="on" aria-current="page">Panorama</a>');
+}
 if (SEC.mercados || SEC.prov) document.querySelectorAll('.subnav a').forEach(a => { const on = a.getAttribute('href') === PAG; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
 document.title = `${M.nombre} · Colter Económico`;
 const tasa = esTasa(M);
@@ -128,7 +135,9 @@ const est = {vista: location.hash === '#tabla' ? 'tabla' : 'grafico', per: M.fre
              comp: [], frec: 'orig', limite: 60};
 
 // ---------- cabecera de la serie
-document.getElementById('miga').innerHTML = SEC.prov
+document.getElementById('miga').innerHTML = SEC.int
+  ? `<a href="index.html">Inicio</a> › <a href="internacional.html">Internacional</a> › <a href="internacional.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`
+  : SEC.prov
   ? `<a href="index.html">Inicio</a> › <a href="economia.html">Economía</a> › <a href="economia.html#provincias">Provincias</a> › <a href="economia.html${SEC.slug ? '?prov=' + SEC.slug : ''}#provincias">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`
   : SEC.mercados
   ? `<a href="index.html">Inicio</a> › <a href="economia.html">Argentina</a> › <a href="finanzas.html">Finanzas</a> › <a href="finanzas.html#${SEC.slug}">${esc(SEC.nombre)}</a> › ${esc(M.nombre)}`

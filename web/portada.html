@@ -19,7 +19,7 @@
     <nav class="region" aria-label="Región">
       <a href="index.html" class="on">Inicio</a>
       <a href="economia.html">Argentina</a>
-      <span title="En preparación">Internacional<small>pronto</small></span>
+      <a href="internacional.html">Internacional</a>
     </nav>
     <label class="buscar">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C97AB" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -42,11 +42,12 @@
         <div class="p-sub"><span onclick="event.preventDefault();location.href='economia.html'">Economía</span><span onclick="event.preventDefault();location.href='finanzas.html'">Finanzas</span></div>
         <div id="p-datos"></div>
       </a>
-      <div class="puerta int" aria-disabled="true">
-        <div class="p-cab"><span class="p-tit">Internacional</span><span class="p-pronto">pronto</span></div>
-        <div class="p-desc">Estados Unidos, Brasil, tasas, monedas y mercados globales.</div>
-        <div><div class="p-fila"><span>Tasa de la Fed</span><b>–</b></div><div class="p-fila"><span>S&amp;P 500</span><b>–</b></div><div class="p-fila"><span>Real brasileño</span><b>–</b></div></div>
-      </div>
+      <a class="puerta arg" href="internacional.html">
+        <div class="p-cab"><span class="p-tit">Internacional</span><span class="p-fl" aria-hidden="true">→</span></div>
+        <div class="p-desc">Estados Unidos, Brasil, tasas, bolsas, monedas y materias primas.</div>
+        <div class="p-sub"><span onclick="event.preventDefault();location.href='internacional.html#us_tasas'">Tasas</span><span onclick="event.preventDefault();location.href='internacional.html#bolsas'">Bolsas</span><span onclick="event.preventDefault();location.href='internacional.html#monedas'">Monedas</span></div>
+        <div id="p-datos-int"></div>
+      </a>
     </div>
   </div>
 </section>
@@ -79,8 +80,11 @@
 <script>
 armarCabecera();
 document.getElementById('fecha').textContent = P.fecha_txt.charAt(0).toUpperCase() + P.fecha_txt.slice(1);
-document.getElementById('p-desc').textContent = `Economía y finanzas: ${P.estado.total} series del BCRA, INDEC, Ministerio de Economía, BYMA, A3 Mercados y otras fuentes.`;
+document.getElementById('p-desc').textContent = `Economía y finanzas: ${P.estado.total - Object.keys(S).filter(k => S[k].seccion === 'Internacional' && k !== 'us_pendiente').length} series del BCRA, INDEC, Ministerio de Economía, BYMA, A3 Mercados y otras fuentes.`;
 const fila = (l, id, txt) => S[id] ? `<div class="p-fila"><span>${l}</span><b class="n">${txt || valor(id).join(' ').replace(' ARS por USD', '')}</b></div>` : '';
+document.getElementById('p-datos-int').innerHTML = (S.us_fed_techo ? fila('Tasa de la Fed', 'us_fed_techo', fmtN(S.us_fed_techo.ultimo - 0.25, 2) + '–' + fmtN(S.us_fed_techo.ultimo, 2) + '%') : '') +
+  fila('S&amp;P 500', 'int_sp500', S.int_sp500 && fmtN(S.int_sp500.ultimo, 0) + ' pts') + fila('Treasury 10 años', 'us_t10a', S.us_t10a && fmtN(S.us_t10a.ultimo, 2) + '%') +
+  fila('Real brasileño', 'int_brl', S.int_brl && 'R$ ' + fmtN(S.int_brl.ultimo, 2));
 document.getElementById('p-datos').innerHTML = fila('Dólar mayorista', 'tc_mayorista', '$' + fmtN(S.tc_mayorista.ultimo, 2)) +
   fila(`Inflación de ${MESES[+S.inflacion_mensual.fecha.slice(5, 7) - 1]}`, 'inflacion_mensual', fmtN(S.inflacion_mensual.ultimo, 1) + '%') +
   fila('Riesgo país', 'riesgo_pais', fmtN(S.riesgo_pais.ultimo, 0) + ' pb');
