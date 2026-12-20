@@ -123,8 +123,10 @@ def construir(db: Path, salida: Path) -> None:
                      "seccion": s.categoria, "subtema": s.subtema}
         if s.categoria in ("Mercados", "Provincias"):
             meta[sid].update({k: s.extra[k] for k in ("provincia", "region") if s.extra.get(k)})
-            meta[sid].update({k: s.extra[k] for k in ("ticker", "ley", "vence", "tasa", "emisor", "amortizacion", "flujo", "frec_meses")
+            meta[sid].update({k: s.extra[k] for k in ("ticker", "ley", "vence", "emisor", "amortizacion", "flujo", "frec_meses")
                               if s.extra.get(k) is not None})
+            if s.extra.get("tasa") is not None:   # cupón de bonos y ONs: va como "cupon" porque "tasa" marca las series que son tasas
+                meta[sid]["cupon"] = s.extra["tasa"]
     for bid, (nombre, a, b, desc) in BRECHAS.items():
         sa, sb = datos[a], datos[b].reindex(datos[a].index, method="ffill", tolerance=pd.Timedelta(days=5))
         datos[bid] = ((sa / sb - 1) * 100).dropna()

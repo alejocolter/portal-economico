@@ -88,7 +88,7 @@ create table if not exists public.movimientos (
   activo text not null,          -- ticker o id de la serie del portal (ej.: acc_GGAL, sob_GD30, dolar_mep)
   cantidad numeric not null,
   precio numeric,                -- por unidad (en bonos, cada 100 de valor nominal)
-  moneda text not null default 'ARS' check (moneda in ('ARS', 'USD')),
+  moneda text not null default 'ARS' check (moneda in ('ARS', 'USD', 'CCL')),   -- CCL: precio en dólar cable (especie C)
   notas text,
   creado timestamptz not null default now()
 );

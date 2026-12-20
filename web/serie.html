@@ -178,7 +178,7 @@ if (M.par) {
     const filas = [['TIR anual en dólares', fmtN(r.tir, 2) + '%' + (B.subtema === 'ons' ? ' <small>(estimada)</small>' : '')], ['Duration modificada', fmtN(r.dm, 2) + ' años'],
       ['Paridad', fmtN(r.paridad, 1) + '%'], ['Interés corrido', 'US$ ' + fmtN(r.corrido, 3)], ['Valor residual', fmtN(r.residual, 2) + '% del nominal'],
       ['Próximo pago', f(r.proximo_pago)], B.vence ? ['Vencimiento', f(B.vence)] : null,
-      B.tasa ? ['Cupón', fmtN(B.tasa, String(B.tasa).includes('.') ? 2 : 0) + '% anual'] : null,
+      B.cupon != null ? ['Cupón', fmtN(B.cupon, String(B.cupon).includes('.') ? 2 : 0) + '% anual'] : null,
       B.amortizacion ? ['Amortización', esc(B.amortizacion)] : null,
       M.bono ? ['Precio del bono', `<a href="${urlSerie(enMoneda(M.bono))}">Ver el precio</a>`] : ['Historia', `<a href="${urlSerie(B.tir_id)}">Ver la TIR día a día</a>`]].filter(Boolean);
     document.getElementById('ficha-rf').innerHTML = filas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');

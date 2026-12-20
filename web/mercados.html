@@ -50,7 +50,7 @@
       <div class="titulo-moneda">
         <h1>Finanzas</h1>
         <div class="moneda" role="group" aria-label="Moneda de acciones, CEDEARs y bonos">
-          <span>VER PRECIOS EN</span><button data-mon="USD">Dólares</button><button data-mon="ARS">Pesos</button>
+          <span>VER PRECIOS EN</span><button data-mon="USD">Dólar MEP</button><button data-mon="CCL">Dólar cable</button><button data-mon="ARS">Pesos</button>
         </div>
       </div>
       <div class="heroes" id="heroes"></div>
@@ -152,7 +152,27 @@ const HORIZ = {dia: 'Día', semana: 'Semana', mes: 'Mes', ytd: 'En el año', ani
 const pct = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmtN(Math.abs(Math.round(v * 10) / 10), 1) + '%';
 const clase = v => v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '';
 const nombreCorto = id => S[id].nombre.replace(/\s*\(([A-Z0-9]+)\)$/, '');
-const ticker = id => (S[id].nombre.match(/\(([A-Z0-9]+)\)$/) || [, ''])[1];
+// Ticker de la especie que se está mirando: AAPL / AAPLD / AAPLC, AL30 / AL30D / AL30C (cotejado contra lo que cotiza)
+const monVista = () => MONEDA === 'ARS' ? 'ARS' : MONEDA === 'CCL' ? 'CCL' : 'MEP';
+// Sin moneda indicada: la de la propia serie (en dólares, la especie D)
+const ticker = (id, mon) => tickerEn(id, mon || (S[id].moneda === 'USD' || /^on_/.test(id) ? 'MEP' : 'ARS'));
+const usaCcl = () => MONEDA === 'CCL';
+// Precio en la moneda elegida: en dólares, el de la especie D o C cuando cotiza (como en el broker); si no, pesos convertidos
+function valorEn(id) {
+  const b = enMoneda(id), m = S[b]; if (!m || m.ultimo == null) return null;
+  if (usaCcl()) { const e = precioEspecie(id, 'CCL'); return e ?? (m.moneda === 'USD' ? m.ultimo : m.ultimo / S.dolar_ccl.ultimo); }
+  if (MONEDA === 'USD' && /^(acc|ced)_/.test(id)) return precioEspecie(id, 'MEP') ?? m.ultimo;
+  return m.ultimo;
+}
+// Variación en la moneda elegida (en cable: la de pesos descontando la del CCL en el mismo período)
+function varEn(id, h) {
+  const m = S[enMoneda(id)]; if (!m || !m.var) return null; const a = m.var[h];
+  if (!usaCcl() || a == null) return a;
+  if (m.moneda === 'USD') return a;
+  const c = S.dolar_ccl.var && S.dolar_ccl.var[h]; return c == null ? null : ((1 + a / 100) / (1 + c / 100) - 1) * 100;
+}
+const precioEn = id => { const v = valorEn(id); if (v == null) return '–'; const usd = MONEDA !== 'ARS' || S[enMoneda(id)].moneda === 'USD';
+  return (usd ? 'US$ ' : '$ ') + fmtN(v, usd && v < 10 ? 3 : 2); };
 const fCorta = f => f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(2, 4)}` : '–';
 const precio = id => { const m = S[id]; if (m.ultimo == null) return '–';
   const ul = m.unidad.toLowerCase(); return (ul.startsWith('usd') ? 'US$ ' : '$ ') + fmtN(m.ultimo, ul === 'usd' && m.ultimo < 10 ? 3 : 2); };
@@ -161,22 +181,21 @@ const fNum = (v, d = 2) => v == null ? '–' : fmtN(v, d);
 // ---------- números del día
 const accU = G.acciones.series.filter(id => S[id].var && S[id].var.dia != null);
 function heroes() {
-  const acc = accU.map(enMoneda);
-  const orden = acc.slice().sort((a, b) => S[b].var.dia - S[a].var.dia);
+  const orden = accU.slice().sort((a, b) => (varEn(b, 'dia') ?? -1e9) - (varEn(a, 'dia') ?? -1e9));
   const mejor = orden[0], peor = orden[orden.length - 1];
-  const sufijo = MONEDA === 'USD' ? ' en dólares' : ' en pesos';
+  const sufijo = MONEDA === 'USD' ? ' en dólar MEP' : MONEDA === 'CCL' ? ' en dólar cable' : ' en pesos';
   const h = [
     ['idx_msci_merval', 'MSCI Merval', fmtN(S.idx_msci_merval.ultimo, 0), 'pts', `${pct(S.idx_msci_merval.var.dia)} en el día`, 'MSCI y BYMA'],
     ['idx_merval_usd', 'Merval en dólares (CCL)', fmtN(S.idx_merval_usd.ultimo, 1), 'USD',
      S.idx_merval_usd.var.anio != null ? `${pct(S.idx_merval_usd.var.anio)} en 12 meses` : `${pct(S.idx_merval_usd.var.mes)} en el último mes`, 'Cálculo propio (MSCI Merval / CCL)'],
-    [mejor, 'Mejor acción del día' + sufijo, ticker(mejor), '', `${pct(S[mejor].var.dia)} · ${nombreCorto(mejor)}`, 'BYMA'],
-    [peor, 'Peor acción del día' + sufijo, ticker(peor), '', `${pct(S[peor].var.dia)} · ${nombreCorto(peor)}`, 'BYMA']];
+    [enMoneda(mejor), 'Mejor acción del día' + sufijo, ticker(mejor, monVista()), '', `${pct(varEn(mejor, 'dia'))} · ${nombreCorto(mejor)}`, 'BYMA'],
+    [enMoneda(peor), 'Peor acción del día' + sufijo, ticker(peor, monVista()), '', `${pct(varEn(peor, 'dia'))} · ${nombreCorto(peor)}`, 'BYMA']];
   document.getElementById('heroes').innerHTML = h.map(([id, l, v, u, d, f]) =>
     `<a class="hero" href="${urlSerie(id)}" title="${esc(S[id].descripcion)}"><div class="l">${l}</div>
       <div class="v n">${v}<small> ${u}</small></div><div class="d n" style="color:${/^−/.test(d) ? 'var(--ambar)' : 'var(--tinta)'}">${d}</div>
       <div class="fuente"><b>Fuente:</b> ${f}</div></a>`).join('');
 }
-const subenHoy = accU.filter(id => S[enMoneda(id)].var.dia > 0).length;
+const subenHoy = accU.filter(id => varEn(id, 'dia') > 0).length;
 document.getElementById('frase-indice').innerHTML = `El MSCI Merval cerró en <b>${fmtN(S.idx_msci_merval.ultimo, 0)} puntos</b> (${pct(S.idx_msci_merval.var.dia)} en el día).
   Medido en dólares CCL vale <b>${fmtN(S.idx_merval_usd.ultimo, 1)}</b>, ${pct(S.idx_merval_usd.var.mes)} en el último mes.`;
 const CORTOS = {indices: 'Índice', dolar: 'Dólar y futuros', acciones: 'Acciones', cedears: 'CEDEARs', soberanos: 'Soberanos', cer: 'Bonos CER',
@@ -256,7 +275,7 @@ function grupoHTML(g) {
     <div class="tema-cab"><span class="num"></span><h2>${esc(g.nombre)}</h2><span class="intro">${esc(g.intro)}</span></div>
     <div class="controles" style="margin-top:18px"><span class="rotulo" style="margin:0">VARIACIÓN</span>
       <div class="seg" data-horiz="${g.slug}" style="margin-left:0">${Object.entries(HORIZ).map(([k, l]) => `<button data-h="${k}">${l}</button>`).join('')}</div>
-      <div class="moneda chica" role="group" aria-label="Moneda"><button data-mon="USD">US$</button><button data-mon="ARS">$</button></div></div>
+      <div class="moneda chica" role="group" aria-label="Moneda"><button data-mon="USD" title="Dólar MEP">MEP</button><button data-mon="CCL" title="Dólar cable">CCL</button><button data-mon="ARS" title="Pesos">$</button></div></div>
     <div class="mapa" id="mapa-${g.slug}"></div>
     <div class="tabla-wrap"><table class="t orden" data-tabla="${g.slug}"></table></div>
     <div class="fuente" style="margin-top:10px" id="f-${g.slug}"></div>
@@ -283,22 +302,24 @@ document.querySelectorAll('[data-desc]').forEach(d => {
 document.getElementById('desc-todo').innerHTML = `<a href="descargas/mercados-completa.xlsx" download>⇩ Descargar todo Finanzas (Excel)</a>`;
 for (const slug of ['acciones', 'cedears']) {
   tabla(slug, [
-    {k: 'nombre', l: 'ESPECIE', w: '32%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span>`},
-    {k: 'precio', l: 'PRECIO', r: 1, w: '14%', v: id => S[enMoneda(id)].ultimo, h: id => precio(enMoneda(id))},
+    {k: 'nombre', l: 'ESPECIE', w: '32%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id, monVista())}</span>`},
+    {k: 'precio', l: 'PRECIO', r: 1, w: '14%', v: id => valorEn(id), h: id => precioEn(id)},
     ...Object.entries(HORIZ).map(([k, l]) => ({k, l: l.toUpperCase(), r: 1, oc: k === 'semana' || k === 'ytd', w: '10.8%',
-      v: id => S[enMoneda(id)].var[k], h: id => pct(S[enMoneda(id)].var[k]), c: id => clase(S[enMoneda(id)].var[k])}))],
+      v: id => varEn(id, k), h: id => pct(varEn(id, k)), c: id => clase(varEn(id, k))}))],
     () => G[slug].series.filter(id => S[id].ultimo != null), ['dia', false]);
 }
 function pintarGrupo(slug) {
   const e = estG[slug], ids = G[slug].series.filter(id => S[id].ultimo != null);
   document.querySelectorAll(`[data-horiz="${slug}"] button`).forEach(b => b.classList.toggle('on', b.dataset.h === e.h));
-  document.getElementById('mapa-' + slug).innerHTML = ids.map(enMoneda).sort((a, b) => (S[b].var[e.h] ?? -1e9) - (S[a].var[e.h] ?? -1e9)).map(id => {
-    const v = S[id].var[e.h], [bg, fg] = colorVar(v);
-    return `<a class="celda" href="${urlSerie(id)}" style="background:${bg};color:${fg}" title="${esc(S[id].nombre)}"><b>${ticker(id)}</b><span class="n">${pct(v)}</span></a>`;
+  document.getElementById('mapa-' + slug).innerHTML = ids.slice().sort((a, b) => (varEn(b, e.h) ?? -1e9) - (varEn(a, e.h) ?? -1e9)).map(id => {
+    const v = varEn(id, e.h), [bg, fg] = colorVar(v);
+    return `<a class="celda" href="${urlSerie(enMoneda(id))}" style="background:${bg};color:${fg}" title="${esc(S[id].nombre)}"><b>${ticker(id, monVista())}</b><span class="n">${pct(v)}</span></a>`;
   }).join('');
   pintarTabla(slug);
-  document.getElementById('f-' + slug).innerHTML = MONEDA === 'USD'
-    ? '<b>Fuente:</b> BYMA, precio en pesos (liquidación 24 hs, 20 minutos de demora) convertido a dólares al MEP de cada día, como la especie en dólares (D) del broker. Las variaciones en dólares incluyen el movimiento del MEP.'
+  document.getElementById('f-' + slug).innerHTML = MONEDA === 'CCL'
+    ? '<b>Fuente:</b> precio de la especie en dólar cable (C) según IOL cuando cotiza; si no, el precio en pesos de BYMA dividido por el CCL. Las variaciones son las de pesos descontando el movimiento del CCL.'
+    : MONEDA === 'USD'
+    ? '<b>Fuente:</b> precio de la especie en dólares MEP (D) según IOL cuando cotiza; si no, el precio en pesos de BYMA (24 hs) dividido por el MEP del día. Las variaciones en dólares son las de pesos descontando el movimiento del MEP.'
     : '<b>Fuente:</b> BYMA, precio de cierre o último operado en pesos (liquidación 24 hs, 20 minutos de demora).';
 }
 
@@ -306,10 +327,10 @@ function pintarGrupo(slug) {
 const SOB = G.soberanos.series;
 const rf = id => S[id].rf || {};
 tabla('soberanos', [
-  {k: 'nombre', l: 'BONO', w: '24%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span>`},
+  {k: 'nombre', l: 'BONO', w: '24%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id, monVista())}</span>`},
   {k: 'ley', l: 'LEY', oc: 1, w: '9%', v: id => S[id].ley, h: id => S[id].ley === 'Nueva York' ? 'NY' : 'Arg.'},
-  {k: 'precio', l: 'PRECIO', r: 1, w: '15%', v: id => S[enMoneda(id)].ultimo, h: id => precio(enMoneda(id))},
-  {k: 'dia', l: 'DÍA', r: 1, w: '9%', v: id => S[enMoneda(id)].var.dia, h: id => pct(S[enMoneda(id)].var.dia), c: id => clase(S[enMoneda(id)].var.dia)},
+  {k: 'precio', l: 'PRECIO', r: 1, w: '15%', v: id => valorEn(id), h: id => precioEn(id)},
+  {k: 'dia', l: 'DÍA', r: 1, w: '9%', v: id => varEn(id, 'dia'), h: id => pct(varEn(id, 'dia')), c: id => clase(varEn(id, 'dia'))},
   {k: 'tir', l: 'TIR', r: 1, w: '10%', v: id => rf(id).tir, h: id => S[id].tir_id ? `<a href="${urlSerie(S[id].tir_id)}">${fNum(rf(id).tir)}%</a>` : '–'},
   {k: 'dm', l: 'DURATION', r: 1, w: '10%', v: id => rf(id).dm, h: id => fNum(rf(id).dm)},
   {k: 'par', l: 'PARIDAD', r: 1, oc: 1, w: '10%', v: id => rf(id).paridad, h: id => rf(id).paridad ? fNum(rf(id).paridad, 1) + '%' : '–'},
@@ -348,7 +369,7 @@ curva(document.getElementById('g-sob'), [{l: 'Globales (ley Nueva York)', pts: s
 
 // ---------- CER
 tabla('cer', [
-  {k: 'nombre', l: 'BONO', w: '36%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(id)}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id)}</span>`},
+  {k: 'nombre', l: 'BONO', w: '36%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(id)}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id, 'ARS')}</span>`},
   {k: 'vto', l: 'VENCE', r: 1, w: '12%', v: id => S[id].vence, h: id => fCorta(S[id].vence)},
   {k: 'precio', l: 'PRECIO', r: 1, w: '16%', v: id => S[id].ultimo, h: id => precio(id)},
   ...['dia', 'mes', 'anio'].map(k => ({k, l: HORIZ[k].toUpperCase(), r: 1, oc: k === 'mes', w: '12%', v: id => S[id].var[k], h: id => pct(S[id].var[k]), c: id => clase(S[id].var[k])}))],
@@ -379,8 +400,8 @@ TABLAS.letras.link = false;
 
 // ---------- obligaciones negociables
 tabla('ons', [
-  {k: 'nombre', l: 'EMISOR', w: '20%', v: id => S[id].emisor, h: id => `<a href="${urlSerie(id)}">${esc(S[id].emisor)}</a> <span class="tk">${ticker(id)}</span>`},
-  {k: 'tasa', l: 'CUPÓN', r: 1, w: '9%', v: id => S[id].tasa, h: id => S[id].tasa != null ? String(S[id].tasa).replace('.', ',') + '%' : '–'},
+  {k: 'nombre', l: 'EMISOR', w: '20%', v: id => S[id].emisor, h: id => `<a href="${urlSerie(id)}">${esc(S[id].emisor)}</a> <span class="tk">${ticker(id, 'MEP')}</span>`},
+  {k: 'tasa', l: 'CUPÓN', r: 1, w: '9%', v: id => S[id].cupon, h: id => S[id].cupon != null ? String(S[id].cupon).replace('.', ',') + '%' : '–'},
   {k: 'vto', l: 'VENCE', r: 1, w: '11%', v: id => S[id].vence, h: id => fCorta(S[id].vence)},
   {k: 'am', l: 'AMORTIZA', oc: 1, w: '14%', v: id => S[id].amortizacion, h: id => esc(S[id].amortizacion || '')},
   {k: 'precio', l: 'PRECIO', r: 1, w: '14%', v: id => S[id].ultimo, h: id => precio(id)},
@@ -564,6 +585,8 @@ function aplicarMoneda() {
   heroes(); pintarGrupo('acciones'); pintarGrupo('cedears'); pintarTabla('soberanos');
 }
 aplicarMoneda(); pintarTabla('cer'); pintarTabla('letras'); pintarTabla('ons');
+// Lista de especies que cotizan (para mostrar AAPLD, AL30C, etc. y los precios reales en dólares)
+cargarUniverso().then(() => { aplicarMoneda(); pintarTabla('ons'); pintarTabla('cer'); });
 // Precios en vivo: se vuelven a dibujar las tablas con los valores nuevos
 document.addEventListener('vivo', () => { aplicarMoneda(); ['cer', 'letras', 'ons'].forEach(t => TABLAS[t] && pintarTabla(t)); });
 

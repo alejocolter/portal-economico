@@ -189,7 +189,8 @@ function armarCabecera() {
 let MONEDA = 'USD';
 try { MONEDA = localStorage.getItem('colter_moneda') || 'USD'; } catch (e) { /* sin almacenamiento */ }
 function guardarMoneda(m) { MONEDA = m; try { localStorage.setItem('colter_moneda', m); } catch (e) { /* nada */ } }
-const enMoneda = id => (S[id] && S[id].moneda && S[id].moneda !== MONEDA && S[id].par) ? S[id].par : id;
+// Serie en la moneda elegida. En dólar cable se parte de la serie en pesos y se convierte al CCL.
+const enMoneda = id => { const mon = MONEDA === 'CCL' ? 'ARS' : MONEDA; return (S[id] && S[id].moneda && S[id].moneda !== mon && S[id].par) ? S[id].par : id; };
 
 // Pestañas: cada sección de la página se muestra sola; el índice lateral (o la barra en el
 // celular) funciona como lista de pestañas y la dirección (#seccion) permite volver y compartir.
@@ -307,7 +308,8 @@ let UNIV = {};
 try { const u = JSON.parse(localStorage.getItem('colter_univ') || 'null'); if (u && u.X) UNIV = u.X; } catch (e) { /* nada */ }
 function guardarUniverso(X) {
   const U = {};
-  for (const [k, v] of Object.entries(X)) if (v.k === 'acciones' || v.k === 'cedears') U[k] = {p: v.p, v: v.v, n: v.n, m: v.m, k: v.k};
+  // Acciones y CEDEARs con nombre (se pueden cargar en el portfolio); del resto, precio y moneda para cotejar especies D y C
+  for (const [k, v] of Object.entries(X)) U[k] = v.k === 'acciones' || v.k === 'cedears' ? {p: v.p, v: v.v, n: v.n, m: v.m, k: v.k} : {p: v.p, v: v.v, m: v.m, k: v.k};
   if (!Object.keys(U).length) return;
   UNIV = U; try { localStorage.setItem('colter_univ', JSON.stringify({t: Date.now(), X: U})); } catch (e) { /* nada */ }
 }
@@ -317,6 +319,22 @@ async function cargarUniverso(forzar = false) {
   return UNIV;
 }
 const esMk = id => /^mk_/.test(id);
+// Especie real según la moneda en que se mira: pesos (AAPL, AL30, YMCXO), dólar MEP (AAPLD, AL30D, YMCXD) o cable (AAPLC, AL30C, YMCXC).
+// Se coteja contra las especies que cotizan; si la variante no existe (por ejemplo un bono CER en dólares) devuelve null.
+function especie(raiz, mon, on = false) {
+  raiz = String(raiz || '').toUpperCase(); if (!raiz) return null;
+  const hay = sym => !Object.keys(UNIV).length || !!UNIV[sym];   // sin lista todavía: se asume que existe
+  if (mon === 'ARS') return on && hay(raiz + 'O') ? raiz + 'O' : raiz;
+  const suf = mon === 'CCL' ? 'C' : 'D';
+  // Algunas especies en pesos ya terminan en D (YPFD): la de dólares agrega otra D (YPFDD)
+  return hay(raiz + suf) ? raiz + suf : null;
+}
+// Raíz (ticker sin la letra de la moneda) de una serie del portal o de un activo cargado
+const raizDe = id => esMk(id) ? id.slice(3) : ((S[id]?.nombre || '').match(/\(([A-Z0-9]+)\)\s*$/) || [])[1] || id.replace(/^[a-z]+_/, '').replace(/_(usd|ars)$/, '').toUpperCase();
+// Ticker a mostrar para una serie según la moneda: si no hay especie en esa moneda, queda la raíz
+const tickerEn = (id, mon) => especie(raizDe(id), mon, /^on_/.test(id)) || raizDe(id);
+// Precio real de la especie en dólares (D o C) si cotiza; si no, null
+const precioEspecie = (id, mon) => { const s = especie(raizDe(id), mon, /^on_/.test(id)); return s && UNIV[s] && UNIV[s].m === 'USD' ? UNIV[s].p : null; };
 const simMk = id => id.slice(3);
 const claseDe = id => id === 'USD' ? 'dolar' : id === 'ARS' ? 'efectivo' : esMk(id) ? (UNIV[simMk(id)]?.k === 'cedears' ? 'cedear' : 'accion') : (CLASES[Object.keys(CLASES).find(p => id.startsWith(p))] || ['otro'])[0];
 const esBono = id => /^(sob_|cer_|on_)/.test(id);
@@ -340,31 +358,35 @@ function precioActual(id) {
 }
 // Variación de la última rueda, medida en pesos y en dólares (MEP)
 function varDia(id) {
-  const dm = (S.dolar_mep.var && S.dolar_mep.var.dia) || 0, comp = (a, b) => ((1 + a / 100) * (1 + b / 100) - 1) * 100, enUsd = a => ((1 + a / 100) / (1 + dm / 100) - 1) * 100;
-  if (id === 'ARS') return {ars: 0, usd: enUsd(0)};
-  if (id === 'USD') return {ars: dm, usd: 0};
-  if (esMk(id)) { const d = UNIV[simMk(id)]?.v || 0; return {ars: d, usd: enUsd(d)}; }
-  const m = S[id]; if (!m) return {ars: 0, usd: 0};
-  const d = (m.var && m.var.dia) || 0, par = esBono(id) && m.par && S[m.par] && S[m.par].var ? S[m.par].var.dia : null;
-  return m.moneda === 'USD' ? {usd: d, ars: par ?? comp(d, dm)} : {ars: d, usd: enUsd(d)};
+  const dm = (S.dolar_mep.var && S.dolar_mep.var.dia) || 0, dc = (S.dolar_ccl.var && S.dolar_ccl.var.dia) || 0;
+  const en = (a, b) => ((1 + a / 100) / (1 + b / 100) - 1) * 100, r = ars => ({ars, usd: en(ars, dm), ccl: en(ars, dc)});
+  if (id === 'ARS') return r(0);
+  if (id === 'USD') return {ars: dm, usd: 0, ccl: en(dm, dc)};
+  if (esMk(id)) return r(UNIV[simMk(id)]?.v || 0);
+  const m = S[id]; if (!m) return {ars: 0, usd: 0, ccl: 0};
+  const d = (m.var && m.var.dia) || 0, par = m.par && S[m.par] && S[m.par].var ? S[m.par].var.dia : null;
+  // Bonos en dólares: la variación en pesos es la de su especie en pesos (o el precio en dólares por el MEP)
+  return m.moneda === 'USD' ? r(par ?? ((1 + d / 100) * (1 + dm / 100) - 1) * 100) : r(d);
 }
 const enFecha = (pts, f) => { let v = null; for (const p of pts) { if (p.f > f) break; v = p.y; } return v ?? (pts[0] && pts[0].y); };
 // Movimientos → posiciones (cantidad, costo en pesos, en dólares MEP del día de la compra y ajustado por inflación)
-function posicionesDe(MOV, mepPts, ipcPts) {
+function posicionesDe(MOV, mepPts, ipcPts, cclPts = []) {
   const pos = {}; let cobradoArs = 0, realizadoArs = 0;
   const ipcU = ipcPts.length ? ipcPts[ipcPts.length - 1].y : null;
   for (const m of MOV) {
-    const id = m.activo, p = pos[id] ||= {id, cant: 0, costoArs: 0, costoUsd: 0, costoReal: 0};
-    const mep = enFecha(mepPts, m.fecha), ipcF = ipcPts.length ? enFecha(ipcPts, m.fecha.slice(0, 7) + '-01') : null, ajuste = ipcF && ipcU ? ipcU / ipcF : 1;
+    const id = m.activo, p = pos[id] ||= {id, cant: 0, costoArs: 0, costoUsd: 0, costoCcl: 0, costoReal: 0};
+    const mep = enFecha(mepPts, m.fecha), ccl = cclPts.length ? enFecha(cclPts, m.fecha) : null;
+    const ipcF = ipcPts.length ? enFecha(ipcPts, m.fecha.slice(0, 7) + '-01') : null, ajuste = ipcF && ipcU ? ipcU / ipcF : 1;
     const cant = +m.cantidad, f = esBono(id) ? 100 : 1, pr = m.precio == null ? null : +m.precio / f;
-    const prArs = pr == null ? (id === 'USD' ? mep : 1) : (m.moneda === 'USD' ? pr * mep : pr);
-    const prUsd = pr == null ? (id === 'USD' ? 1 : 1 / mep) : (m.moneda === 'USD' ? pr : pr / mep);
-    if (m.tipo === 'compra' || m.tipo === 'deposito') { p.cant += cant; p.costoArs += cant * prArs; p.costoUsd += cant * prUsd; p.costoReal += cant * prArs * ajuste; }
+    // Precio en pesos de la operación: en pesos tal cual; en dólar MEP × MEP del día; en cable × CCL del día
+    const prArs = pr == null ? (id === 'USD' ? mep : 1) : m.moneda === 'USD' ? pr * mep : m.moneda === 'CCL' ? pr * (ccl || mep) : pr;
+    const prUsd = prArs / mep, prCcl = ccl ? prArs / ccl : prUsd;
+    if (m.tipo === 'compra' || m.tipo === 'deposito') { p.cant += cant; p.costoArs += cant * prArs; p.costoUsd += cant * prUsd; p.costoCcl += cant * prCcl; p.costoReal += cant * prArs * ajuste; }
     else if (m.tipo === 'venta' || m.tipo === 'retiro') {
       const frac = p.cant ? Math.min(cant / p.cant, 1) : 0;
       realizadoArs += cant * prArs - p.costoArs * frac;
-      p.costoArs *= 1 - frac; p.costoUsd *= 1 - frac; p.costoReal *= 1 - frac; p.cant -= cant;
-    } else cobradoArs += cant * (m.moneda === 'USD' ? mep : 1);   // renta, amortización, dividendo: monto cobrado
+      p.costoArs *= 1 - frac; p.costoUsd *= 1 - frac; p.costoCcl *= 1 - frac; p.costoReal *= 1 - frac; p.cant -= cant;
+    } else cobradoArs += cant * (m.moneda === 'USD' ? mep : m.moneda === 'CCL' ? (ccl || mep) : 1);   // renta, amortización, dividendo
   }
   return {pos: Object.values(pos).filter(p => Math.abs(p.cant) > 1e-9), cobradoArs, realizadoArs, n: MOV.length};
 }
@@ -372,13 +394,15 @@ function posicionesDe(MOV, mepPts, ipcPts) {
 function valuarCartera(c) {
   if (c.pos.some(p => esMk(p.id) && !UNIV[simMk(p.id)]) && !valuarCartera.pide) { valuarCartera.pide = 1; cargarUniverso(true); }
   const filas = c.pos.map(p => {
-    const pa = precioActual(p.id) || {ars: 0, usd: 0}, d = varDia(p.id), valArs = p.cant * pa.ars, valUsd = valArs / MEP();   // en dólares: siempre al último MEP
-    return {...p, pa, d, valArs, valUsd, diaArs: valArs * d.ars / (100 + d.ars), diaUsd: valUsd * d.usd / (100 + d.usd)};
+    const pa = precioActual(p.id) || {ars: 0, usd: 0}, d = varDia(p.id), valArs = p.cant * pa.ars, valUsd = valArs / MEP(), valCcl = valArs / S.dolar_ccl.ultimo;   // en dólares: al último MEP o CCL
+    return {...p, costoCcl: p.costoCcl ?? p.costoUsd, pa, d, valArs, valUsd, valCcl, diaArs: valArs * d.ars / (100 + d.ars), diaUsd: valUsd * d.usd / (100 + d.usd), diaCcl: valCcl * d.ccl / (100 + d.ccl)};
   }).sort((a, b) => b.valArs - a.valArs);
-  const T = {valArs: 0, valUsd: 0, costoArs: 0, costoUsd: 0, costoReal: 0, diaArs: 0, diaUsd: 0};
+  const T = {valArs: 0, valUsd: 0, valCcl: 0, costoArs: 0, costoUsd: 0, costoCcl: 0, costoReal: 0, diaArs: 0, diaUsd: 0, diaCcl: 0};
   filas.forEach(p => Object.keys(T).forEach(k => { T[k] += p[k]; }));
   T.diaPct = T.valArs ? T.diaArs / (T.valArs - T.diaArs) * 100 : 0;
   T.diaPctUsd = T.valUsd ? T.diaUsd / (T.valUsd - T.diaUsd) * 100 : 0;
+  T.diaPctCcl = T.valCcl ? T.diaCcl / (T.valCcl - T.diaCcl) * 100 : 0;
+  T.resCcl = T.costoCcl ? (T.valCcl / T.costoCcl - 1) * 100 : null;
   T.resArs = T.costoArs ? (T.valArs / T.costoArs - 1) * 100 : null;
   T.resUsd = T.costoUsd ? (T.valUsd / T.costoUsd - 1) * 100 : null;
   T.resReal = T.costoReal ? (T.valArs / T.costoReal - 1) * 100 : null;
@@ -398,12 +422,12 @@ async function refrescarCartera() {
   const ses = sesionLocal(); if (!ses) return null;
   try {
     const sb = await supa();
-    const [{data, error}, mep, ipc] = await Promise.all([
+    const [{data, error}, mep, ipc, ccl] = await Promise.all([
       sb.from('movimientos').select('fecha,tipo,activo,cantidad,precio,moneda,id').eq('user_id', ses.user.id).order('fecha').order('id'),
-      cargarSerie('dolar_mep'), cargarSerie('ipc_nivel').catch(() => [])]);
+      cargarSerie('dolar_mep'), cargarSerie('ipc_nivel').catch(() => []), cargarSerie('dolar_ccl').catch(() => [])]);
     if (error) return null;
     if (data.some(m => esMk(m.activo))) await cargarUniverso();
-    const c = posicionesDe(data, mep, ipc); guardarCartera(c); return c;
+    const c = posicionesDe(data, mep, ipc, ccl); guardarCartera(c); return c;
   } catch (e) { return null; }
 }
 const fmtPct = v => v == null || !isFinite(v) ? '–' : (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + fmtN(Math.abs(v), 1) + '%';

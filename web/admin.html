@@ -117,10 +117,10 @@ async function pestana() {
     MSJ.filter(m => m.user_id === SEL && m.autor !== YO).forEach(m => { m.leido = true; }); setTimeout(() => { pintarLista(); kpis(); }, 800); return; }
   C.innerHTML = '<p class="lab-intro">Cargando…</p>';
   if (PEST === 'portfolio') {
-    const [{data: mv}, mep, ipc] = await Promise.all([SB.from('movimientos').select('*').eq('user_id', SEL).order('fecha').order('id'), cargarSerie('dolar_mep'), cargarSerie('ipc_nivel').catch(() => [])]);
+    const [{data: mv}, mep, ipc, ccl] = await Promise.all([SB.from('movimientos').select('*').eq('user_id', SEL).order('fecha').order('id'), cargarSerie('dolar_mep'), cargarSerie('ipc_nivel').catch(() => []), cargarSerie('dolar_ccl').catch(() => [])]);
     if (!mv || !mv.length) { C.innerHTML = '<div class="cta-vacio"><h2>No cargó movimientos</h2></div>'; return; }
     if (mv.some(m => esMk(m.activo))) await cargarUniverso();
-    const {filas, T} = valuarCartera(posicionesDe(mv, mep, ipc));
+    const {filas, T} = valuarCartera(posicionesDe(mv, mep, ipc, ccl));
     C.innerHTML = `<div class="cta-kpis"><div><span>Valor hoy</span><b>$ ${fM(T.valArs)}</b><small>US$ ${fM(T.valUsd)}</small></div>
       <div><span>Última rueda</span><b class="${cl(T.diaPct)}">${fmtPct(T.diaPct)}</b><small>${fmtMonto(T.diaArs)}</small></div>
       <div><span>Resultado en dólares</span><b class="${cl(T.resUsd)}">${fmtPct(T.resUsd)}</b><small>US$ ${fM(T.valUsd - T.costoUsd)}</small></div>
