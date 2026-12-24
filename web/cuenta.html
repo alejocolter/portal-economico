@@ -279,6 +279,14 @@ function activarForm() {
     const cantidad = numAR(f.cantidad.value), precio = numAR(f.precio.value);
     if (!(cantidad > 0)) { av.textContent = 'La cantidad tiene que ser mayor a cero.'; return; }
     let tipo = f.tipo.value; if (esARS(id) || esUSD(id)) tipo = {compra: 'deposito', venta: 'retiro'}[tipo] || tipo;
+    // Control de moneda: un precio en pesos guardado como dólares (o al revés) deja el resultado en −99% o en +100.000%
+    if (precio > 0 && !esCaja(id)) {
+      const ref = mon => numAR(precioEn(id, mon)), r = ref(f.moneda.value), otra = f.moneda.value === 'ARS' ? 'USD' : 'ARS', ro = ref(otra);
+      if (r > 0 && ro > 0 && (precio / r > 15 || r / precio > 15) && precio / ro < 4 && ro / precio < 4) {
+        const txt = otra === 'ARS' ? 'pesos' : 'dólares';
+        if (confirm(`El precio ${fM(precio, 2)} parece estar en ${txt}: hoy cotiza ${otra === 'ARS' ? '$' : 'US$'} ${fM(ro, 2)}. ¿Lo guardo en ${txt}?`)) f.moneda.value = otra;
+      }
+    }
     av.textContent = 'Guardando…';
     const {error} = await SB.from('movimientos').insert({user_id: SES.user.id, fecha: f.fecha.value, tipo, clase: claseDe(id), activo: id, cantidad, precio, moneda: f.moneda.value, notas: f.notas.value || null});
     if (error) { av.textContent = 'No se pudo guardar: ' + error.message; return; }

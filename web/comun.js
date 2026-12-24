@@ -399,7 +399,9 @@ function posicionesDe(MOV, mepPts, ipcPts, cclPts = []) {
     const id = m.activo, p = pos[id] ||= {id, cant: 0, costoArs: 0, costoUsd: 0, costoCcl: 0, costoReal: 0};
     const mep = enFecha(mepPts, m.fecha), ccl = cclPts.length ? enFecha(cclPts, m.fecha) : null;
     const ipcF = ipcPts.length ? enFecha(ipcPts, m.fecha.slice(0, 7) + '-01') : null, ajuste = ipcF && ipcU ? ipcU / ipcF : 1;
-    const cant = +m.cantidad, f = esBono(id) ? 100 : 1, pr = m.precio == null ? null : +m.precio / f;
+    // Bonos, ONs y letras: el precio es cada 100 nominales. La clase guardada en el movimiento sirve aunque todavía
+    // no haya llegado la lista de IOL (sin ella no se sabe que mk_CS47O es una ON y el costo quedaba 100 veces más alto)
+    const cant = +m.cantidad, f = esBono(id) || ['bono', 'on', 'letra'].includes(m.clase) ? 100 : 1, pr = m.precio == null ? null : +m.precio / f;
     // Precio en pesos de la operación: en pesos tal cual; en dólar MEP × MEP del día; en cable × CCL del día
     const prArs = pr == null ? (esUSD(id) ? mep : 1) : m.moneda === 'USD' ? pr * mep : m.moneda === 'CCL' ? pr * (ccl || mep) : pr;
     const prUsd = prArs / mep, prCcl = ccl ? prArs / ccl : prUsd;
@@ -416,7 +418,8 @@ function posicionesDe(MOV, mepPts, ipcPts, cclPts = []) {
 function valuarCartera(c) {
   if (c.pos.some(p => esMk(p.id) && !UNIV[simMk(p.id)]) && !valuarCartera.pide) { valuarCartera.pide = 1; cargarUniverso(true); }
   const filas = c.pos.map(p => {
-    const pa = precioActual(p.id) || {ars: 0, usd: 0}, d = varDia(p.id), valArs = p.cant * pa.ars, valUsd = valArs / MEP(), valCcl = valArs / S.dolar_ccl.ultimo;   // en dólares: al último MEP o CCL
+    // Sin precio todavía (la lista de IOL no llegó): se valúa al costo para no mostrar −100% mientras carga
+    const pa = precioActual(p.id) || {ars: p.cant ? p.costoArs / p.cant : 0, usd: p.cant ? p.costoUsd / p.cant : 0, sin: true}, d = pa.sin ? {ars: 0, usd: 0, ccl: 0} : varDia(p.id), valArs = p.cant * pa.ars, valUsd = valArs / MEP(), valCcl = valArs / S.dolar_ccl.ultimo;   // en dólares: al último MEP o CCL
     return {...p, costoCcl: p.costoCcl ?? p.costoUsd, pa, d, valArs, valUsd, valCcl, diaArs: valArs * d.ars / (100 + d.ars), diaUsd: valUsd * d.usd / (100 + d.usd), diaCcl: valCcl * d.ccl / (100 + d.ccl)};
   }).sort((a, b) => b.valArs - a.valArs);
   const T = {valArs: 0, valUsd: 0, valCcl: 0, costoArs: 0, costoUsd: 0, costoCcl: 0, costoReal: 0, diaArs: 0, diaUsd: 0, diaCcl: 0};
@@ -445,7 +448,7 @@ async function refrescarCartera() {
   try {
     const sb = await supa();
     const [{data, error}, mep, ipc, ccl] = await Promise.all([
-      sb.from('movimientos').select('fecha,tipo,activo,cantidad,precio,moneda,id').eq('user_id', ses.user.id).order('fecha').order('id'),
+      sb.from('movimientos').select('fecha,tipo,activo,clase,cantidad,precio,moneda,id').eq('user_id', ses.user.id).order('fecha').order('id'),
       cargarSerie('dolar_mep'), cargarSerie('ipc_nivel').catch(() => []), cargarSerie('dolar_ccl').catch(() => [])]);
     if (error) return null;
     if (data.some(m => esMk(m.activo))) await cargarUniverso();
