@@ -2170,7 +2170,8 @@ series:
   region: GBA
   descripcion: Índice de precios al consumidor de la región Gran Buenos Aires (INDEC). Las provincias de la región comparten este índice.
   categoria: Provincias
-  fuente: datos_gob
+  fuente: indec_ipc
+  bloque: "Región GBA"
   fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
 - id: ipc_reg_pampeana
   nombre: IPC Región Pampeana (índice)
@@ -2182,7 +2183,8 @@ series:
   region: Pampeana
   descripcion: Índice de precios al consumidor de la región Región Pampeana (INDEC). Las provincias de la región comparten este índice.
   categoria: Provincias
-  fuente: datos_gob
+  fuente: indec_ipc
+  bloque: "Región Pampeana"
   fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
 - id: ipc_reg_noroeste
   nombre: IPC Noroeste (NOA) (índice)
@@ -2194,7 +2196,8 @@ series:
   region: Noroeste
   descripcion: Índice de precios al consumidor de la región Noroeste (NOA) (INDEC). Las provincias de la región comparten este índice.
   categoria: Provincias
-  fuente: datos_gob
+  fuente: indec_ipc
+  bloque: "Región Noroeste"
   fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
 - id: ipc_reg_noreste
   nombre: IPC Noreste (NEA) (índice)
@@ -2206,7 +2209,8 @@ series:
   region: Noreste
   descripcion: Índice de precios al consumidor de la región Noreste (NEA) (INDEC). Las provincias de la región comparten este índice.
   categoria: Provincias
-  fuente: datos_gob
+  fuente: indec_ipc
+  bloque: "Región Noreste"
   fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
 - id: ipc_reg_cuyo
   nombre: IPC Cuyo (índice)
@@ -2218,7 +2222,8 @@ series:
   region: Cuyo
   descripcion: Índice de precios al consumidor de la región Cuyo (INDEC). Las provincias de la región comparten este índice.
   categoria: Provincias
-  fuente: datos_gob
+  fuente: indec_ipc
+  bloque: "Región Cuyo"
   fuente_nombre: INDEC (IPC regional), vía datos.gob.ar
 - id: ipc_reg_patagonia
   nombre: IPC Patagonia (índice)
@@ -2230,5 +2235,6 @@ series:
   region: Patagonia
   descripcion: Índice de precios al consumidor de la región Patagonia (INDEC). Las provincias de la región comparten este índice.
   categoria: Provincias
-  fuente: datos_gob
+  fuente: indec_ipc
+  bloque: "Región Patagonia"
   fuente_nombre: INDEC (IPC regional), vía datos.gob.ar

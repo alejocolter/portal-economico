@@ -58,9 +58,10 @@ series:
     nombre: IPC nivel general (índice)
     categoria: Precios e inflación
     subtema: inflacion
-    fuente: datos_gob
+    fuente: indec_ipc
+    fila: "Nivel general"
     fuente_id: 148.3_INIVELNAL_DICI_M_26
-    fuente_nombre: INDEC (IPC), vía datos.gob.ar
+    fuente_nombre: INDEC (IPC, planilla oficial y datos.gob.ar)
     frecuencia: M
     unidad: Índice dic-2016=100
     max_dias: 90
@@ -73,9 +74,10 @@ series:
     nombre: IPC núcleo (índice)
     categoria: Precios e inflación
     subtema: inflacion
-    fuente: datos_gob
+    fuente: indec_ipc
+    fila: "Núcleo"
     fuente_id: 148.3_INUCLEONAL_DICI_M_19
-    fuente_nombre: INDEC (IPC), vía datos.gob.ar
+    fuente_nombre: INDEC (IPC, planilla oficial y datos.gob.ar)
     frecuencia: M
     unidad: Índice dic-2016=100
     max_dias: 100
@@ -726,9 +728,9 @@ series:
     nombre: Índice de salarios
     categoria: Actividad y empleo
     subtema: empleo
-    fuente: datos_gob
+    fuente: indec_salarios
     fuente_id: 149.1_TL_INDIIOS_OCTU_0_21
-    fuente_nombre: INDEC, vía datos.gob.ar
+    fuente_nombre: INDEC (planilla oficial y datos.gob.ar)
     frecuencia: M
     unidad: Índice oct-2016=100
     max_dias: 150

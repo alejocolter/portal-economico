@@ -513,11 +513,20 @@ def construir(db: Path, salida: Path) -> None:
         "series": meta,
     }
     datos_js = json.dumps(portal, ensure_ascii=False, separators=(",", ":"))
+    # Los datos del portal van en un archivo aparte con el hash en el nombre: todas las páginas lo comparten y el
+    # navegador (y la app sin conexión) lo guarda una vez, en lugar de bajar 400 KB en cada página.
+    import hashlib
+    nombre_p = f"portal-{hashlib.sha1(datos_js.encode()).hexdigest()[:10]}.js"
+    for viejo in salida.glob("portal-*.js"):
+        viejo.unlink()
+    (salida / nombre_p).write_text("const P = " + datos_js + ";\n", encoding="utf-8")
     for origen, destino in (("portada.html", "index.html"), ("plantilla.html", "economia.html"), ("serie.html", "serie.html"),
                             ("mercados.html", "finanzas.html"), ("laboratorio.html", "laboratorio.html"),
                             ("calendario.html", "calendario.html"), ("glosario.html", "glosario.html"), ("cuenta.html", "cuenta.html"), ("privacidad.html", "privacidad.html"), ("admin.html", "admin.html"),
                             ("internacional.html", "internacional.html"), ("lista.html", "lista.html")):
-        html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace("/*__PORTAL__*/null", datos_js)
+        html = (ROOT / "web" / origen).read_text(encoding="utf-8").replace(
+            "<script>const P = /*__PORTAL__*/null;</script>", f'<script src="{nombre_p}"></script>')
+        assert "__PORTAL__" not in html, origen
         html = html.replace("</head>", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
                             '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
                             '<meta name="apple-mobile-web-app-title" content="Colter">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n'

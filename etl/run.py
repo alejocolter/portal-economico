@@ -29,6 +29,7 @@ from .sources.yahoo import Yahoo
 from .sources.bcra_itcrm import BcraItcrm
 from .sources.csv_dist import CsvDist
 from .sources.indec_eph import IndecEph
+from .sources.indec_ipc import IndecIpc, IndecSalarios
 from .sources.internacional import BCB, Fred, NYFed, TesoroEEUU
 
 # Cuántos días hacia atrás se vuelve a pedir en cada corrida incremental,
@@ -57,7 +58,7 @@ def main(argv=None) -> int:
                   "medios": Medios(Http()), "byma": Byma(Http()),
                   "byma_especie": BymaEspecie(Http()), "cronista_indice": CronistaIndice(Http()),
                   "a3": A3(Http()), "rem": Rem(Http()), "yahoo": Yahoo(Http()),
-                  "bcra_itcrm": BcraItcrm(Http()), "csv_dist": CsvDist(Http()), "indec_eph": IndecEph(Http()),
+                  "bcra_itcrm": BcraItcrm(Http()), "csv_dist": CsvDist(Http()), "indec_eph": IndecEph(Http()), "indec_ipc": IndecIpc(Http()), "indec_salarios": IndecSalarios(Http()),
                   "tesoro_eeuu": TesoroEEUU(Http()), "nyfed": NYFed(Http()), "fred": Fred(Http()), "bcb": BCB(Http())}
 
     con = db.conectar()
