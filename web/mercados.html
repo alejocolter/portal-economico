@@ -647,6 +647,7 @@ document.getElementById('mosaico').innerHTML = mosaicoHTML([...document.querySel
   id: sec.id, num: sec.querySelector('.num').textContent, nombre: CORTOS[sec.id] || sec.querySelector('h2').textContent,
   desc: DESC_FIN[sec.id] || '', dato: DATO_FIN[sec.id] ? DATO_FIN[sec.id]() : ''})));
 pestanas();
+indiceDeSecciones('Finanzas', {indices: ['idx_msci_merval', 'idx_merval_usd'], dolar: USD});
 </script>
 </body>
 </html>

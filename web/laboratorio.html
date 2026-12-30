@@ -567,6 +567,12 @@ mostrarApartado();
 leerURL();
 if (!E.s.length && !location.search) Object.assign(E, ATAJOS[0][1]);
 calcular();
+
+armarIndiceRapido({titulo: 'Laboratorio', actual: () => location.hash === '#herramientas' ? 'herramientas' : 'graficos', grupos: [
+  {id: 'graficos', nombre: 'Gráficos', desc: 'Combiná series, deflactá, pasá a dólares y exportá. Atajos listos:', ir: () => { if (location.hash) history.pushState(null, '', location.pathname + location.search); mostrarApartado(); scrollTo(0, 0); dispatchEvent(new Event('hashchange')); },
+   items: [...document.querySelectorAll('#atajos [data-atajo]')].map(b => ({nombre: b.textContent, sub: 'Ejemplo', ir: () => { if (location.hash) { history.pushState(null, '', location.pathname + location.search); mostrarApartado(); dispatchEvent(new Event('hashchange')); } b.click(); $('titulo').scrollIntoView({block: 'start'}); }}))},
+  {id: 'herramientas', nombre: 'Herramientas', desc: 'Calculadoras con datos del portal.', ir: () => { location.hash = 'herramientas'; scrollTo(0, 0); },
+   items: CALCS.map(c => ({nombre: c.t, sub: 'Calculadora', ir: () => { location.hash = 'herramientas'; setTimeout(() => { const e = $('h-' + c.id); e && e.scrollIntoView({block: 'start'}); }, 30); }}))}]});
 </script>
 </body>
 </html>

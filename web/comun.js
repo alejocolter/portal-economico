@@ -1194,3 +1194,77 @@ if (window.Chart) {
   Chart.defaults.plugins.legend.labels.boxWidth = 12;
   Chart.defaults.plugins.legend.labels.boxHeight = 3;
 }
+
+// ================================================================ ÍNDICE RÁPIDO
+// Barra fija con la sección actual y, al tocarla, un panel con todas las secciones y todas sus series en miniatura
+// (valor y variación), con buscador. Reemplaza el índice lateral: se salta a cualquier lado sin bajar a mano.
+// grupos: [{id, nombre, desc?, ir(), items: [{id?, nombre, sub?, valor?, unidad?, varTxt?, varCls?, ir() | href}]}]
+function armarIndiceRapido({titulo, grupos, actual}) {
+  const main = document.querySelector('main'); if (!main || !grupos.length) return;
+  document.body.classList.add('con-ir');
+  const ajustarAlto = () => { const h = document.querySelector('header.top'); document.documentElement.style.setProperty('--alto-cab', (h ? h.offsetHeight : 0) + 'px'); };
+  ajustarAlto(); addEventListener('resize', ajustarAlto);
+  const bar = document.createElement('div'); bar.className = 'ir-barra';
+  bar.innerHTML = `<div class="ir-in"><button type="button" class="ir-ant" aria-label="Sección anterior">‹</button>
+    <button type="button" class="ir-abrir" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      <span class="ir-tit">${esc(titulo)}</span><span class="ir-sep">/</span><b class="ir-act"></b><span class="ir-flecha" aria-hidden="true">▾</span></button>
+    <button type="button" class="ir-sig" aria-label="Sección siguiente">›</button><span class="ir-cuenta"></span></div>`;
+  main.insertBefore(bar, main.firstChild);
+  const panel = document.createElement('div'); panel.className = 'ir-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Índice de ' + titulo);
+  document.body.appendChild(panel);
+  const total = grupos.reduce((n, g) => n + g.items.length, 0);
+  bar.querySelector('.ir-cuenta').textContent = total ? `${grupos.length} secciones · ${total} series` : `${grupos.length} secciones`;
+  const tile = (g, it, gi, ii) => `<button type="button" class="ir-tile" data-g="${gi}" data-i="${ii}">
+      <span class="ir-n">${esc(it.nombre)}</span>${it.sub ? `<span class="ir-s">${esc(it.sub)}</span>` : ''}
+      ${it.valor != null ? `<span class="ir-v n">${it.valor}${it.unidad ? `<small> ${esc(it.unidad)}</small>` : ''}${it.varTxt ? ` <i class="${it.varCls || ''}">${it.varTxt}</i>` : ''}</span>` : ''}</button>`;
+  let filtro = '', grupoSel = null;
+  function pintar() {
+    const q = normT(filtro), act = actual();
+    const bloques = grupos.map((g, gi) => {
+      if (grupoSel != null && grupoSel !== gi) return '';
+      const its = g.items.map((it, ii) => [it, ii]).filter(([it]) => !q || normT(it.nombre + ' ' + (it.sub || '') + ' ' + g.nombre).includes(q));
+      if (q && !its.length && !normT(g.nombre).includes(q)) return '';
+      return `<section class="ir-g${g.id === act ? ' on' : ''}"><button type="button" class="ir-gcab" data-g="${gi}"><b>${esc(g.nombre)}</b>${g.desc ? `<span>${esc(g.desc)}</span>` : ''}<em>Ir a la sección →</em></button>
+        ${its.length ? `<div class="ir-tiles">${its.map(([it, ii]) => tile(g, it, gi, ii)).join('')}</div>` : ''}</section>`;
+    }).join('');
+    panel.innerHTML = `<div class="ir-caja"><div class="ir-cab"><label class="ir-buscar"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>
+        <input type="search" placeholder="Buscar en ${esc(titulo)}…" value="${esc(filtro)}" aria-label="Buscar en ${esc(titulo)}"></label><button type="button" class="ir-cerrar" aria-label="Cerrar">×</button></div>
+      <div class="ir-secs" role="tablist"><button type="button" data-sel="" class="${grupoSel == null ? 'on' : ''}">Todo</button>${grupos.map((g, gi) => `<button type="button" data-sel="${gi}" class="${grupoSel === gi ? 'on' : ''}">${esc(g.nombre)}</button>`).join('')}</div>
+      <div class="ir-cuerpo">${bloques || '<p class="ir-nada">No encontré nada con ese nombre.</p>'}</div></div>`;
+  }
+  function abrir() { pintar(); panel.hidden = false; document.body.classList.add('ir-abierto'); bar.querySelector('.ir-abrir').setAttribute('aria-expanded', 'true');
+    const s = panel.querySelector(`.ir-secs [data-sel="${grupoSel ?? ''}"]`); s && s.scrollIntoView({inline: 'center', block: 'nearest'});
+    if (innerWidth > 760) setTimeout(() => panel.querySelector('input').focus(), 0); }
+  function cerrar() { panel.hidden = true; document.body.classList.remove('ir-abierto'); bar.querySelector('.ir-abrir').setAttribute('aria-expanded', 'false'); }
+  const irGrupo = gi => { cerrar(); grupos[gi].ir(); };
+  bar.querySelector('.ir-abrir').onclick = () => panel.hidden ? abrir() : cerrar();
+  const mover = d => { const k = grupos.findIndex(g => g.id === actual()), j = Math.min(grupos.length - 1, Math.max(0, k + d)); if (j !== k) grupos[j].ir(); };
+  bar.querySelector('.ir-ant').onclick = () => mover(-1); bar.querySelector('.ir-sig').onclick = () => mover(1);
+  panel.addEventListener('click', ev => {
+    if (ev.target === panel || ev.target.closest('.ir-cerrar')) return cerrar();
+    const s = ev.target.closest('[data-sel]'); if (s) { grupoSel = s.dataset.sel === '' ? null : +s.dataset.sel; pintar(); return; }
+    const gc = ev.target.closest('.ir-gcab'); if (gc) return irGrupo(+gc.dataset.g);
+    const t = ev.target.closest('.ir-tile'); if (t) { const it = grupos[+t.dataset.g].items[+t.dataset.i]; cerrar(); if (it.ir) it.ir(); else if (it.href) location.href = it.href; }
+  });
+  panel.addEventListener('input', ev => { if (ev.target.type === 'search') { filtro = ev.target.value; const pos = ev.target.selectionStart; pintar(); const i = panel.querySelector('input'); i.focus(); i.setSelectionRange(pos, pos); } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !panel.hidden) cerrar(); });
+  const refrescarBarra = () => { const g = grupos.find(x => x.id === actual()); bar.querySelector('.ir-act').textContent = g ? g.nombre : '';
+    const k = grupos.indexOf(g); bar.querySelector('.ir-ant').disabled = k <= 0; bar.querySelector('.ir-sig').disabled = k < 0 || k >= grupos.length - 1; };
+  addEventListener('hashchange', () => setTimeout(refrescarBarra, 0)); refrescarBarra();
+  ['vivo', 'mundo'].forEach(e => document.addEventListener(e, () => { if (!panel.hidden) pintar(); }));
+  return {refrescar: refrescarBarra, abrir, cerrar};
+}
+// Índice armado desde las secciones de la página (Economía, Finanzas, Internacional): cada sección con sus series
+function indiceDeSecciones(titulo, extra = {}) {
+  const secs = [...document.querySelectorAll('main section#hoy, main section.tema')];
+  const nombreSec = s => s.id === 'hoy' ? 'Resumen' : (s.querySelector('.tema-cab h2, h2')?.textContent || s.id).trim();
+  const descSec = s => (s.querySelector('.tema-cab .intro')?.textContent || '').trim();
+  const grupos = secs.map(s => {
+    const ids = [...new Set([...(extra[s.id] || []), ...[...s.querySelectorAll('[data-id]')].map(e => e.dataset.id), ...[...s.querySelectorAll('a[href*="serie.html?id="]')].map(a => new URL(a.href).searchParams.get('id'))])].filter(id => S[id] && S[id].ultimo != null);
+    return {id: s.id, nombre: nombreSec(s), desc: descSec(s), ir: () => { location.hash = s.id; },
+      items: ids.map(id => { const a = activo(id), m = S[id], [v, u] = valor(id);
+        return {id, nombre: m.nombre.replace(/\s*\(([A-Z0-9.\-]+)\)\s*$/, ''), sub: m.ticker || '', valor: v, unidad: u,
+          varTxt: a && a.v != null ? varTxt(a) : '', varCls: a ? varCls(a) : '', href: urlSerie(id)}; })};
+  });
+  return armarIndiceRapido({titulo, grupos, actual: () => { const s = secs.find(x => !x.hidden); return s ? s.id : grupos[0].id; }});
+}
