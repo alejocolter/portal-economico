@@ -907,7 +907,7 @@ function armarLista(cont, {inicio = false} = {}) {
     const el = cont.querySelector('#sg-graf'), ac = activo(id); if (!el || !ac) return;
     let pts; try { pts = await cargarSerie(id); } catch (e) { delete cacheSeries[id]; el.innerHTML = `<div class="sg-cargando">${esMk(id) ? 'IOL no tiene historia diaria para esta especie: se muestra el precio y la variación de la última consulta.' : 'No se pudo cargar la historia.'}</div>`; return; }
     if (sel !== id || !cont.contains(el)) return;
-    const m = S[id] || {nombre: ac.nombre, ultimo: ac.p, fecha: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), vivo: 'IOL'}, desde = Date.now() - PER_LISTA[per] * 864e5;
+    const m = S[id] || {nombre: ac.nombre, ultimo: ac.p, unidad: '$', frecuencia: 'D', fecha: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), vivo: 'IOL'}, desde = Date.now() - PER_LISTA[per] * 864e5;
     let a = pts.filter(p => p.x >= desde && p.y != null);
     const hoy = Date.parse((m.fecha || '') + 'T12:00:00');
     if (a.length && m.ultimo != null && hoy > a[a.length - 1].x) a = [...a, {x: hoy, f: m.fecha, y: m.ultimo}];
