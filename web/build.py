@@ -272,18 +272,19 @@ def construir(db: Path, salida: Path) -> None:
                                       + meta[sid].get("ticker", "") + "); dividido por el precio en dólares da el tipo de cambio implícito.")
 
     # Rendimiento de bonos soberanos y ONs: TIR del último precio y su historia
-    for sid in [k for k, m in meta.items() if m.get("flujo") and m.get("moneda", "USD") == "USD"]:
+    for sid in [k for k, m in meta.items() if m.get("flujo") and (m.get("moneda") or "USD") == "USD"]:
         px = datos[sid].dropna()
         if px.empty:
             continue
         m = meta[sid]
-        rf = rendimiento(m, float(px.iloc[-1]), px.index[-1].date())
+        ext = {**m, "tasa": m.get("cupon")}   # el cupón de las ONs bullet viaja como "cupon" (ver arriba)
+        rf = rendimiento(ext, float(px.iloc[-1]), px.index[-1].date())
         if not rf:
             continue
         m["rf"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in rf.items() if k != "flujos"}
         m["flujos"] = rf["flujos"]
-        m["pagos"] = pagos_todos(m)   # cronograma completo: cupones y amortizaciones automáticos en el portfolio
-        hist = {f: rendimiento(m, float(v), f.date()) for f, v in px.items()}
+        m["pagos"] = pagos_todos(ext)   # cronograma completo: cupones y amortizaciones automáticos en el portfolio
+        hist = {f: rendimiento(ext, float(v), f.date()) for f, v in px.items()}
         tir = pd.Series({f: r["tir"] for f, r in hist.items() if r}, dtype=float)
         tid = f"tir_{sid}"
         datos[tid] = tir
