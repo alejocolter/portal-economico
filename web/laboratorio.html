@@ -568,11 +568,46 @@ leerURL();
 if (!E.s.length && !location.search) Object.assign(E, ATAJOS[0][1]);
 calcular();
 
-armarIndiceRapido({titulo: 'Laboratorio', actual: () => location.hash === '#herramientas' ? 'herramientas' : 'graficos', grupos: [
-  {id: 'graficos', nombre: 'Gráficos', desc: 'Combiná series, deflactá, pasá a dólares y exportá. Atajos listos:', ir: () => { if (location.hash) history.pushState(null, '', location.pathname + location.search); mostrarApartado(); scrollTo(0, 0); dispatchEvent(new Event('hashchange')); },
-   items: [...document.querySelectorAll('#atajos [data-atajo]')].map(b => ({nombre: b.textContent, sub: 'Ejemplo', ir: () => { if (location.hash) { history.pushState(null, '', location.pathname + location.search); mostrarApartado(); dispatchEvent(new Event('hashchange')); } b.click(); $('titulo').scrollIntoView({block: 'start'}); }}))},
-  {id: 'herramientas', nombre: 'Herramientas', desc: 'Calculadoras con datos del portal.', ir: () => { location.hash = 'herramientas'; scrollTo(0, 0); },
-   items: CALCS.map(c => ({nombre: c.t, sub: 'Calculadora', ir: () => { location.hash = 'herramientas'; setTimeout(() => { const e = $('h-' + c.id); e && e.scrollIntoView({block: 'start'}); }, 30); }}))}]});
+// Índice de gráficos: todas las series del portal por tema; tocar una la suma o la saca del gráfico
+const GRUPOS_LAB = (() => {
+  const usados = new Set(), gs = [];
+  const sumar = (nombre, ids, desc) => { const v = (ids || []).filter(id => S[id] && !S[id].alt && !usados.has(id)); v.forEach(id => usados.add(id)); if (v.length) gs.push({nombre, ids: v, desc}); };
+  sumar('Ejemplos listos', []);
+  (P.secciones || []).forEach(x => sumar(x.nombre, x.series, 'Economía'));
+  (P.mercados || []).forEach(x => sumar(x.nombre, x.series, 'Finanzas'));
+  ((P.internacional || {}).secciones || []).forEach(x => sumar(x.nombre, x.series, 'Internacional'));
+  const resto = Object.keys(S).filter(id => !S[id].alt && !usados.has(id));
+  sumar('Bonos y ON: tasas y rendimientos', resto.filter(id => /^(tir|sob|cer|on|let)_/.test(id)), 'Finanzas');
+  sumar('Acciones y CEDEARs', resto.filter(id => /^(acc|ced)_/.test(id)), 'Finanzas');
+  sumar('Inflación por región', resto.filter(id => /^ipc_/.test(id)), 'Economía');
+  sumar('Provincias', resto.filter(id => /^prov_/.test(id)), 'Economía');
+  sumar('Otras series', Object.keys(S).filter(id => !S[id].alt && !usados.has(id)));
+  return gs;
+})();
+const verGrafico = () => { const t = $('titulo'); t && t.scrollIntoView({block: 'start'}); };
+const aGraficos = () => { if (location.hash) { history.pushState(null, '', location.pathname + location.search); mostrarApartado(); dispatchEvent(new Event('hashchange')); } };
+const idxG = armarIndiceRapido({titulo: 'Gráficos', donde: $('ap-graficos'), flechas: false,
+  etiqueta: () => E.s.length ? E.s.map(id => S[id].nombre.replace(/\s*\(.*\)\s*$/, '')).join(' · ') : 'Elegí series',
+  marcado: it => it.id && E.s.includes(it.id),
+  pie: () => `<span>${E.s.length} de ${MAX} series en el gráfico${E.s.length ? ' · tocá una para sacarla' : ''}</span><button type="button" class="boton" data-ir-cerrar>Ver el gráfico</button>`,
+  grupos: () => GRUPOS_LAB.map(g => ({id: g.nombre, nombre: g.nombre, desc: g.desc,
+    items: g.nombre === 'Ejemplos listos'
+      ? [...document.querySelectorAll('#atajos [data-atajo]')].map(b => ({nombre: b.textContent, sub: 'Gráfico armado', ir: () => { aGraficos(); b.click(); verGrafico(); }}))
+      : g.ids.map(id => { const a = activo(id), [v, u] = valor(id), on = E.s.includes(id);
+          return {id, nombre: S[id].nombre, sub: on ? '✓ En el gráfico' : (S[id].fuente || '').split(/[,(]/)[0].trim(), valor: v, unidad: u, varTxt: a && a.v != null ? varTxt(a) : '', varCls: a ? varCls(a) : '',
+            alternar: () => { aGraficos(); if (E.s.includes(id)) E.s = E.s.filter(x => x !== id); else if (E.s.length >= MAX) { alertaSuave(`Hasta ${MAX} series a la vez. Sacá alguna para sumar otra.`); return; } else E.s.push(id); calcular(); }}; })}))
+    .filter(g => g.items.length)});
+// Índice de herramientas: todas las calculadoras en tarjetas, con su resultado actual; las flechas pasan de una a otra
+let calcSel = null, calcT = 0;
+const calcEnVista = () => { if (calcSel && Date.now() - calcT < 1200) return calcSel; if (calcSel && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) return calcSel; calcSel = null; const lim = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alto-cab')) || 0) + 140; let cur = CALCS[0].id;
+  for (const c of CALCS) { const e = $('h-' + c.id); if (e && e.getBoundingClientRect().top <= lim) cur = c.id; } return cur; };
+const irCalc = id => { calcSel = id; calcT = Date.now(); if (location.hash !== '#herramientas') location.hash = 'herramientas'; setTimeout(() => { const e = $('h-' + id); e && e.scrollIntoView({block: 'start'}); idxH.refrescar(); }, 40); };
+const idxH = armarIndiceRapido({titulo: 'Herramientas', donde: $('ap-herramientas'), planos: true, unidadPlano: 'calculadoras', actual: calcEnVista,
+  grupos: () => CALCS.map(c => { const r = $(c.id + '-res'), f = r && r.firstElementChild;
+    return {id: c.id, nombre: c.t, desc: c.d, res: f ? f.innerText.replace(/\s+/g, ' ').trim() : '', ir: () => irCalc(c.id), items: []}; })});
+let tIdx; addEventListener('scroll', () => { if (location.hash !== '#herramientas') return; clearTimeout(tIdx); tIdx = setTimeout(() => idxH.refrescar(), 80); }, {passive: true});
+const _calcular = calcular; calcular = async (...a) => { const r = await _calcular(...a); idxG && idxG.refrescar(); return r; };
+idxG.refrescar();
 </script>
 </body>
 </html>
