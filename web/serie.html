@@ -44,6 +44,7 @@
       <div class="serie-fecha" id="fecha-dato"></div>
       <button class="boton-sec a-lab b-fav" id="fav" aria-pressed="false">☆ Guardar en favoritos</button>
       <button class="boton-sec a-lab b-fav" id="b-lista" aria-pressed="false" hidden>＋ Mi lista</button>
+      <button class="boton-sec a-lab b-fav" id="b-alerta" hidden>🔔 Alerta</button>
       <a class="boton-sec a-lab" id="a-lab" href="laboratorio.html">Abrir en el laboratorio ›</a>
       <button class="boton-sec a-lab" id="compartir" type="button">Compartir</button>
       <div class="s-pos" id="s-pos" hidden></div>
@@ -152,6 +153,7 @@ document.getElementById('descripcion').textContent = M.descripcion;
 
 document.getElementById('a-lab').href = 'laboratorio.html?s=' + ID;
 // Favoritos
+{ const b = document.getElementById('b-alerta'); if (puedeAlerta(ID)) { b.hidden = false; b.onclick = () => abrirAlerta(ID); } }
 { const b = document.getElementById('b-lista');
   if (esCotizable(ID)) { b.hidden = false;
     const pinta = () => { const on = enLista(ID); b.textContent = on ? '✓ En mi lista' : '＋ Mi lista'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };

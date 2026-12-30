@@ -122,14 +122,14 @@ const traducir = m => /Invalid login/i.test(m) ? 'Mail o contraseña incorrectos
 
 // ---------- cuenta
 let MOV = [], VISTA = location.hash.slice(1) || 'portfolio', IR_FORM = VISTA === 'cargar' || !!ACTIVO_PEDIDO;
-const VISTAS = ['portfolio', 'movimientos', 'mensajes', 'favoritos', 'historial', 'perfil'];
+const VISTAS = ['portfolio', 'movimientos', 'alertas', 'mensajes', 'favoritos', 'historial', 'perfil'];
 if (!VISTAS.includes(VISTA)) VISTA = 'portfolio';
 async function pantallaCuenta() {
   const u = SES.user, nom = u.user_metadata?.full_name || u.email.split('@')[0];
   if (location.hash === '#nueva-clave') VISTA = 'perfil';
   RAIZ.innerHTML = `<div class="cta-cab"><div><div class="fecha">Mi cuenta</div><h1>Hola, ${esc(nom.split(' ')[0])}</h1></div>
       <button class="boton-sec" id="salir" type="button">Salir</button></div>
-    <nav class="cta-tabs" role="tablist">${[['portfolio', 'Portfolio'], ['movimientos', 'Movimientos'], ['mensajes', 'Mensajes'], ['favoritos', 'Favoritos'], ['historial', 'Historial'], ['perfil', 'Mi cuenta']]
+    <nav class="cta-tabs" role="tablist">${[['portfolio', 'Portfolio'], ['movimientos', 'Movimientos'], ['alertas', 'Alertas'], ['mensajes', 'Mensajes'], ['favoritos', 'Favoritos'], ['historial', 'Historial'], ['perfil', 'Mi cuenta']]
       .map(([k, l]) => `<button role="tab" data-v="${k}" class="${k === VISTA ? 'on' : ''}">${l}${k === 'mensajes' ? '<i class="cta-cuenta" id="cta-nuevos" hidden></i>' : ''}</button>`).join('')}${estadoCuenta().admin ? '<a class="cta-admin" href="admin.html">Panel de administrador ›</a>' : ''}</nav>
     <div id="vista"></div>`;
   $('salir').onclick = async () => { await SB.auth.signOut(); location.href = 'index.html'; };
@@ -150,7 +150,37 @@ async function cargarMovimientos() {
 }
 let cerrarChat = null;
 function pintarVista() { if (cerrarChat) { cerrarChat(); cerrarChat = null; }
-  ({portfolio: vPortfolio, movimientos: vMovimientos, mensajes: vMensajes, favoritos: vFavoritos, historial: vHistorial, perfil: vPerfil})[VISTA](); }
+  ({portfolio: vPortfolio, movimientos: vMovimientos, alertas: vAlertas, mensajes: vMensajes, favoritos: vFavoritos, historial: vHistorial, perfil: vPerfil})[VISTA](); }
+// Alertas de precio: activas, cumplidas y avisos en este dispositivo
+async function vAlertas() {
+  $('vista').innerHTML = '<p class="lab-intro">Cargando…</p>';
+  const {data, error} = await SB.from('alertas').select('*').eq('user_id', SES.user.id).order('creada', {ascending: false});
+  const A = error ? [] : data, act = A.filter(a => a.activa), hechas = A.filter(a => !a.activa);
+  const ahora = a => { const x = activo(a.activo); return x && x.p != null ? `${precioTxt(x).join(' ')} <span class="${varCls(x)}">${varTxt(x)}</span>` : '–'; };
+  const fecha = t => new Date(t).toLocaleString('es-AR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false});
+  const ea = estadoAvisos();
+  $('vista').innerHTML = `<div class="al-cta">
+    <div class="al-disp ${ea}"><div><b>Avisos en este dispositivo</b><span>${ea === 'si' ? 'Activados: las alertas te llegan como notificación.' : textoAvisos()}</span></div>
+      ${ea === 'preguntar' ? '<button class="boton" id="al-activar" type="button">Activar avisos</button>' : ea === 'si' ? '<button class="boton-sec" id="al-probar" type="button">Probar un aviso</button>' : ''}</div>
+    <h2>Activas <small>${act.length}</small></h2>
+    ${act.length ? `<div class="tabla-wrap"><table class="t al-t"><thead><tr><th>Alerta</th><th class="r">Ahora</th><th class="r oc">Creada</th><th></th></tr></thead><tbody>
+      ${act.map(a => `<tr><th scope="row"><a href="${esc(a.url || '#')}">${esc(alertaTxt(a))}</a><span class="fu">${esc(a.etiqueta)}</span></th><td class="r n">${ahora(a)}</td>
+        <td class="r oc">${fecha(a.creada)}</td><td class="r"><button class="lnk" data-borrar="${a.id}" type="button">Borrar</button></td></tr>`).join('')}</tbody></table></div>`
+      : `<p class="chat-nada">No tenés alertas activas. Creá una desde el botón <b class="b-act-demo">+</b> de cualquier activo, desde tu lista o desde la página de cada serie.</p>`}
+    ${hechas.length ? `<h2>Cumplidas <small>${hechas.length}</small></h2><div class="tabla-wrap"><table class="t al-t"><thead><tr><th>Alerta</th><th class="r">Se cumplió</th><th class="r oc">Precio</th><th></th></tr></thead><tbody>
+      ${hechas.map(a => `<tr class="al-hecha"><th scope="row"><a href="${esc(a.url || '#')}">${esc(alertaTxt(a))}</a><span class="fu">${esc(a.etiqueta)}</span></th>
+        <td class="r">${a.disparada_en ? fecha(a.disparada_en) : '–'}</td><td class="r n oc">${a.precio_disparo != null ? fmtN(+a.precio_disparo, Math.abs(a.precio_disparo) >= 100 ? 2 : 4) : '–'}</td>
+        <td class="r"><button class="lnk" data-reactivar="${a.id}" type="button">Reactivar</button> <button class="lnk" data-borrar="${a.id}" type="button">Borrar</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+    <p class="lab-intro" style="margin-top:22px">Las alertas se revisan cada minuto con los precios en vivo: BYMA vía IOL durante la rueda, Wall Street, bitcoin y materias primas vía Yahoo Finance, el dólar blue vía DolarAPI y el riesgo país vía Ámbito. Las de variación del día solo se revisan con el mercado abierto. Cada alerta avisa una vez y después pasa a "Cumplidas", donde la podés reactivar.</p>
+  </div>`;
+  const v = $('vista');
+  $('al-activar') && ($('al-activar').onclick = async () => { await activarAvisos(); vAlertas(); });
+  $('al-probar') && ($('al-probar').onclick = async () => { const r = await navigator.serviceWorker.ready;
+    r.showNotification('Colter Económico', {body: 'Así te van a llegar las alertas de precio.', icon: 'iconos/icono-192.png', tag: 'prueba'}); });
+  v.querySelectorAll('[data-borrar]').forEach(b => b.onclick = async () => { await SB.from('alertas').delete().eq('id', b.dataset.borrar); vAlertas(); });
+  v.querySelectorAll('[data-reactivar]').forEach(b => b.onclick = async () => { await SB.from('alertas').update({activa: true, disparada_en: null, precio_disparo: null}).eq('id', b.dataset.reactivar); vAlertas(); });
+  if (ea === 'si') activarAvisos('granted');   // renueva la suscripción de este dispositivo
+}
 // Mensajes con el administrador y análisis que te dejó sobre tus activos
 async function vMensajes() {
   $('vista').innerHTML = `<div class="cta-msj"><section><h2>Análisis para vos</h2><div id="notas"><p class="lab-intro">Cargando…</p></div></section>

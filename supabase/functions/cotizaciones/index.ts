@@ -50,8 +50,30 @@ async function consultar() {
   return {t: new Date().toISOString(), fuente: 'IOL', precios, n: Object.keys(precios).length, paneles: lista.length};
 }
 
+// Historia diaria de una especie de BYMA (?historia=SIMBOLO): cierres de los últimos 10 años, {f: [fechas], v: [cierres]}.
+// Se guarda 6 horas en cotizaciones_cache (clave "hist:SIMBOLO"): para graficar cualquier activo de IOL en el portal.
+async function historia(sim: string) {
+  const clave = 'hist:' + sim;
+  const {data} = await sb.from('cotizaciones_cache').select('datos, t').eq('clave', clave).maybeSingle();
+  if (data && Date.now() - Date.parse(data.t) < 6 * 3600e3) return data.datos;
+  await entrar();
+  const fin = new Date(), ini = new Date(Date.now() - 3653 * 864e5), f = (d: Date) => d.toISOString().slice(0, 10);
+  const d = await pedir(`/broker/market-data/${encodeURIComponent(sim)}/bars?market=BCBA&from=${encodeURIComponent(f(ini) + ' 00:00:00')}&to=${encodeURIComponent(f(fin) + ' 23:59:59')}`);
+  const barras = (d?.bars ?? []).filter((b: any) => b.close > 0).sort((a: any, b: any) => String(a.datetime).localeCompare(String(b.datetime)));
+  const dia = new Map<string, number>(); for (const b of barras) dia.set(String(b.datetime).slice(0, 10), +b.close);   // una barra por día
+  const datos = {s: sim, f: [...dia.keys()], v: [...dia.values()]};
+  if (datos.f.length) await sb.from('cotizaciones_cache').upsert({clave, datos, t: new Date().toISOString()});
+  return datos;
+}
+
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', {headers: CORS});
+  const hs = new URL(req.url).searchParams.get('historia');
+  if (hs) {
+    if (!/^[A-Z0-9.]{1,12}$/.test(hs)) return new Response(JSON.stringify({error: 'símbolo inválido'}), {status: 400, headers: {...CORS, 'Content-Type': 'application/json'}});
+    try { return new Response(JSON.stringify(await historia(hs)), {headers: {...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600'}}); }
+    catch (e) { return new Response(JSON.stringify({error: String((e as Error).message ?? e)}), {status: 502, headers: {...CORS, 'Content-Type': 'application/json'}}); }
+  }
   const responder = (cuerpo: string, edad = 0) => new Response(cuerpo, {headers: {...CORS, 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${Math.max(5, 60 - edad)}`}});
   try {
     if (memoria && Date.now() - memoria.t < 60_000) return responder(memoria.cuerpo, (Date.now() - memoria.t) / 1000 | 0);

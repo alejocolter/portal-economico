@@ -70,7 +70,12 @@ const FRECUENCIAS = {D: 'Diaria', M: 'Mensual', T: 'Trimestral'};
 const cacheSeries = {};
 function cargarSerie(id) {
   if (!cacheSeries[id]) {
-    cacheSeries[id] = fetch(`data/${id}.json`).then(r => r.json())
+    // Las especies de IOL que no están en el catálogo (mk_SIMBOLO) traen su historia diaria de IOL, vía la función de cotizaciones
+    const url = /^mk_/.test(id) ? `${SUPA_URL}/functions/v1/cotizaciones?historia=${encodeURIComponent(id.slice(3))}` : `data/${id}.json`;
+    cacheSeries[id] = fetch(url).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+        if (!d.f || !d.f.length) throw new Error('sin historia');
+        if (/^mk_/.test(id)) { const u = new Map(); d.f.forEach((f, i) => u.set(f, d.v[i])); d = {f: [...u.keys()], v: [...u.values()]}; }   // IOL a veces trae dos barras por día
+        return d; })
       .then(d => d.f.map((f, i) => ({x: Date.parse(f + 'T12:00:00'), f, y: d.v[i]})));
   }
   return cacheSeries[id];
@@ -588,7 +593,7 @@ async function preciosIOL() {
 // Mercados del mundo (función "mundo" de Supabase, Yahoo Finance, un dato por minuto): las 50 empresas más grandes del
 // S&P 500, índices de Wall Street, rendimientos del Tesoro, bitcoin y futuros de fondos federales.
 const MUNDO_IDS = {'^GSPC': 'int_sp500', '^IXIC': 'int_nasdaq', '^DJI': 'int_dow', '^VIX': 'int_vix', 'DX-Y.NYB': 'int_dxy', 'BTC-USD': 'int_btc',
-  '^FVX': 'us_t5a', '^TNX': 'us_t10a', '^TYX': 'us_t30a'};
+  '^FVX': 'us_t5a', '^TNX': 'us_t10a', '^TYX': 'us_t30a', 'GC=F': 'com_oro', 'SI=F': 'com_plata', 'CL=F': 'com_wti', 'BZ=F': 'com_brent'};
 let MUNDO = null;
 try { MUNDO = JSON.parse(localStorage.getItem('colter_mundo') || 'null'); } catch (e) { /* nada */ }
 const idMundo = sim => MUNDO_IDS[sim] || (S['us_acc_' + sim.toLowerCase().replace('-', '_')] ? 'us_acc_' + sim.toLowerCase().replace('-', '_') : null);
@@ -767,7 +772,7 @@ function claseTxt(id) {
 function activo(id) {
   if (esMk(id)) {
     const x = UNIV[id.slice(3)];
-    return {id, tick: id.slice(3), nombre: nombreLimpio(x?.n) || 'Sin cotización ahora', clase: claseTxt(id), mon: 'ARS', p: x ? x.p : null, v: x ? x.v : null, hist: false, fuente: 'IOL'};
+    return {id, tick: id.slice(3), nombre: nombreLimpio(x?.n) || 'Sin cotización ahora', clase: claseTxt(id), mon: 'ARS', p: x ? x.p : null, v: x ? x.v : null, hist: true, fuente: 'IOL'};
   }
   const m = S[id]; if (!m) return null;
   return {id, tick: tickDe(id), nombre: m.nombre.replace(/\s*\([^)]*\)\s*$/, ''), clase: claseTxt(id), mon: monedaDe(id), p: m.ultimo,
@@ -845,6 +850,7 @@ function abrirMenuActivo(b) {
     <button type="button" role="menuitem" data-am="lista">${L ? '✓ En mi lista · quitar' : '＋ Agregar a mi lista'}</button>
     <button type="button" role="menuitem" data-am="fav">${F ? '★ En favoritos · quitar' : '☆ Agregar a favoritos'}</button>
     ${inv ? `<a role="menuitem" href="${ses ? `cuenta.html?activo=${encodeURIComponent(inv)}${/_usd$/.test(id) ? '&mon=USD' : ''}#cargar` : 'cuenta.html'}">${ses ? '💼 Cargar en el portfolio' : '💼 Ingresá para cargarlo en tu portfolio'}</a>` : ''}
+    ${puedeAlerta(id) ? `<button type="button" role="menuitem" data-am="alerta">🔔 Crear una alerta de precio</button>` : ''}
     ${S[id] ? `<a role="menuitem" href="${urlSerie(id)}">📈 Ver la serie y su historia</a>` : ''}
     <a role="menuitem" href="lista.html${L ? '#' + encodeURIComponent(id) : ''}">☰ Ir a mi lista</a>`;
   document.body.appendChild(m);
@@ -855,6 +861,7 @@ function abrirMenuActivo(b) {
   }
   m.addEventListener('click', ev => {
     const o = ev.target.closest('[data-am]'); if (!o) return;
+    if (o.dataset.am === 'alerta') { abrirAlerta(id); return; }
     if (o.dataset.am === 'lista') alternarLista(id); else alternarFavorito(id);
     document.querySelectorAll(`[data-act="${CSS.escape(id)}"]`).forEach(x => { const on = enLista(id); x.classList.toggle('on', on); x.textContent = on ? '✓' : '+'; });
     cerrarMenuActivo();
@@ -894,12 +901,13 @@ function armarLista(cont, {inicio = false} = {}) {
         <button type="button" class="boton-sec" data-sgfav="${esc(id)}">${F ? '★ En favoritos' : '☆ Favorito'}</button>
         ${invDe(id) ? `<a class="boton-sec" href="${ses ? `cuenta.html?activo=${encodeURIComponent(invDe(id))}#cargar` : 'cuenta.html'}">💼 ${ses ? 'Cargar en el portfolio' : 'Ingresá para el portfolio'}</a>` : ''}
         ${m ? `<a class="boton-sec" href="${urlSerie(id)}">Ver la serie ›</a>` : ''}
+        ${puedeAlerta(id) ? `<button type="button" class="boton-sec" data-sgal="${esc(id)}">🔔 Alerta</button>` : ''}
         <button type="button" class="lnk sg-quitar" data-sgquitar="${esc(id)}">Quitar de la lista</button></div>`; };
   async function grafico(id) {
-    const el = cont.querySelector('#sg-graf'); if (!el || !S[id]) return;
-    let pts; try { pts = await cargarSerie(id); } catch (e) { el.innerHTML = '<div class="sg-cargando">No se pudo cargar la historia.</div>'; return; }
+    const el = cont.querySelector('#sg-graf'), ac = activo(id); if (!el || !ac) return;
+    let pts; try { pts = await cargarSerie(id); } catch (e) { delete cacheSeries[id]; el.innerHTML = `<div class="sg-cargando">${esMk(id) ? 'IOL no tiene historia diaria para esta especie: se muestra el precio y la variación de la última consulta.' : 'No se pudo cargar la historia.'}</div>`; return; }
     if (sel !== id || !cont.contains(el)) return;
-    const m = S[id], desde = Date.now() - PER_LISTA[per] * 864e5;
+    const m = S[id] || {nombre: ac.nombre, ultimo: ac.p, fecha: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), vivo: 'IOL'}, desde = Date.now() - PER_LISTA[per] * 864e5;
     let a = pts.filter(p => p.x >= desde && p.y != null);
     const hoy = Date.parse((m.fecha || '') + 'T12:00:00');
     if (a.length && m.ultimo != null && hoy > a[a.length - 1].x) a = [...a, {x: hoy, f: m.fecha, y: m.ultimo}];
@@ -966,6 +974,7 @@ function armarLista(cont, {inicio = false} = {}) {
     if (f) { sel = (innerWidth <= 860 && sel === f.dataset.sg) ? null : f.dataset.sg; history.replaceState(null, '', sel && !inicio ? '#' + encodeURIComponent(sel) : location.pathname + location.search); pintar(); return; }
     const p = ev.target.closest('[data-per]'); if (p) { per = p.dataset.per; cont.querySelectorAll('.sg-per button').forEach(b => b.classList.toggle('on', b === p)); grafico(sel); return; }
     const q = ev.target.closest('[data-sgquitar]'); if (q) { alternarLista(q.dataset.sgquitar); return; }
+    const al = ev.target.closest('[data-sgal]'); if (al) { abrirAlerta(al.dataset.sgal); return; }
     const fv = ev.target.closest('[data-sgfav]'); if (fv) { alternarFavorito(fv.dataset.sgfav); pintar(); return; }
     if (ev.target.id === 'sg-sugerir') guardarLista({ids: LISTA_SUGERIDA.filter(id => S[id])});
   });
@@ -989,4 +998,126 @@ function armarLista(cont, {inicio = false} = {}) {
   pintar();
   if (lista().some(esMk)) cargarUniverso().then(refrescar);
   return {pintar};
+}
+
+// ================================================================ ALERTAS DE PRECIO
+// Se guardan en Supabase (tabla alertas) y las revisa cada minuto la función "alertas", que manda un aviso Web Push.
+const MUNDO_SIM = Object.fromEntries(Object.entries(MUNDO_IDS).map(([s, id]) => [id, s]));
+// Dónde se mira el precio de cada activo: IOL (BYMA), Yahoo ("mundo") o dólares y riesgo país
+function fuenteAlerta(id) {
+  const DOL = {dolar_mep: 'mep', dolar_ccl: 'ccl', dolar_blue: 'blue', tc_mayorista: 'mayorista', riesgo_pais: 'riesgo'};
+  if (DOL[id]) return {fuente: 'dolar', simbolo: DOL[id]};
+  if (esMk(id)) return {fuente: 'iol', simbolo: id.slice(3)};
+  if (MUNDO_SIM[id]) return {fuente: 'mundo', simbolo: MUNDO_SIM[id]};
+  if (/^us_acc_/.test(id) && S[id]?.ticker) return {fuente: 'mundo', simbolo: S[id].ticker};
+  const base = /_(usd|ars)$/.test(id) ? baseInvertible(id) : id;
+  if (S[base] && esByma(base)) {
+    const mon = /_usd$/.test(id) ? 'MEP' : /_ars$/.test(id) ? 'ARS' : monedaDe(base) === 'USD' ? 'MEP' : 'ARS';
+    const s = especie(raizDe(base), mon, esOnId(base)) || (mon === 'ARS' ? raizDe(base) : null);
+    return s ? {fuente: 'iol', simbolo: s} : null;
+  }
+  return null;
+}
+const puedeAlerta = id => !!fuenteAlerta(id);
+const COND_TXT = {mayor: 'suba a', menor: 'baje a', sube: 'suba en el día más de', baja: 'caiga en el día más de'};
+function numLibre(t) {
+  t = String(t || '').trim().replace(/[^\d.,-]/g, '');
+  if (t.includes(',')) return parseFloat(t.replace(/\./g, '').replace(',', '.'));
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) return parseFloat(t.replace(/\./g, ''));
+  return parseFloat(t);
+}
+const alertaTxt = a => `${a.etiqueta.split(' · ')[0]} ${COND_TXT[a.condicion]} ${a.condicion === 'sube' || a.condicion === 'baja' ? fmtN(Math.abs(a.valor), 2) + '%' : (a.unidad === 'US$' ? 'US$ ' : a.unidad === '$' ? '$ ' : '') + fmtN(+a.valor, +a.valor >= 100 ? 2 : 4) + (a.unidad && !['US$', '$'].includes(a.unidad) ? ' ' + a.unidad : '')}`;
+
+// Avisos en este dispositivo (Web Push). En iPhone solo funcionan con Colter agregado a la pantalla de inicio.
+const pushPosible = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const esIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const enPantallaInicio = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function estadoAvisos() {
+  if (!pushPosible()) return esIOS() && !enPantallaInicio() ? 'ios' : 'no';
+  return Notification.permission === 'granted' ? 'si' : Notification.permission === 'denied' ? 'bloqueado' : 'preguntar';
+}
+const b64aBytes = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); };
+async function activarAvisos(permiso) {
+  const ses = sesionLocal(); if (!ses || !pushPosible()) return false;
+  const p = permiso || await Notification.requestPermission(); if (p !== 'granted') return false;
+  try {
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    const {clave} = await fetch(SUPA_URL + '/functions/v1/alertas?vapid=1').then(r => r.json());
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options?.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== clave) { await sub.unsubscribe(); sub = null; }
+    sub ??= await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64aBytes(clave)});
+    const j = sub.toJSON(), sb = await supa();
+    await sb.from('push_subs').upsert({user_id: ses.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+      dispositivo: (esIOS() ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Compu') + (enPantallaInicio() ? ' (app)' : '')}, {onConflict: 'endpoint'});
+    return true;
+  } catch (e) { console.warn('avisos', e); return false; }
+}
+function textoAvisos() {
+  return {si: '🔔 Los avisos están activados en este dispositivo.', preguntar: 'Al crear la alerta te vamos a pedir permiso para avisarte en este dispositivo.',
+    bloqueado: 'Los avisos están bloqueados en este navegador: habilitalos en la configuración del sitio para recibirlos. La alerta igual queda guardada en Mi cuenta.',
+    ios: 'En iPhone los avisos llegan solo si Colter está en la pantalla de inicio: abrí el sitio en Safari, tocá Compartir → "Agregar a pantalla de inicio" y entrá desde ese ícono. La alerta igual queda guardada.',
+    no: 'Este navegador no recibe avisos. La alerta igual queda guardada en Mi cuenta y se marca cuando se cumple.'}[estadoAvisos()];
+}
+
+// Formulario para crear una alerta sobre un activo
+function abrirAlerta(id) {
+  cerrarMenuActivo();
+  const a = activo(id), fa = fuenteAlerta(id); if (!a || !fa) return;
+  const ses = sesionLocal(), [pv, uni] = precioTxt(a);
+  document.querySelector('.al-fondo')?.remove();
+  const d = document.createElement('div'); d.className = 'al-fondo';
+  const unidad = /pb|puntos básicos/i.test(uni) ? 'pb' : uni;
+  d.innerHTML = `<form class="al-modal" role="dialog" aria-modal="true" aria-labelledby="al-tit" novalidate>
+    <div class="al-cab"><h3 id="al-tit">🔔 Alerta para ${esc(a.tick)}</h3><button type="button" class="al-x" aria-label="Cerrar">×</button></div>
+    <p class="al-ahora">${esc(a.nombre)} · cotiza <b>${pv} ${esc(uni)}</b> <span class="${varCls(a)}">${varTxt(a)}</span></p>
+    ${ses ? `<label class="al-lbl">Avisame cuando
+        <select name="condicion"><option value="mayor">el precio suba a</option><option value="menor">el precio baje a</option>
+          <option value="sube">suba en el día más de</option><option value="baja">caiga en el día más de</option></select></label>
+      <div class="al-valor"><input name="valor" inputmode="decimal" autocomplete="off" required aria-label="Valor de la alerta"><span class="al-uni">${esc(unidad)}</span></div>
+      <div class="al-rapidos" aria-label="Valores rápidos"></div>
+      <p class="al-av">${textoAvisos()}</p>
+      <p class="al-err" role="alert" hidden></p>
+      <div class="al-pie"><button type="button" class="boton-sec al-x">Cancelar</button><button class="boton" type="submit">Crear alerta</button></div>`
+    : `<p>Para recibir alertas tenés que ingresar con tu cuenta: así te avisamos aunque no tengas la página abierta.</p>
+      <div class="al-pie"><button type="button" class="boton-sec al-x">Cancelar</button><a class="boton" href="cuenta.html">Ingresar o crear cuenta</a></div>`}
+  </form>`;
+  document.body.appendChild(d);
+  const f = d.querySelector('form'), cerrar = () => d.remove();
+  d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.al-x')) cerrar(); });
+  d.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrar(); });
+  if (!ses) { d.querySelector('a.boton').focus(); return; }
+  const tasa = a.m && esTasa(a.m), dec = a.p != null && Math.abs(a.p) < 10 ? 4 : 2;
+  const rapidos = () => {
+    const c = f.condicion.value, box = d.querySelector('.al-rapidos');
+    if (c === 'sube' || c === 'baja') { box.innerHTML = [2, 3, 5, 10].map(x => `<button type="button" data-r="${x}">${x}%</button>`).join(''); f.valor.value = 3; d.querySelector('.al-uni').textContent = '%'; return; }
+    d.querySelector('.al-uni').textContent = unidad;
+    const pasos = tasa ? [0.25, 0.5, 1] : [2, 5, 10], sg = c === 'mayor' ? 1 : -1;
+    box.innerHTML = a.p == null ? '' : pasos.map(x => { const v = tasa ? a.p + sg * x : a.p * (1 + sg * x / 100); return `<button type="button" data-r="${v}">${sg > 0 ? '+' : '−'}${fmtN(x, tasa ? 2 : 0)}${tasa ? ' pp' : '%'}</button>`; }).join('');
+    if (a.p != null) f.valor.value = fmtN(tasa ? a.p + sg * pasos[0] : a.p * (1 + sg * pasos[1] / 100), dec);
+  };
+  f.condicion.onchange = rapidos; rapidos();
+  d.querySelector('.al-rapidos').onclick = ev => { const b = ev.target.closest('[data-r]'); if (!b) return;
+    f.valor.value = ['sube', 'baja'].includes(f.condicion.value) ? b.dataset.r : fmtN(+b.dataset.r, dec); f.valor.focus(); };
+  setTimeout(() => f.valor.select(), 0);
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const err = d.querySelector('.al-err'), v = numLibre(f.valor.value), c = f.condicion.value;
+    if (!(isFinite(v)) || (['sube', 'baja'].includes(c) ? v <= 0 : v < 0)) { err.hidden = false; err.textContent = 'Escribí un número válido.'; return; }
+    const permiso = estadoAvisos() === 'preguntar' ? Notification.requestPermission() : null;   // se pide dentro del clic
+    f.querySelector('[type=submit]').disabled = true; err.hidden = true;
+    try {
+      const sb = await supa();
+      const {error} = await sb.from('alertas').insert({activo: id, etiqueta: `${a.tick} · ${a.nombre}`, fuente: fa.fuente, simbolo: fa.simbolo, condicion: c,
+        valor: ['sube', 'baja'].includes(c) ? Math.abs(v) : v, unidad: ['sube', 'baja'].includes(c) ? '%' : unidad, url: S[id] ? urlSerie(id) : 'lista.html#' + encodeURIComponent(id)});
+      if (error) throw error;
+      const ok = permiso ? await activarAvisos(await permiso) : estadoAvisos() === 'si' ? await activarAvisos('granted') : false;
+      const ya = (c === 'mayor' && a.p != null && a.p >= v) || (c === 'menor' && a.p != null && a.p <= v);
+      f.innerHTML = `<div class="al-cab"><h3>✓ Alerta creada</h3><button type="button" class="al-x" aria-label="Cerrar">×</button></div>
+        <p>${esc(alertaTxt({etiqueta: a.tick, condicion: c, valor: v, unidad: ['sube', 'baja'].includes(c) ? '%' : unidad}))}.</p>
+        ${ya ? '<p class="al-av">Ojo: el precio de ahora ya cumple la condición, así que el aviso va a llegar en el próximo minuto.</p>' : ''}
+        <p class="al-av">${ok || estadoAvisos() === 'si' ? '🔔 Te avisamos en este dispositivo. Cada alerta suena una vez y después queda desactivada.' : textoAvisos()}</p>
+        <div class="al-pie"><a class="boton-sec" href="cuenta.html#alertas">Ver mis alertas</a><button type="button" class="boton al-x">Listo</button></div>`;
+      document.dispatchEvent(new CustomEvent('alertas'));
+    } catch (e) { err.hidden = false; err.textContent = 'No se pudo guardar la alerta. Probá de nuevo en un rato.'; f.querySelector('[type=submit]').disabled = false; }
+  };
 }

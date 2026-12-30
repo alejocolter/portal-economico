@@ -11,7 +11,7 @@ const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 const ACCIONES = ('NVDA MSFT AAPL GOOGL AMZN META AVGO TSLA BRK-B LLY JPM WMT V ORCL MA XOM NFLX COST JNJ PLTR HD ABBV BAC PG AMD UNH KO GE CVX ' +
   'CSCO WFC IBM TMUS PM MS CRM GS ABT AXP MCD LIN MRK INTU DIS RTX T CAT NOW PEP UBER VZ BX TMO BKNG ISRG C QCOM SCHW MU ANET GEV AMAT ' +
   'LRCX BA TXN SPGI ADBE PGR BLK NEE KLAC APH INTC APP').split(' ');
-const OTROS = ['^GSPC', '^IXIC', '^DJI', '^VIX', 'DX-Y.NYB', '^IRX', '^FVX', '^TNX', '^TYX', 'BTC-USD', 'ETH-USD'];
+const OTROS = ['^GSPC', '^IXIC', '^DJI', '^VIX', 'DX-Y.NYB', '^IRX', '^FVX', '^TNX', '^TYX', 'BTC-USD', 'ETH-USD', 'GC=F', 'SI=F', 'CL=F', 'BZ=F'];
 // Futuros de fondos federales de los próximos 13 meses (ZQ + letra del mes + año): tasa esperada = 100 − precio
 function futurosFed() {
   const L = 'FGHJKMNQUVXZ', d = new Date(), out: string[] = [];
