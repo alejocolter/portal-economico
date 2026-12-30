@@ -929,3 +929,61 @@ html.es-app .por-cart{margin:0 0 14px}
 .imp-in .boton-sec{align-self:flex-start}
 .imp-mal td{background:#FFF4F0}
 .imp-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+
+/* =====================================================================
+   Secciones internas con estilo editorial (como la sección de datos de un diario):
+   sin pastillas, sin numeración, sin tarjetas en grilla, rótulos en minúscula normal y controles de texto.
+   ===================================================================== */
+html:not(.es-app) .subnav a{border-radius:0;padding:0 2px;margin:0 10px;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent;background:none!important}
+html:not(.es-app) .subnav a:hover{color:var(--tinta)}
+html:not(.es-app) .subnav a.on{color:var(--tinta);font-weight:600;border-bottom-color:var(--celeste)}
+html:not(.es-app) .subnav a:first-child{margin-left:0}
+.indice a{border-radius:0;background:none!important;color:var(--gris);padding:6px 0 6px 12px;margin:0;border-left:2px solid var(--linea);font-size:14px}
+.indice a:hover{color:var(--tinta);border-left-color:var(--gris3)}
+.indice a.on{color:var(--tinta);font-weight:600;border-left-color:var(--celeste)}
+.indice .num-i,.tema-cab .num,.mos-cab .num{display:none}
+.rotulo{letter-spacing:0;font-size:13px;font-weight:600;color:var(--gris)}
+.t thead th{letter-spacing:0;font-size:12px;font-weight:600;color:var(--gris2)}
+/* controles de los gráficos: texto, no botones */
+.chips{gap:4px 18px}
+.chip{border:0;background:none;border-radius:0;padding:3px 0;color:var(--gris2);font-size:13px;font-weight:500}
+.chip:hover{color:var(--tinta)}
+.chip.on{color:var(--tinta);font-weight:600}
+.chip i{width:14px;height:3px;border-radius:0}
+.seg{gap:0}
+.seg button{border:0!important;background:none!important;border-radius:0!important;padding:3px 9px;color:var(--gris2);font-weight:500;font-size:13px}
+.seg button+button{box-shadow:-1px 0 0 var(--linea)}
+.seg button:hover{color:var(--tinta)}
+.seg button.on{color:var(--tinta);font-weight:700;text-decoration:underline;text-decoration-color:var(--celeste);text-decoration-thickness:2px;text-underline-offset:6px}
+.b-hitos{border:0!important;background:none!important;border-radius:0!important;color:var(--gris2)!important;font-size:13px;font-weight:500;padding:3px 0 3px 12px;box-shadow:-1px 0 0 var(--linea)}
+.b-hitos.on{color:var(--tinta)!important;font-weight:700;text-decoration:underline;text-decoration-color:var(--celeste);text-decoration-thickness:2px;text-underline-offset:6px}
+/* resumen de secciones: un índice de lectura, no tarjetas */
+.mosaico{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;margin-top:6px}
+.mos{border:0;border-top:1px solid var(--linea);border-radius:0;background:none;padding:14px 0 16px;min-height:0;gap:3px}
+.mos:hover{box-shadow:none;border-color:var(--linea)}
+.mos:hover b{color:var(--celeste)}
+.mos-cab b{font-size:17px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.2px}
+.mos-dato{margin-top:6px}
+@media (max-width:760px){.mosaico{grid-template-columns:1fr}}
+/* prosa: frases de resumen y explicaciones en letra de lectura, sin negritas salpicadas */
+.frase{font-family:'Newsreader',Georgia,serif;font-size:19px;line-height:1.5;color:#2A2F38}
+.frase b{font-weight:inherit;color:inherit}
+.que p{font-size:16px;line-height:1.55;font-family:'Newsreader',Georgia,serif}
+.tema-cab .intro{font-size:14px}
+/* tablas: la fuente va una vez debajo del gráfico; el renglón entero lleva a la serie */
+.t .mas{display:none}
+.t .nom .fu:not(.solo-movil){display:none}
+/* descargas y botones secundarios: enlaces, no cápsulas */
+.boton-desc,.desc a{border:0!important;padding:0!important;background:none!important;border-radius:0}
+.boton-desc:hover,.desc a:hover{text-decoration:underline;text-underline-offset:3px}
+.boton-sec{border-radius:6px}
+.indice .desc-todo a{border-left:0;padding-left:0;color:var(--celeste);font-weight:600}
+.que{background:none!important;border:0!important;border-top:2px solid var(--tinta)!important;border-radius:0!important;padding:12px 0 4px!important}
+.que .rotulo{color:var(--tinta)}
+@media (max-width: 960px){
+  .indice a{border-left:0!important;border-bottom:2px solid transparent;padding:11px 12px;white-space:nowrap;font-size:13px}
+  .indice a:hover{border-left:0}
+  .indice a.on{border-bottom-color:var(--celeste)}
+  .indice .desc-todo{display:none}
+}
+@media (max-width: 640px){.frase{font-size:17px}}

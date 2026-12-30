@@ -883,10 +883,10 @@ function abrirMenuActivo(b) {
   m.innerHTML = `<div class="am-cab"><b>${esc(a.tick)}</b><span>${esc(a.nombre)}</span></div>
     <button type="button" role="menuitem" data-am="lista">${L ? '✓ En mi lista · quitar' : '＋ Agregar a mi lista'}</button>
     <button type="button" role="menuitem" data-am="fav">${F ? '★ En favoritos · quitar' : '☆ Agregar a favoritos'}</button>
-    ${inv ? `<a role="menuitem" href="${ses ? `cuenta.html?activo=${encodeURIComponent(inv)}${/_usd$/.test(id) ? '&mon=USD' : ''}#cargar` : 'cuenta.html'}">${ses ? '💼 Cargar en el portfolio' : '💼 Ingresá para cargarlo en tu portfolio'}</a>` : ''}
-    ${puedeAlerta(id) ? `<button type="button" role="menuitem" data-am="alerta">🔔 Crear una alerta de precio</button>` : ''}
-    ${S[id] ? `<a role="menuitem" href="${urlSerie(id)}">📈 Ver la serie y su historia</a>` : ''}
-    <a role="menuitem" href="lista.html${L ? '#' + encodeURIComponent(id) : ''}">☰ Ir a mi lista</a>`;
+    ${inv ? `<a role="menuitem" href="${ses ? `cuenta.html?activo=${encodeURIComponent(inv)}${/_usd$/.test(id) ? '&mon=USD' : ''}#cargar` : 'cuenta.html'}">${ses ? 'Cargar en el portfolio' : 'Ingresá para cargarlo en tu portfolio'}</a>` : ''}
+    ${puedeAlerta(id) ? `<button type="button" role="menuitem" data-am="alerta">Crear una alerta de precio</button>` : ''}
+    ${S[id] ? `<a role="menuitem" href="${urlSerie(id)}">Ver la serie y su historia</a>` : ''}
+    <a role="menuitem" href="lista.html${L ? '#' + encodeURIComponent(id) : ''}">Ir a mi lista</a>`;
   document.body.appendChild(m);
   const r = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   if (innerWidth > 640) {
@@ -933,9 +933,9 @@ function armarLista(cont, {inicio = false} = {}) {
         : `<div class="sg-sinhist">Este activo cotiza en BYMA pero todavía no tiene historia diaria en el portal: se muestra el precio y la variación de la última consulta a IOL.</div>`}
       <div class="sg-acc">
         <button type="button" class="boton-sec" data-sgfav="${esc(id)}">${F ? '★ En favoritos' : '☆ Favorito'}</button>
-        ${invDe(id) ? `<a class="boton-sec" href="${ses ? `cuenta.html?activo=${encodeURIComponent(invDe(id))}#cargar` : 'cuenta.html'}">💼 ${ses ? 'Cargar en el portfolio' : 'Ingresá para el portfolio'}</a>` : ''}
+        ${invDe(id) ? `<a class="boton-sec" href="${ses ? `cuenta.html?activo=${encodeURIComponent(invDe(id))}#cargar` : 'cuenta.html'}">${ses ? 'Cargar en el portfolio' : 'Ingresá para el portfolio'}</a>` : ''}
         ${m ? `<a class="boton-sec" href="${urlSerie(id)}">Ver la serie ›</a>` : ''}
-        ${puedeAlerta(id) ? `<button type="button" class="boton-sec" data-sgal="${esc(id)}">🔔 Alerta</button>` : ''}
+        ${puedeAlerta(id) ? `<button type="button" class="boton-sec" data-sgal="${esc(id)}">Alerta</button>` : ''}
         <button type="button" class="lnk sg-quitar" data-sgquitar="${esc(id)}">Quitar de la lista</button></div>`; };
   async function grafico(id) {
     const el = cont.querySelector('#sg-graf'), ac = activo(id); if (!el || !ac) return;
@@ -1087,7 +1087,7 @@ async function activarAvisos(permiso) {
   } catch (e) { console.warn('avisos', e); return false; }
 }
 function textoAvisos() {
-  return {si: '🔔 Los avisos están activados en este dispositivo.', preguntar: 'Al crear la alerta te vamos a pedir permiso para avisarte en este dispositivo.',
+  return {si: 'Los avisos están activados en este dispositivo.', preguntar: 'Al crear la alerta te vamos a pedir permiso para avisarte en este dispositivo.',
     bloqueado: 'Los avisos están bloqueados en este navegador: habilitalos en la configuración del sitio para recibirlos. La alerta igual queda guardada en Mi cuenta.',
     ios: 'En iPhone los avisos llegan solo si Colter está en la pantalla de inicio: abrí el sitio en Safari, tocá Compartir → "Agregar a pantalla de inicio" y entrá desde ese ícono. La alerta igual queda guardada.',
     no: 'Este navegador no recibe avisos. La alerta igual queda guardada en Mi cuenta y se marca cuando se cumple.'}[estadoAvisos()];
@@ -1102,7 +1102,7 @@ function abrirAlerta(id) {
   const d = document.createElement('div'); d.className = 'al-fondo';
   const unidad = /pb|puntos básicos/i.test(uni) ? 'pb' : uni;
   d.innerHTML = `<form class="al-modal" role="dialog" aria-modal="true" aria-labelledby="al-tit" novalidate>
-    <div class="al-cab"><h3 id="al-tit">🔔 Alerta para ${esc(a.tick)}</h3><button type="button" class="al-x" aria-label="Cerrar">×</button></div>
+    <div class="al-cab"><h3 id="al-tit">Alerta para ${esc(a.tick)}</h3><button type="button" class="al-x" aria-label="Cerrar">×</button></div>
     <p class="al-ahora">${esc(a.nombre)} · cotiza <b>${pv} ${esc(uni)}</b> <span class="${varCls(a)}">${varTxt(a)}</span></p>
     ${ses ? `<label class="al-lbl">Avisame cuando
         <select name="condicion"><option value="mayor">el precio suba a</option><option value="menor">el precio baje a</option>
@@ -1146,12 +1146,51 @@ function abrirAlerta(id) {
       if (error) throw error;
       const ok = permiso ? await activarAvisos(await permiso) : estadoAvisos() === 'si' ? await activarAvisos('granted') : false;
       const ya = (c === 'mayor' && a.p != null && a.p >= v) || (c === 'menor' && a.p != null && a.p <= v);
-      f.innerHTML = `<div class="al-cab"><h3>✓ Alerta creada</h3><button type="button" class="al-x" aria-label="Cerrar">×</button></div>
+      f.innerHTML = `<div class="al-cab"><h3>Alerta creada</h3><button type="button" class="al-x" aria-label="Cerrar">×</button></div>
         <p>${esc(alertaTxt({etiqueta: a.tick, condicion: c, valor: v, unidad: ['sube', 'baja'].includes(c) ? '%' : unidad}))}.</p>
         ${ya ? '<p class="al-av">Ojo: el precio de ahora ya cumple la condición, así que el aviso va a llegar en el próximo minuto.</p>' : ''}
-        <p class="al-av">${ok || estadoAvisos() === 'si' ? '🔔 Te avisamos en este dispositivo. Cada alerta suena una vez y después queda desactivada.' : textoAvisos()}</p>
+        <p class="al-av">${ok || estadoAvisos() === 'si' ? 'Te avisamos en este dispositivo. Cada alerta suena una vez y después queda desactivada.' : textoAvisos()}</p>
         <div class="al-pie"><a class="boton-sec" href="cuenta.html#alertas">Ver mis alertas</a><button type="button" class="boton al-x">Listo</button></div>`;
       document.dispatchEvent(new CustomEvent('alertas'));
     } catch (e) { err.hidden = false; err.textContent = 'No se pudo guardar la alerta. Probá de nuevo en un rato.'; f.querySelector('[type=submit]').disabled = false; }
   };
+}
+
+// ================================================================ ESTILO EDITORIAL
+// Rótulos y encabezados de tabla en minúscula normal (no en MAYÚSCULAS ESPACIADAS), respetando siglas. Muchas tablas
+// se arman con código, así que se normalizan al aparecer en la página.
+const SIGLAS = new Set(['TIR', 'CER', 'MEP', 'CCL', 'ON', 'ONS', 'US$', 'U$S', 'VN', 'IPC', 'REM', 'BCRA', 'INDEC', 'EE.UU.', 'CEDEAR', 'CEDEARS', 'TNA', 'TEA', 'TEM',
+  'PBI', 'EMAE', 'YTD', 'BADLAR', 'TAMAR', 'UVA', 'CABA', 'GBA', 'NY', 'BYMA', 'IOL', 'A3', 'DM', 'AL30', 'GD30', 'S&P', 'FCI', 'CNV', 'AFIP', 'ARCA', 'II', 'III', 'IV']);
+const PALABRA_ESP = {FED: 'Fed'};
+function aOracion(t) {
+  let primera = true;
+  return t.replace(/[^\s·]+/g, w => {
+    const nucleo = w.replace(/^[(¿¡"']+|[)?!:,.;"']+$/g, ''), up = nucleo.toUpperCase();
+    let r = SIGLAS.has(up) || /\d/.test(nucleo) && /[A-Z]/.test(nucleo) ? w : PALABRA_ESP[up] ? w.replace(nucleo, PALABRA_ESP[up]) : w.toLowerCase();
+    if (primera && /[a-záéíóúñ]/i.test(r)) { r = r.replace(/[a-záéíóúñ]/, c => c.toUpperCase()); primera = false; }
+    return r;
+  });
+}
+function normalizarRotulos(raiz = document) {
+  raiz.querySelectorAll?.('thead th, .rotulo, .sg-tit span').forEach(el => {
+    if (el.dataset.norm) return;
+    for (const n of el.childNodes) if (n.nodeType === 3) { const t = n.textContent; if (/[A-ZÁÉÍÓÚÑ]{3,}/.test(t) && t === t.toUpperCase()) n.textContent = aOracion(t); }
+    el.dataset.norm = 1;
+  });
+}
+if (typeof MutationObserver !== 'undefined') {
+  let pend = false;
+  const obs = new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; normalizarRotulos(); }); });
+  const iniciar = () => { normalizarRotulos(); obs.observe(document.body, {childList: true, subtree: true}); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+}
+// Gráficos: la misma letra que el resto del sitio, grilla tenue y barras finas
+if (window.Chart) {
+  Chart.defaults.font.family = "'Schibsted Grotesk', system-ui, sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = '#7A8496';
+  Chart.defaults.borderColor = 'rgba(30,36,48,.07)';
+  Chart.defaults.datasets.bar.maxBarThickness = 16;
+  Chart.defaults.plugins.legend.labels.boxWidth = 12;
+  Chart.defaults.plugins.legend.labels.boxHeight = 3;
 }

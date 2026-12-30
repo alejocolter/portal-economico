@@ -9,7 +9,7 @@
 <meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -379,7 +379,7 @@ function vMovimientos() {
   const T = {compra: 'Compra', venta: 'Venta', deposito: 'Ingreso', retiro: 'Retiro', dividendo: 'Dividendo / renta', amortizacion: 'Amortización', renta: 'Renta'};
   // Los cupones y amortizaciones automáticos se muestran junto a los cargados, marcados y sin botón de borrar
   const AUTO = cobrosAutomaticos(MOV), TODO = [...MOV, ...AUTO].sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
-  const importar = `<details class="imp" id="imp"><summary>⇪ Importar movimientos desde tu broker (CSV)</summary>
+  const importar = `<details class="imp" id="imp"><summary>Importar movimientos desde tu broker (CSV)</summary>
     <p class="lab-intro">Exportá tus operaciones desde el broker (IOL, Balanz, Cocos, Bull Market, PPI…) como CSV o Excel guardado como CSV, y subilo o pegalo acá. Antes de guardar vas a ver cada fila con el activo que reconocí.</p>
     <div class="imp-in"><input type="file" id="imp-arch" accept=".csv,.txt,text/csv"><textarea id="imp-txt" rows="4" placeholder="O pegá acá el contenido: Fecha;Tipo;Símbolo;Cantidad;Precio;Moneda"></textarea>
       <button class="boton-sec" id="imp-leer" type="button">Revisar</button></div><div id="imp-prev"></div></details>`;

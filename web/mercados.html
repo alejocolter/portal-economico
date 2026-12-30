@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230B1220%22/%3E%3Ctext x=%2214%22 y=%2246%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2240%22 fill=%22white%22%3Ec%3C/text%3E%3Crect x=%2242%22 y=%2236%22 width=%2210%22 height=%2210%22 fill=%22%23E8552D%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -291,7 +291,7 @@ document.querySelectorAll('main section.tema').forEach((sec, i) => {
 document.getElementById('indice').innerHTML = SECS.map(([id, l], i) => `<a href="#${id}" data-sec="${id}" class="${i ? '' : 'on'}">${l}</a>`).join('');
 // Enlaces de descarga en cada sección con datos
 const DESC = P.descargas.mercados;
-const enlaces = (base, txt) => `<span>⇩ ${txt}</span><a href="descargas/${base}.xlsx" download>Excel</a><a href="descargas/${base}.csv" download>CSV</a>`;
+const enlaces = (base, txt) => `<span>${txt}</span><a href="descargas/${base}.xlsx" download>Excel</a><a href="descargas/${base}.csv" download>CSV</a>`;
 document.querySelectorAll('main section.tema').forEach(sec => {
   if (DESC[sec.id] && !sec.querySelector('[data-desc]')) sec.insertAdjacentHTML('beforeend', '<div class="desc" data-desc="' + sec.id + '"></div>');
 });
@@ -299,7 +299,7 @@ document.querySelectorAll('[data-desc]').forEach(d => {
   const k = d.dataset.desc;
   if (DESC[k]) d.innerHTML = enlaces(DESC[k], k === 'futuros' ? 'Descargar futuros (curva e historia)' : 'Descargar las series de esta sección');
 });
-document.getElementById('desc-todo').innerHTML = `<a href="descargas/mercados-completa.xlsx" download>⇩ Descargar todo Finanzas (Excel)</a>`;
+document.getElementById('desc-todo').innerHTML = `<a href="descargas/mercados-completa.xlsx" download>Descargar todo Finanzas (Excel)</a>`;
 for (const slug of ['acciones', 'cedears']) {
   tabla(slug, [
     {k: 'nombre', l: 'ESPECIE', w: '32%', v: id => S[id].nombre, h: id => `<a href="${urlSerie(enMoneda(id))}">${esc(nombreCorto(id))}</a> <span class="tk">${ticker(id, monVista())}</span>`},
@@ -357,7 +357,7 @@ function curva(canvas, series, ejeX, ejeY, ticksY) {
     data: {datasets: series.map((s, k) => ({label: s.l, data: s.pts, showLine: true, borderColor: COLORES[k], backgroundColor: COLORES[k],
       pointRadius: 4, pointHoverRadius: 6, borderWidth: 1.5, tension: 0}))},
     options: {maintainAspectRatio: false, animation: false,
-      plugins: {legend: {display: series.length > 1, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Schibsted Grotesk', size: 12}}},
+      plugins: {legend: {display: series.length > 1, position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: "'Schibsted Grotesk', sans-serif", size: 12}}},
         tooltip: {callbacks: {label: c => `${c.raw.t}: ${ejeY.f(c.raw.y)} · ${ejeX.f(c.raw.x)}`}}},
       scales: {x: {title: {display: true, text: ejeX.t, font: {size: 11}}, grid: {color: '#EEF1F5'}, ticks: {font: {size: 11}}},
                y: {title: {display: true, text: ejeY.t, font: {size: 11}}, grid: {color: '#EEF1F5'}, ticks: {font: {size: 11}, callback: ticksY || (v => fmtN(v, 1) + '%')}}}}});

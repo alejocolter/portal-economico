@@ -9,7 +9,7 @@
 <meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -41,7 +41,7 @@
       <div class="rotulo">SECCIONES</div>
       <div id="indice"></div>
       <div class="pie" id="pie-indice"></div>
-      <div class="pie desc-todo"><a href="descargas/economia-completa.xlsx" download>⇩ Descargar toda la base (Excel)</a></div>
+      <div class="pie desc-todo"><a href="descargas/economia-completa.xlsx" download>Descargar toda la base (Excel)</a></div>
     </nav>
   </aside>
   <main>
@@ -50,7 +50,7 @@
       <div class="fecha" id="fecha"></div>
       <div class="titulo-moneda">
         <h1>Economía argentina</h1>
-        <a class="boton-desc" href="descargas/economia-completa.xlsx" download>⇩ Descargar toda la base (Excel)</a>
+        <a class="boton-desc" href="descargas/economia-completa.xlsx" download>Descargar toda la base (Excel)</a>
       </div>
       <div class="heroes" id="heroes"></div>
       <div class="rotulo" style="margin-top:34px">SECCIONES DE ECONOMÍA</div>
@@ -63,7 +63,7 @@
     <div class="seg" id="pv-ind" style="margin-left:0"></div>
     <div class="seg" id="pv-med" style="margin-left:0"></div>
     <label class="prov-desde" id="pv-desde-box" hidden><span>Desde</span><input type="month" id="pv-desde"></label>
-    <a class="boton-sec" id="pv-desc-prov" href="descargas/provincias.xlsx" download style="margin-left:auto;text-decoration:none">⇩ Excel con todas las provincias</a>
+    <a class="boton-sec" id="pv-desc-prov" href="descargas/provincias.xlsx" download style="margin-left:auto;text-decoration:none">Excel con todas las provincias</a>
   </div>
   <p class="frase" id="pv-frase"></p>
 
@@ -130,7 +130,7 @@ document.getElementById('temas').innerHTML = P.secciones.map(s => {
       <th scope="col" class="r oc" style="width:11%">VAR. ANTERIOR</th><th scope="col" class="r" style="width:11%">VAR. 1 AÑO</th>
       <th scope="col" class="r oc" style="width:12%">FECHA</th><th scope="col" class="r" style="width:9%"></th></tr></thead>
       <tbody>${s.series.map(filaHTML).join('')}</tbody></table></div>
-    <div class="desc"><span>⇩ Descargar las ${s.series.length} series de ${esc(s.nombre)}</span><a href="descargas/${P.descargas.economia[s.slug]}.xlsx" download>Excel</a><a href="descargas/${P.descargas.economia[s.slug]}.csv" download>CSV</a></div>
+    <div class="desc"><span>Descargar las ${s.series.length} series de ${esc(s.nombre)}</span><a href="descargas/${P.descargas.economia[s.slug]}.xlsx" download>Excel</a><a href="descargas/${P.descargas.economia[s.slug]}.csv" download>CSV</a></div>
     ${s.slug === 'expectativas' && P.rem_sendero ? '<div class="rotulo" style="margin-top:26px">SENDERO ESPERADO DE INFLACIÓN MENSUAL · REM <span id="rem-fecha"></span></div><div class="grafico" style="height:260px"><canvas id="g-sendero" role="img" aria-label="Inflación mensual esperada mes a mes"></canvas></div><div class="fuente">Mediana del último REM para cada mes. Fuente: BCRA.</div>' : ''}
   </section>`;
 }).join('');
@@ -149,7 +149,7 @@ if (P.rem_sendero && document.getElementById('g-sendero')) {
       {label: 'IPC general', data: R.ipc.map(x => x[1]), backgroundColor: COLORES[0]},
       {label: 'IPC núcleo', data: R.nucleo.map(x => x[1]), backgroundColor: COLORES[1]}]},
     options: {maintainAspectRatio: false, animation: false,
-      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Schibsted Grotesk', size: 12}}},
+      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: "'Schibsted Grotesk', sans-serif", size: 12}}},
         tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 2)}%`}}},
       scales: {x: {grid: {display: false}}, y: {grid: {color: '#EEF1F5'}, ticks: {callback: v => fmtN(v, 1) + '%'}}}}});
 }

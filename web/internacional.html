@@ -9,7 +9,7 @@
 <meta name="description" content="Tasas de la Fed y del Tesoro de Estados Unidos, bolsas del mundo, monedas, materias primas y Brasil, actualizados todos los días.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -40,7 +40,7 @@
       <div class="rotulo">SECCIONES</div>
       <div id="indice"></div>
       <div class="pie" id="pie-indice"></div>
-      <div class="pie desc-todo"><a href="descargas/internacional-completa.xlsx" download>⇩ Descargar todas las series (Excel)</a></div>
+      <div class="pie desc-todo"><a href="descargas/internacional-completa.xlsx" download>Descargar todas las series (Excel)</a></div>
     </nav>
   </aside>
   <main>
@@ -49,7 +49,7 @@
       <div class="fecha" id="fecha"></div>
       <div class="titulo-moneda">
         <h1>El mundo, visto desde Argentina</h1>
-        <a class="boton-desc" href="descargas/internacional-completa.xlsx" download>⇩ Descargar todas las series (Excel)</a>
+        <a class="boton-desc" href="descargas/internacional-completa.xlsx" download>Descargar todas las series (Excel)</a>
       </div>
       <div class="vivo-ny" id="vivo-ny"></div>
       <div class="heroes" id="heroes"></div>
@@ -181,7 +181,7 @@ document.getElementById('temas').innerHTML = I.secciones.map((s, k) => {
       <p class="frase" id="fed-frase" style="font-size:16px"></p>
       <div class="grafico" style="height:260px"><canvas id="g-fed" role="img" aria-label="Tasa de fondos federales esperada para cada mes según los futuros"></canvas></div>
       <div class="fuente">Tasa promedio de fondos federales que descuenta el mercado para cada mes, calculada como 100 menos el precio del futuro de 30 días (CME, vía Yahoo Finance). La banda es el rango que fijó la Fed hoy.</div></div>` : ''}
-    <div class="desc"><span>⇩ Todas las series internacionales</span><a href="descargas/internacional-completa.xlsx" download>Excel</a></div>
+    <div class="desc"><span>Todas las series internacionales</span><a href="descargas/internacional-completa.xlsx" download>Excel</a></div>
   </section>`;
 }).join('');
 document.getElementById('pie').innerHTML = `<b>Colter Económico</b> · Datos al ${P.actualizado}.
@@ -195,7 +195,7 @@ function curva() {
     borderColor: COLORES[c], backgroundColor: COLORES[c], borderDash: d, borderWidth: k === 'hoy' ? 2.5 : 1.5, pointRadius: k === 'hoy' ? 3 : 0, tension: .25, spanGaps: true}));
   new Chart(el, {type: 'line', data: {labels: C.puntos.map(p => p.plazo), datasets: ds},
     options: {maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
-      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Schibsted Grotesk', size: 12}}},
+      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: "'Schibsted Grotesk', sans-serif", size: 12}}},
         tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 2)}%`}}},
       scales: {x: {grid: {display: false}, ticks: {color: '#8C97AB'}}, y: {grid: {color: '#EEF1F5'}, ticks: {color: '#8C97AB', callback: v => fmtN(v, 1) + '%'}}}}});
 }
@@ -214,7 +214,7 @@ function graficoFed() {
       {label: 'Tasa esperada', data: F.map(f => +f.tasa.toFixed(3)), borderColor: COLORES[0], backgroundColor: COLORES[0], borderWidth: 2.5, pointRadius: 3, tension: .2},
       banda(fed.ultimo, 'Techo del rango actual'), banda(fed.ultimo - 0.25, 'Piso del rango actual')]},
     options: {maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
-      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: 'Schibsted Grotesk', size: 12}}}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 2)}%`}}},
+      plugins: {legend: {position: 'top', align: 'start', labels: {boxWidth: 10, font: {family: "'Schibsted Grotesk', sans-serif", size: 12}}}, tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtN(c.raw, 2)}%`}}},
       scales: {x: {grid: {display: false}, ticks: {color: '#8C97AB'}}, y: {grid: {color: '#EEF1F5'}, ticks: {color: '#8C97AB', callback: v => fmtN(v, 2) + '%'}}}}};
   if (gFed) { gFed.data = cfg.data; gFed.update(); } else gFed = new Chart(document.getElementById('g-fed'), cfg);
 }

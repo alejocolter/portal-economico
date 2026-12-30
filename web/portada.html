@@ -9,7 +9,7 @@
 <meta name="description" content="Indicadores de la economía argentina actualizados todos los días: tipo de cambio, inflación, tasas, reservas, actividad y más.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body class="portada">
@@ -221,8 +221,8 @@ document.getElementById('res-mas').insertAdjacentHTML('beforebegin', `<span clas
 })();
 document.getElementById('por-cal').innerHTML = P.calendario.slice(0, 6).map(c => { const d = new Date(c.fecha + 'T12:00:00');
   return `<a href="${urlSerie(c.id)}"><b>${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}</b><span>${esc(c.nombre.replace(/ \(.*\)$/, ''))}</span><small>${esc(c.periodo)} · ${esc(c.org)}</small></a>`; }).join('');
-document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>⇩ Base de Economía (Excel)</a>
-  <a href="descargas/mercados-completa.xlsx" download>⇩ Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a><a href="economia.html#provincias">Provincias</a><a href="glosario.html">Glosario</a>
+document.getElementById('por-pie').innerHTML = `<a href="descargas/economia-completa.xlsx" download>Base de Economía (Excel)</a>
+  <a href="descargas/mercados-completa.xlsx" download>Base de Finanzas (Excel)</a><a href="economia.html">Economía</a><a href="finanzas.html">Finanzas</a><a href="laboratorio.html">Laboratorio de series</a><a href="economia.html#provincias">Provincias</a><a href="glosario.html">Glosario</a>
   <span style="flex:1"></span><span>Hecho a mano en Buenos Aires · ${P.estado.al_dia} de ${P.estado.total} series al día · uso informativo</span>`;
 document.getElementById('n-series').textContent = P.estado.total;
 </script>
