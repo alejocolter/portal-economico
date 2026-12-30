@@ -21,7 +21,7 @@ import duckdb
 import pandas as pd
 import yaml
 
-from etl.bonos import rendimiento
+from etl.bonos import pagos_todos, rendimiento
 from etl.common import DB_PATH, ROOT, cargar_catalogo
 from etl.instantaneas import ultima as ultima_instantanea
 
@@ -282,6 +282,7 @@ def construir(db: Path, salida: Path) -> None:
             continue
         m["rf"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in rf.items() if k != "flujos"}
         m["flujos"] = rf["flujos"]
+        m["pagos"] = pagos_todos(m)   # cronograma completo: cupones y amortizaciones automáticos en el portfolio
         hist = {f: rendimiento(m, float(v), f.date()) for f, v in px.items()}
         tir = pd.Series({f: r["tir"] for f, r in hist.items() if r}, dtype=float)
         tid = f"tir_{sid}"

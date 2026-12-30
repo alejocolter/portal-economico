@@ -191,3 +191,27 @@ def rendimiento(extra: dict, precio: float, fecha: date) -> dict | None:
     except Exception:  # noqa: BLE001
         return None
     return None
+
+
+def pagos_todos(extra: dict, desde: date = date(2016, 1, 1)) -> list[tuple[str, float, float]]:
+    """Todos los pagos del bono (pasados y futuros) por cada 100 VN original: (fecha, interés, amortización).
+    Sirve para calcular solos los cupones y amortizaciones que cobró cada usuario según cuándo compró."""
+    try:
+        if extra.get("flujo") == "canje2020":
+            out = []
+            for ini, fin, tasa, res, am in cronograma(extra["ticker"][2:4]):
+                out.append((fin.isoformat(), round(res * tasa / 100 * _dias30360(ini, fin) / 360, 6), round(am, 6)))
+            return out
+        if extra.get("flujo") == "bullet" and extra.get("tasa") and extra.get("vence"):
+            vto, fm = date.fromisoformat(str(extra["vence"])), int(extra.get("frec_meses", 6))
+            cupon = 100 * float(extra["tasa"]) / 100 * fm / 12
+            fechas, k = [], 0
+            while True:
+                f = _restar_meses(vto, fm * k)
+                if f < desde:
+                    break
+                fechas.append(f); k += 1
+            return [(f.isoformat(), round(cupon, 6), 100.0 if f == vto else 0.0) for f in sorted(fechas)]
+    except Exception:  # noqa: BLE001
+        return []
+    return []

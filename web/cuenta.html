@@ -217,17 +217,23 @@ async function vPortfolio() {
   const pre = p => { if ((esARS(p.id) && !U) || (esUSD(p.id) && U)) return '';
     const real = U && !/^(USD|ARS)$/.test(p.id) ? precioEspecie(p.id, C ? 'CCL' : 'MEP') : null;
     const x = real ?? p.pa.ars * (esBono(p.id) ? 100 : 1) / (U ? TC : 1); return `${sim} ${fM(x, x < 10 ? 3 : 2)}`; };
-  const res = p => costo(p) ? (val(p) / costo(p) - 1) * 100 : null;
+  const cob = p => C ? (p.cobCcl || 0) : U ? (p.cobUsd || 0) : (p.cobArs || 0);
+  const res = p => costo(p) ? ((val(p) + cob(p)) / costo(p) - 1) * 100 : null;   // incluye cupones, amortizaciones y dividendos cobrados
   const TV = C ? {val: T.valCcl, dia: T.diaCcl, pct: T.diaPctCcl} : U ? {val: T.valUsd, dia: T.diaUsd, pct: T.diaPctUsd} : {val: T.valArs, dia: T.diaArs, pct: T.diaPct};
   V.innerHTML = `${nN ? `<a class="cta-aviso" href="#mensajes">Tenés ${nN} mensaje${nN > 1 ? 's' : ''} o análisis nuevo${nN > 1 ? 's' : ''} ›</a>` : ''}${vacio ? `<div class="cta-vacio"><h2>Tu portfolio está vacío</h2><p>Cargá tu primera compra (acciones, CEDEARs, bonos, ONs, dólares o pesos) y el portal la valoriza sola con los precios del día.</p></div>` : `
     <div class="cta-mon"><span>Ver en</span><div class="moneda" role="group" aria-label="Moneda del portfolio"><button type="button" data-mon="ARS" class="${U ? '' : 'on'}">Pesos</button><button type="button" data-mon="USD" class="${U && !C ? 'on' : ''}">Dólar MEP</button><button type="button" data-mon="CCL" class="${C ? 'on' : ''}">Dólar cable</button></div>${U ? `<small>al ${C ? 'CCL' : 'MEP'} de $ ${fM(TC, 2)}</small>` : ''}</div>
     <div class="cta-kpis">
       <div><span>Valor hoy</span><b>${sim} ${fM(TV.val)}</b><small>${U ? '$ ' + fM(T.valArs) : 'US$ ' + fM(T.valUsd) + ' (MEP)'}</small></div>
       <div><span>Última rueda</span><b class="${cl(TV.pct)}">${pctS(TV.pct)}</b><small>${fmtMonto(TV.dia, U ? 'US$' : '$')}</small></div>
-      <div><span>Resultado en pesos</span><b class="${cl(T.resArs)}">${pctS(T.resArs)}</b><small>$ ${fM(T.valArs - T.costoArs)}</small></div>
-      <div><span>Resultado en ${C ? 'dólar cable' : 'dólar MEP'}</span><b class="${cl(C ? T.resCcl : T.resUsd)}">${pctS(C ? T.resCcl : T.resUsd)}</b><small>US$ ${fM(C ? T.valCcl - T.costoCcl : T.valUsd - T.costoUsd)}</small></div>
+      <div><span>Resultado en pesos</span><b class="${cl(T.resArs)}">${pctS(T.resArs)}</b><small>$ ${fM(T.valArs + T.cobArs - T.costoArs)}</small></div>
+      <div><span>Resultado en ${C ? 'dólar cable' : 'dólar MEP'}</span><b class="${cl(C ? T.resCcl : T.resUsd)}">${pctS(C ? T.resCcl : T.resUsd)}</b><small>US$ ${fM(C ? T.valCcl + T.cobCcl - T.costoCcl : T.valUsd + T.cobUsd - T.costoUsd)}</small></div>
       <div><span>Contra la inflación</span><b class="${cl(T.resReal)}">${pctS(T.resReal)}</b><small>resultado real</small></div>
     </div>
+    ${T.cobArs || (T.proximos && T.proximos.length) ? `<div class="cta-cobros">
+      ${T.cobArs ? `<div><span>Cobrado en rentas, amortizaciones y dividendos</span><b>${U ? 'US$ ' + fM(C ? T.cobCcl : T.cobUsd) : '$ ' + fM(T.cobArs)}</b>
+        <small>${T.cobradoAuto ? 'Los cupones y amortizaciones de bonos y ONs se calculan solos con el cronograma de cada bono y los nominales que tenías en cada fecha.' : 'Cargado por vos en Movimientos.'}</small></div>` : ''}
+      ${T.proximos && T.proximos.length ? `<div><span>Próximos cobros</span><ul>${T.proximos.slice(0, 6).map(x => `<li><b>${fechaTxt(x.fecha, 'D')}</b> ${esc(tickDe(x.id))}: US$ ${fM(x.renta + x.amort, 2)}${x.amort ? ` <small>(renta ${fM(x.renta, 2)} + amortización ${fM(x.amort, 2)})</small>` : ' <small>de renta</small>'}</li>`).join('')}</ul></div>` : ''}
+    </div>` : ''}
     <div class="cta-g2">
       <div class="tabla-wrap"><table class="t"><thead><tr><th>ACTIVO</th><th class="r">CANTIDAD</th><th class="r">PRECIO</th><th class="r">VALOR (${sim})</th><th class="r">HOY</th><th class="r">RESULTADO</th><th class="r">PESO</th></tr></thead><tbody>
         ${filas.map(p => `<tr><td>${S[p.id] ? `<a href="${urlSerie(p.id)}">${esc(nom(p))}</a>` : esc(nom(p))}</td><td class="r n">${fM(p.cant, p.cant % 1 ? 2 : 0)}</td>
@@ -238,7 +244,7 @@ async function vPortfolio() {
         <span class="cl-v"><b>${sim} ${fM(val(p))}</b><small><i class="${cl(dia(p))}">${(esARS(p.id) && !U) || (esUSD(p.id) && U) ? '' : 'hoy ' + pctS(dia(p))}</i> <i class="${cl(res(p))}">${res(p) == null ? '' : pctS(res(p))}</i></small></span></a>`).join('')}</div>
       <div><div class="rotulo">COMPOSICIÓN</div><div class="grafico" style="height:240px"><canvas id="g-comp"></canvas></div></div>
     </div>
-    <p class="fuente">Valuado con los últimos precios (BYMA y, para el resto de las acciones y CEDEARs, IOL). En dólares, cada activo figura con su especie D (MEP) o C (cable) cuando cotiza en esa moneda, y el total se convierte al último MEP o CCL. El costo en dólares usa el MEP del día de cada compra y el resultado real ajusta el costo por la inflación del INDEC. ${T.cobradoArs ? `Cobraste además $ ${fM(T.cobradoArs)} en rentas y dividendos.` : ''}</p>`}
+    <p class="fuente">Valuado con los últimos precios (BYMA y, para el resto de las acciones y CEDEARs, IOL). En dólares, cada activo figura con su especie D (MEP) o C (cable) cuando cotiza en esa moneda, y el total se convierte al último MEP o CCL. El costo en dólares usa el MEP del día de cada compra y el resultado real ajusta el costo por la inflación del INDEC. El resultado incluye lo cobrado en rentas, amortizaciones y dividendos.</p>`}
     ${formMovimiento()}`;
   activarForm();
   V.querySelectorAll('[data-mon]').forEach(b => b.onclick = () => { try { localStorage.setItem('colter_mon', b.dataset.mon); } catch (e) { /* nada */ } vPortfolio(); });
@@ -323,14 +329,91 @@ function activarForm() {
     await cargarMovimientos(); await historia(); calcular(); pintarVista();
   };
 }
+// ---------- importar movimientos desde el CSV o Excel (guardado como CSV) que exporta el broker
+// Reconoce las columnas por el nombre del encabezado (fecha, tipo u operación, símbolo/especie/ticker, cantidad, precio, moneda)
+function leerCSV(txt) {
+  txt = txt.replace(/^\ufeff/, '');
+  const pri = txt.split(/\r?\n/)[0] || '', sep = [';', '\t', ','].sort((a, b) => pri.split(b).length - pri.split(a).length)[0];
+  const filas = []; let f = [], c = '', q = false;
+  for (let i = 0; i < txt.length; i++) { const ch = txt[i];
+    if (q) { if (ch === '"' && txt[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { f.push(c); c = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; f.push(c); filas.push(f); f = []; c = ''; }
+    else c += ch; }
+  if (c || f.length) { f.push(c); filas.push(f); }
+  return filas.filter(r => r.some(x => x.trim()));
+}
+function resolverActivo(t) {
+  const T = String(t || '').trim().toUpperCase().replace(/\s+/g, ''); if (!T) return null;
+  const cand = INSTR.filter(i => !esCaja(i.id) && (tickDe(i.id).toUpperCase() === T || tick(i.id).toUpperCase() === T)).sort((a, b) => /^us_acc_/.test(a.id) - /^us_acc_/.test(b.id));
+  if (cand.length) return {id: cand[0].id, mon: null};
+  for (const it of INSTR) { if (!esByma(it.id)) continue; const r = raizDe(it.id), on = esOnId(it.id);
+    if (especie(r, 'MEP', on) === T) return {id: it.id, mon: 'USD'}; if (especie(r, 'CCL', on) === T) return {id: it.id, mon: 'CCL'}; if (on && r + 'O' === T) return {id: it.id, mon: 'ARS'}; }
+  if (/^(USD|US\$|DOLAR|DÓLAR|DOLARES|DÓLARES|MEP)$/.test(T)) return {id: 'USD', mon: 'ARS'};
+  if (/^(ARS|PESOS|\$)$/.test(T)) return {id: 'ARS', mon: 'ARS'};
+  return null;
+}
+function interpretarCSV(filas) {
+  if (filas.length < 2) return {err: 'El archivo no tiene filas de datos.'};
+  const n = x => normT(x).replace(/[^a-z]/g, ''), cab = filas[0].map(n);
+  const usadas = new Set(), col = (...res) => { for (const re of res) { const i = cab.findIndex((h, k) => !usadas.has(k) && re.test(h)); if (i >= 0) { usadas.add(i); return i; } } return -1; };
+  const C = {}; C.fecha = col(/^fecha/, /fecha|liquidacion|concertacion|date/); C.tipo = col(/^tipo/, /operacion|movimiento|side/); C.sim = col(/simbolo|especie|ticker|instrumento|symbol/, /activo/);
+  C.cant = col(/cantidad|nominal|quantity/, /^cant|^vn$/); C.precio = col(/precio|cotizacion|price/); C.mon = col(/moneda|currency/);
+  if (C.fecha < 0 || C.sim < 0 || C.cant < 0) return {err: 'No encontré las columnas de fecha, símbolo y cantidad. El encabezado tiene que decir algo como "Fecha", "Símbolo" (o "Especie", "Ticker") y "Cantidad".'};
+  const fecha = v => { v = String(v || '').trim(); let m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+    if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; };
+  const tipo = v => { const t = normT(v); return /venta|vend|sell/.test(t) ? 'venta' : /amortiz/.test(t) ? 'amortizacion' : /divid|renta|cupon|interes/.test(t) ? 'dividendo'
+    : /compra|buy|suscrip/.test(t) || !t ? 'compra' : null; };
+  const moneda = (v, r) => { const t = normT(v); return /cable|ccl|exterior|7000/.test(t) ? 'CCL' : /dolar|usd|u\$s|us\$|mep|10000/.test(t) ? 'USD' : t ? 'ARS' : (r && r.mon) || 'ARS'; };
+  return {filas: filas.slice(1).map(r => {
+    const act = resolverActivo(r[C.sim]), tp = C.tipo >= 0 ? tipo(r[C.tipo]) : 'compra', f = fecha(r[C.fecha]);
+    let cant = Math.abs(numLibre(r[C.cant])), pr = C.precio >= 0 ? Math.abs(numLibre(r[C.precio])) : NaN;
+    if (['dividendo', 'amortizacion'].includes(tp) && !(cant > 0) && pr > 0) { cant = pr; pr = NaN; }   // cobro: el monto puede venir en la columna del precio
+    const mon = C.mon >= 0 ? moneda(r[C.mon], act) : (act && act.mon) || 'ARS';
+    const prob = !act ? 'no reconozco el activo' : !f ? 'fecha inválida' : !tp ? 'tipo de operación desconocido' : !(cant > 0) ? 'cantidad inválida' : ['compra', 'venta'].includes(tp) && !(pr > 0) && !esCaja(act.id) ? 'falta el precio' : null;
+    return {orig: r[C.sim], act, tipo: tp, fecha: f, cant, precio: isFinite(pr) && pr > 0 ? pr : null, mon, prob};
+  })};
+}
 function vMovimientos() {
   const T = {compra: 'Compra', venta: 'Venta', deposito: 'Ingreso', retiro: 'Retiro', dividendo: 'Dividendo / renta', amortizacion: 'Amortización', renta: 'Renta'};
-  $('vista').innerHTML = MOV.length ? `<div class="tabla-wrap"><table class="t"><thead><tr><th>FECHA</th><th>TIPO</th><th>ACTIVO</th><th class="r">CANTIDAD</th><th class="r">PRECIO</th><th></th></tr></thead><tbody>
-    ${[...MOV].reverse().map(m => `<tr><td>${m.fecha.split('-').reverse().join('/')}</td><td>${T[m.tipo] || m.tipo}</td><td>${esc(nombreDe(m.activo))}${m.notas ? `<br><small class="tk">${esc(m.notas)}</small>` : ''}</td>
-      <td class="r n">${fM(+m.cantidad, +m.cantidad % 1 ? 2 : 0)}</td><td class="r n">${m.precio == null ? '' : (m.moneda === 'USD' ? 'US$ ' : m.moneda === 'CCL' ? 'US$ cable ' : '$ ') + fM(+m.precio, 2)}</td>
-      <td class="r"><button class="lnk" data-borrar="${m.id}" type="button">Borrar</button></td></tr>`).join('')}</tbody></table></div>` + formMovimiento()
-    : `<div class="cta-vacio"><h2>Todavía no cargaste movimientos</h2></div>${formMovimiento()}`;
+  // Los cupones y amortizaciones automáticos se muestran junto a los cargados, marcados y sin botón de borrar
+  const AUTO = cobrosAutomaticos(MOV), TODO = [...MOV, ...AUTO].sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
+  const importar = `<details class="imp" id="imp"><summary>⇪ Importar movimientos desde tu broker (CSV)</summary>
+    <p class="lab-intro">Exportá tus operaciones desde el broker (IOL, Balanz, Cocos, Bull Market, PPI…) como CSV o Excel guardado como CSV, y subilo o pegalo acá. Antes de guardar vas a ver cada fila con el activo que reconocí.</p>
+    <div class="imp-in"><input type="file" id="imp-arch" accept=".csv,.txt,text/csv"><textarea id="imp-txt" rows="4" placeholder="O pegá acá el contenido: Fecha;Tipo;Símbolo;Cantidad;Precio;Moneda"></textarea>
+      <button class="boton-sec" id="imp-leer" type="button">Revisar</button></div><div id="imp-prev"></div></details>`;
+  $('vista').innerHTML = (TODO.length ? `<div class="tabla-wrap"><table class="t"><thead><tr><th>FECHA</th><th>TIPO</th><th>ACTIVO</th><th class="r">CANTIDAD</th><th class="r">PRECIO</th><th></th></tr></thead><tbody>
+    ${[...TODO].reverse().map(m => `<tr${m.auto ? ' class="mov-auto"' : ''}><td>${m.fecha.split('-').reverse().join('/')}</td><td>${T[m.tipo] || m.tipo}${m.auto ? ' <small class="tk">automático</small>' : ''}</td><td>${esc(nombreDe(m.activo))}${m.notas ? `<br><small class="tk">${esc(m.notas)}</small>` : ''}</td>
+      <td class="r n">${m.auto ? 'US$ ' + fM(+m.cantidad, 2) : fM(+m.cantidad, +m.cantidad % 1 ? 2 : 0)}</td><td class="r n">${m.precio == null ? '' : (m.moneda === 'USD' ? 'US$ ' : m.moneda === 'CCL' ? 'US$ cable ' : '$ ') + fM(+m.precio, 2)}</td>
+      <td class="r">${m.auto ? '' : `<button class="lnk" data-borrar="${m.id}" type="button">Borrar</button>`}</td></tr>`).join('')}</tbody></table></div>
+    ${AUTO.length ? '<p class="fuente">Los marcados como automáticos son cupones y amortizaciones calculados con el cronograma de cada bono y los nominales que tenías antes de cada pago. Si cargás a mano un cobro de ese bono en la misma fecha, se usa el tuyo.</p>' : ''}` + importar + formMovimiento()
+    : `<div class="cta-vacio"><h2>Todavía no cargaste movimientos</h2></div>${importar}${formMovimiento()}`);
   activarForm();
+  let IMP = [];
+  const revisar = txt => {
+    const r = interpretarCSV(leerCSV(txt)), box = $('imp-prev');
+    if (r.err) { box.innerHTML = `<p class="al-err">${esc(r.err)}</p>`; IMP = []; return; }
+    IMP = r.filas; const ok = IMP.filter(x => !x.prob);
+    box.innerHTML = `<div class="tabla-wrap"><table class="t imp-t"><thead><tr><th>FECHA</th><th>TIPO</th><th>EN EL ARCHIVO</th><th>ACTIVO</th><th class="r">CANTIDAD</th><th class="r">PRECIO</th><th></th></tr></thead><tbody>
+      ${IMP.map(x => `<tr class="${x.prob ? 'imp-mal' : ''}"><td>${x.fecha ? x.fecha.split('-').reverse().join('/') : '–'}</td><td>${T[x.tipo] || '–'}</td><td>${esc(x.orig || '')}</td>
+        <td>${x.act ? esc(nombreDe(x.act.id)) : '–'}</td><td class="r n">${isFinite(x.cant) ? fM(x.cant, x.cant % 1 ? 2 : 0) : '–'}</td>
+        <td class="r n">${x.precio == null ? '' : (x.mon === 'USD' ? 'US$ ' : x.mon === 'CCL' ? 'US$ cable ' : '$ ') + fM(x.precio, 2)}</td><td>${x.prob ? `<small class="al-err">${x.prob}</small>` : '✓'}</td></tr>`).join('')}</tbody></table></div>
+      <div class="imp-pie"><span>${ok.length} de ${IMP.length} filas listas para importar${IMP.length > ok.length ? ' (las marcadas en rojo se saltean)' : ''}.</span>
+        ${ok.length ? `<button class="boton" id="imp-ok" type="button">Importar ${ok.length} movimiento${ok.length > 1 ? 's' : ''}</button>` : ''}</div>`;
+  };
+  $('imp-leer').onclick = () => revisar($('imp-txt').value);
+  $('imp-arch').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; const buf = await f.arrayBuffer();
+    let t = new TextDecoder('utf-8').decode(buf); if (t.includes('\ufffd')) t = new TextDecoder('windows-1252').decode(buf); $('imp-txt').value = t; revisar(t); };
+  $('imp-prev').onclick = async ev => {
+    if (ev.target.id !== 'imp-ok') return;
+    const ok = IMP.filter(x => !x.prob); ev.target.disabled = true; ev.target.textContent = 'Importando…';
+    const filas = ok.map(x => ({user_id: SES.user.id, fecha: x.fecha, tipo: esCaja(x.act.id) ? ({compra: 'deposito', venta: 'retiro'}[x.tipo] || x.tipo) : x.tipo, clase: claseDe(x.act.id),
+      activo: x.act.id, cantidad: x.cant, precio: x.precio, moneda: x.mon, notas: 'Importado del broker'}));
+    const {error} = await SB.from('movimientos').insert(filas);
+    if (error) { $('imp-prev').insertAdjacentHTML('beforeend', `<p class="al-err">No se pudo importar: ${esc(error.message)}</p>`); ev.target.disabled = false; return; }
+    await cargarMovimientos(); await historia(); calcular(); vMovimientos();
+  };
   $('vista').onclick = async ev => {
     const b = ev.target.closest('[data-borrar]'); if (!b) return;
     if (!confirm('¿Borrar este movimiento? No se puede deshacer.')) return;

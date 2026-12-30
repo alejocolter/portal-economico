@@ -397,11 +397,39 @@ function varDia(id) {
 }
 const enFecha = (pts, f) => { let v = null; for (const p of pts) { if (p.f > f) break; v = p.y; } return v ?? (pts[0] && pts[0].y); };
 // Movimientos → posiciones (cantidad, costo en pesos, en dólares MEP del día de la compra y ajustado por inflación)
+// Cupones y amortizaciones automáticos: para cada bono del catálogo con cronograma (S[id].pagos, cada 100 VN original),
+// lo que cobró el usuario según cuántos nominales tenía antes de cada fecha de pago. Si ya cargó a mano un cobro de ese
+// bono cerca de esa fecha, no se duplica.
+const TIPOS_COBRO = ['dividendo', 'amortizacion', 'renta'];
+function cobrosAutomaticos(MOV) {
+  const hoy = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), out = [];
+  for (const id of new Set(MOV.map(m => m.activo))) {
+    const P = S[id] && S[id].pagos; if (!P || !P.length) continue;
+    const mov = MOV.filter(m => m.activo === id && !m.auto);
+    const manual = mov.filter(m => TIPOS_COBRO.includes(m.tipo)).map(m => Date.parse(m.fecha));
+    for (const [f, int, am] of P) {
+      if (f > hoy) break;
+      const vn = mov.filter(m => m.fecha < f).reduce((t, m) => t + (m.tipo === 'compra' ? +m.cantidad : m.tipo === 'venta' ? -m.cantidad : 0), 0);
+      if (vn <= 1e-9 || manual.some(t => Math.abs(t - Date.parse(f)) < 12 * 864e5)) continue;
+      if (int > 0) out.push({activo: id, tipo: 'renta', cantidad: vn / 100 * int, moneda: 'USD', fecha: f, auto: true});
+      if (am > 0) out.push({activo: id, tipo: 'amortizacion', cantidad: vn / 100 * am, moneda: 'USD', fecha: f, auto: true});
+    }
+  }
+  return out;
+}
+// Próximos pagos de los bonos que tiene el usuario (en dólares, por la tenencia de hoy)
+function proximosCobros(pos, dias = 120) {
+  const hoy = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), lim = new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10), out = [];
+  for (const p of pos) { const P = S[p.id] && S[p.id].pagos; if (!P || p.cant <= 0) continue;
+    const x = P.find(([f]) => f > hoy); if (x && x[0] <= lim) out.push({id: p.id, fecha: x[0], renta: p.cant / 100 * x[1], amort: p.cant / 100 * x[2]}); }
+  return out.sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
 function posicionesDe(MOV, mepPts, ipcPts, cclPts = []) {
-  const pos = {}; let cobradoArs = 0, realizadoArs = 0;
+  MOV = [...MOV, ...cobrosAutomaticos(MOV)].sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
+  const pos = {}; let cobradoArs = 0, realizadoArs = 0, cobradoAuto = 0;
   const ipcU = ipcPts.length ? ipcPts[ipcPts.length - 1].y : null;
   for (const m of MOV) {
-    const id = m.activo, p = pos[id] ||= {id, cant: 0, costoArs: 0, costoUsd: 0, costoCcl: 0, costoReal: 0};
+    const id = m.activo, p = pos[id] ||= {id, cant: 0, costoArs: 0, costoUsd: 0, costoCcl: 0, costoReal: 0, cobArs: 0, cobUsd: 0, cobCcl: 0};
     const mep = enFecha(mepPts, m.fecha), ccl = cclPts.length ? enFecha(cclPts, m.fecha) : null;
     const ipcF = ipcPts.length ? enFecha(ipcPts, m.fecha.slice(0, 7) + '-01') : null, ajuste = ipcF && ipcU ? ipcU / ipcF : 1;
     // Bonos, ONs y letras: el precio es cada 100 nominales. La clase guardada en el movimiento sirve aunque todavía
@@ -415,9 +443,13 @@ function posicionesDe(MOV, mepPts, ipcPts, cclPts = []) {
       const frac = p.cant ? Math.min(cant / p.cant, 1) : 0;
       realizadoArs += cant * prArs - p.costoArs * frac;
       p.costoArs *= 1 - frac; p.costoUsd *= 1 - frac; p.costoCcl *= 1 - frac; p.costoReal *= 1 - frac; p.cant -= cant;
-    } else cobradoArs += cant * (m.moneda === 'USD' ? mep : m.moneda === 'CCL' ? (ccl || mep) : 1);   // renta, amortización, dividendo
+    } else {   // renta, amortización, dividendo: suman al resultado del activo
+      const v = cant * (m.moneda === 'USD' ? mep : m.moneda === 'CCL' ? (ccl || mep) : 1);
+      cobradoArs += v; if (m.auto) cobradoAuto += v;
+      p.cobArs += v; p.cobUsd += v / mep; p.cobCcl += v / (ccl || mep);
+    }
   }
-  return {pos: Object.values(pos).filter(p => Math.abs(p.cant) > 1e-9), cobradoArs, realizadoArs, n: MOV.length};
+  return {pos: Object.values(pos).filter(p => Math.abs(p.cant) > 1e-9), cobradoArs, cobradoAuto, realizadoArs, n: MOV.filter(m => !m.auto).length};
 }
 // Posiciones → valor de hoy, resultado y variación del día
 function valuarCartera(c) {
@@ -427,16 +459,18 @@ function valuarCartera(c) {
     const pa = precioActual(p.id) || {ars: p.cant ? p.costoArs / p.cant : 0, usd: p.cant ? p.costoUsd / p.cant : 0, sin: true}, d = pa.sin ? {ars: 0, usd: 0, ccl: 0} : varDia(p.id), valArs = p.cant * pa.ars, valUsd = valArs / MEP(), valCcl = valArs / S.dolar_ccl.ultimo;   // en dólares: al último MEP o CCL
     return {...p, costoCcl: p.costoCcl ?? p.costoUsd, pa, d, valArs, valUsd, valCcl, diaArs: valArs * d.ars / (100 + d.ars), diaUsd: valUsd * d.usd / (100 + d.usd), diaCcl: valCcl * d.ccl / (100 + d.ccl)};
   }).sort((a, b) => b.valArs - a.valArs);
-  const T = {valArs: 0, valUsd: 0, valCcl: 0, costoArs: 0, costoUsd: 0, costoCcl: 0, costoReal: 0, diaArs: 0, diaUsd: 0, diaCcl: 0};
-  filas.forEach(p => Object.keys(T).forEach(k => { T[k] += p[k]; }));
+  const T = {valArs: 0, valUsd: 0, valCcl: 0, costoArs: 0, costoUsd: 0, costoCcl: 0, costoReal: 0, diaArs: 0, diaUsd: 0, diaCcl: 0, cobArs: 0, cobUsd: 0, cobCcl: 0};
+  filas.forEach(p => Object.keys(T).forEach(k => { T[k] += p[k] || 0; }));
   T.diaPct = T.valArs ? T.diaArs / (T.valArs - T.diaArs) * 100 : 0;
   T.diaPctUsd = T.valUsd ? T.diaUsd / (T.valUsd - T.diaUsd) * 100 : 0;
   T.diaPctCcl = T.valCcl ? T.diaCcl / (T.valCcl - T.diaCcl) * 100 : 0;
-  T.resCcl = T.costoCcl ? (T.valCcl / T.costoCcl - 1) * 100 : null;
-  T.resArs = T.costoArs ? (T.valArs / T.costoArs - 1) * 100 : null;
-  T.resUsd = T.costoUsd ? (T.valUsd / T.costoUsd - 1) * 100 : null;
-  T.resReal = T.costoReal ? (T.valArs / T.costoReal - 1) * 100 : null;
-  T.cobradoArs = c.cobradoArs; T.realizadoArs = c.realizadoArs;
+  // El resultado suma lo cobrado (cupones, amortizaciones y dividendos) de los activos que se tienen hoy
+  T.resCcl = T.costoCcl ? ((T.valCcl + T.cobCcl) / T.costoCcl - 1) * 100 : null;
+  T.resArs = T.costoArs ? ((T.valArs + T.cobArs) / T.costoArs - 1) * 100 : null;
+  T.resUsd = T.costoUsd ? ((T.valUsd + T.cobUsd) / T.costoUsd - 1) * 100 : null;
+  T.resReal = T.costoReal ? ((T.valArs + T.cobArs) / T.costoReal - 1) * 100 : null;
+  T.cobradoArs = c.cobradoArs; T.cobradoAuto = c.cobradoAuto || 0; T.realizadoArs = c.realizadoArs;
+  T.proximos = proximosCobros(filas);
   return {filas, T};
 }
 function carteraLocal() {

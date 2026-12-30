@@ -137,3 +137,50 @@ class IndecSalarios:
         if desde:
             df = df[df["fecha"] >= desde]
         return df.reset_index(drop=True)
+
+
+class IndecEmae:
+    """EMAE directo del INDEC (planilla "sh_emae_mensual_base2004.xls", base 2004=100). Trae la serie completa con las
+    revisiones del INDEC; datos.gob.ar queda solo como respaldo. Campo extra `columna`: 2 = serie original,
+    4 = desestacionalizada, 6 = tendencia-ciclo."""
+    URL = "https://www.indec.gob.ar/ftp/cuadros/economia/sh_emae_mensual_base2004.xls"
+
+    def __init__(self, http: Http):
+        self.http = http
+        self.dg = DatosGob(http)
+        self._t: pd.DataFrame | None = None
+
+    def verificar(self, serie: Serie) -> str | None:
+        return None
+
+    def tabla(self) -> pd.DataFrame:
+        if self._t is None:
+            r = self.http.s.get(self.URL, timeout=90, headers={"User-Agent": "Mozilla/5.0"})
+            r.raise_for_status()
+            if not r.content.startswith(b"\xd0\xcf"):
+                raise RuntimeError("el INDEC no devolvió la planilla del EMAE")
+            self._t = pd.read_excel(io.BytesIO(r.content), sheet_name=0, header=None, engine="xlrd")
+        return self._t
+
+    def indec(self, col: int) -> pd.DataFrame:
+        t, anio, out = self.tabla(), None, []
+        for i in range(t.shape[0]):
+            a = pd.to_numeric(t.iat[i, 0], errors="coerce")
+            if pd.notna(a) and 2000 < a < 2100:
+                anio = int(a)
+            mes = MESES.get(str(t.iat[i, 1]).strip().lower())
+            v = pd.to_numeric(t.iat[i, col], errors="coerce")
+            if anio and mes and pd.notna(v):
+                out.append({"fecha": date(anio, mes, 1), "valor": float(v)})
+        return pd.DataFrame(out)
+
+    def datos(self, serie: Serie, desde: date | None) -> pd.DataFrame:
+        try:
+            df = self.indec(int(serie.extra.get("columna", 2)))
+            if len(df) < 100:
+                raise RuntimeError("planilla del EMAE incompleta")
+        except Exception:
+            df = self.dg.datos(serie, None)   # sin planilla: datos.gob.ar
+        if desde:
+            df = df[df["fecha"] >= desde]
+        return df.reset_index(drop=True)

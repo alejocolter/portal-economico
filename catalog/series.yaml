@@ -653,9 +653,10 @@ series:
     nombre: EMAE (original)
     categoria: Actividad y empleo
     subtema: actividad
-    fuente: datos_gob
+    fuente: indec_emae
+    columna: 2
     fuente_id: 143.3_NO_PR_2004_A_21
-    fuente_nombre: INDEC, vía datos.gob.ar
+    fuente_nombre: INDEC (planilla oficial del EMAE)
     frecuencia: M
     unidad: Índice 2004=100
     max_dias: 150
@@ -668,9 +669,10 @@ series:
     nombre: EMAE desestacionalizado
     categoria: Actividad y empleo
     subtema: actividad
-    fuente: datos_gob
+    fuente: indec_emae
+    columna: 4
     fuente_id: 143.3_NO_PR_2004_A_31
-    fuente_nombre: INDEC, vía datos.gob.ar
+    fuente_nombre: INDEC (planilla oficial del EMAE)
     frecuencia: M
     unidad: Índice 2004=100
     max_dias: 150
