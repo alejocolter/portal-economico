@@ -1061,3 +1061,15 @@ html[data-tema="oscuro"] .ir-panel{background:rgba(235,232,226,.55)}
 .ir-plano .ir-res{color:var(--tinta);font-weight:600;-webkit-line-clamp:1}
 .ir-plano em{margin-top:auto;font-style:normal;font-size:13px;font-weight:600;color:var(--celeste)}
 @media (max-width:760px){.ir-planos{grid-template-columns:1fr}.ir-pie{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+/* ---------- Sin títulos subrayados: los encabezados van sin raya debajo, y la sección activa se marca con peso y color */
+.tema-cab,.serie-cab,.por-tit,.lab-graf-cab,.sg-cab{border-bottom:0!important}
+.serie-cab{padding-bottom:8px}
+.heroes{border-top:0!important}
+.sub-h{border-top:0!important;padding-top:0}
+.region a,.region a.on,.region span{border-bottom-color:transparent!important}
+.subnav a,.subnav a.on,html:not(.es-app) .subnav a,html:not(.es-app) .subnav a.on{border-bottom-color:transparent!important}
+html:not(.es-app) .subnav a.on{font-weight:700;color:var(--tinta)}
+.indice a,.indice a.on{border-bottom-color:transparent!important}
+.seg button.on,.b-hitos.on{text-decoration:none!important}
+.seg button.on{color:var(--tinta);font-weight:700}
